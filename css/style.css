@@ -3590,7 +3590,10 @@ html:not(.js) .sp { display: none; }
 .nav-toggle { width: 40px; height: 40px; }
 
 /* ---- Zertifikate (31.10.2026): Urkunden der Firmen, je eine Karte ---- */
-.zert-raster { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(340px, 100%), 1fr)); gap: 24px; }
+/* Hoechstens drei Spalten (28.11.2026, fuenf Urkunden): mit vier Spalten (ab 1528 px) stand eine Karte allein in
+   der zweiten Reihe und das GFT-Paar getrennt; so 3 + 2 wie bei 1164-1527 px, die Urkunden werden groesser.
+   48px = zwei Spaltenabstaende; unter 1164 px Fensterbreite aendert sich nichts. */
+.zert-raster { display: grid; grid-template-columns: repeat(auto-fill, minmax(max(min(340px, 100%), calc((100% - 48px) / 3)), 1fr)); gap: 24px; }
 .zert { display: flex; flex-direction: column; background: var(--panel); border: 1px solid var(--border); border-radius: var(--r-md); overflow: hidden; }
 .zert img { display: block; width: 100%; height: auto; border-bottom: 1px solid var(--border); }
 .zert-text { padding: var(--pad-card); }
@@ -3601,7 +3604,7 @@ html:not(.js) .sp { display: none; }
 .zert-meta dd { color: var(--text); }
 .zert-breit { grid-column: 1 / -1; max-width: 900px; }
 /* Kennung einer Urkunde (zweite Lucid-Urkunde, 09.11.2026) in der Mono-Schrift wie die Kicker. Bei Grundschrift
-   in einer Zeile, auch in der schmalsten zweispaltigen Karte (340 px bei 800, 1164 und 1528 px Fensterbreite:
+   in einer Zeile, auch in der schmalsten zweispaltigen Karte (340 px bei 800 und 1164 px Fensterbreite:
    Wertspalte 194,7 px, Kennung 182,8 px + Komma); bei groesserer Schrift bricht sie an einem Bindestrich um. */
 .zert-code { font-family: var(--mono); font-size: var(--fs-caption); }
 @media (max-width: 560px) {

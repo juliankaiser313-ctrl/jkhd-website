@@ -29,8 +29,9 @@ simulation.html    Spiel „Sie gegen den JKHD-Algo“ (27.09.2026): erfundener 
                    starten mit 100.000 $, wer zuerst 1.000.000 $ hat, gewinnt (siehe unten)
 mathematik.html    Verfahren und Formeln, je mit Nutzen und Fallstrick
 zertifikate.html   Seit 31.10.2026: Urkunden der Firmen (FundedNext Futures „Rising Trader“, Lucid Trading
-                   „Lucid Funded Account“ vom 16.09. und „Funded Account“ vom 09.11.2026), je eine Karte mit
-                   Bild und Fakten; Bilder in assets/zertifikate.
+                   „Lucid Funded Account“ vom 16.09. und „Funded Account“ vom 09.11.2026, GFT „Challenge Completed“
+                   für die 100K Challenge vom 04.11. und die 25K Challenge vom 13.11.2026), je eine Karte mit Bild
+                   und Fakten; Bilder in assets/zertifikate.
 unternehmen.html   Unternehmen (Julians Textfassung vom 31.10.2026, Wortlaut unverändert): Kopf, „Profil“ (vier
                    Labels: Gebaut aus eigenem Bedarf, Name, Regulatorische Abgrenzung, Fachlicher Austausch;
                    daneben „Auf einen Blick“), „Grundsätze“ (4 Karten), „Der Gründer“, Kontaktkasten
@@ -215,6 +216,16 @@ Eigene Seite `simulation.html` / `en/simulation.html`, im Menü nach
   Ergebnis (beim ersten Sieg seit dem Öffnen der Seite die Zahl der Partien)
   und – nach einem Sieg mit Eintrag – Spitzname, Spielzeit, Spielnummer und
   Tempo, wie auf `simulation.html` und in `datenschutz.html` beschrieben.
+- **Zertifikate: zwei Urkunden von GFT** (28.11.2026, Stempel 20261128a): Julian schickte zwei Bilder in den Chat
+  („kannst du die auch hochladen ?“; Wortlaut unter Herkunft). Beide „Certificate — Challenge Completed“, „presented
+  to Julian Kaiser“, einmal „100K Challenge“ (Date 2026-11-04), einmal „25K Challenge“ (Date 2026-11-13); Aussteller
+  nur als Logo „GFT“, deshalb Kicker „GFT“. Vierte und fünfte Karte am Ende des Rasters (Firmen in der Reihenfolge
+  ihrer ersten Urkunde, je Firma nach Datum), DE und EN gleich gebaut, Felder nur Konto und Ausgestellt. Bilder aus
+  den Chat-Anhängen (WebP 1060 × 1060) als JPEG 90 ohne Metadaten: `assets/zertifikate/gft-challenge-100k-2026-11-04.jpg`
+  und `gft-challenge-25k-2026-11-13.jpg`. Das Raster hat jetzt höchstens drei Spalten (`.zert-raster`): mit vier
+  Spalten ab 1528 px stand die 25K-Karte allein in der zweiten Reihe; jetzt 3 + 2 wie bei 1164–1527 px, schmaler
+  unverändert. Sitemap-Datum beider Seiten 28.11. Patch
+  `JKHD-Pruefwerkzeuge/patch_zertifikate_gft.py`, Quellen `zertifikate/quellen`, Fotos `fotos/zertifikate-gft`.
 - **Zertifikate: zweite Lucid-Urkunde** (09.11.2026, Stempel 20261109a): Julian schickte das Bild aus seinen
   Downloads („Kannst du … das auch bei Zertifikate Hinzufügen ?“; Wortlaut unter Herkunft). Lucid Trading „Funded
   Account — Evaluation completed by Julian Kaiser“, Account Type LucidPro 25K, 2026-11-09, unter dem QR-Code die
@@ -662,6 +673,10 @@ in den Seiten (Vollprüfung 11.10.2026, Bericht „interne-html-kommentare-oeffe
   Hinzufügen ?“ — das Bild dieses Namens aus seinen Downloads, die zweite Lucid-Urkunde (Funded Account,
   LucidPro 25K, 2026-11-09). Der QR-Code ist nicht ausgelesen und nichts ist nach außen verlinkt; die Kennung
   steht als Text auf der Karte, so wie sie unter dem QR-Code gedruckt ist.
+  Julian, 28.11.2026, mit zwei Bildern im Chat: „kannst du die auch hochladen ?“ — zwei Urkunden „Certificate —
+  Challenge Completed“ an Julian Kaiser (100K Challenge, 2026-11-04; 25K Challenge, 2026-11-13). Auf den Urkunden steht
+  als Aussteller nur das Logo „GFT“; ein ausgeschriebener Firmenname steht nirgends und ist deshalb nicht auf den Karten.
+  Die Firmenliste auf „Was wir machen“ (sieben Anbieter) nennt GFT nicht; sie ist Julians Text und blieb unverändert.
 - **Impressum, zweiter Kontaktweg:** Neben der E-Mail verlangt § 5 Abs. 1 Nr. 2 DDG (EuGH
   C-298/07) einen zweiten schnellen Kontaktweg; das ist der Knopf „Anfrage“ im Kasten
   `#partner` auf kontakt.html. Wer den Kasten dort entfernt oder verschiebt, muss den Verweis
