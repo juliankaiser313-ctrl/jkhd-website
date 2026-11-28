@@ -187,7 +187,9 @@ if (siteHeader) {
 // Die Ziel-Elemente werden hier markiert, das CSS (.reveal/.in) macht den Rest.
 (function () {
   const targets = document.querySelectorAll(
-    ".section-head, .page-head, .statement, .kachel, .partner, .step-row, .creed-cell, .founder-card, .cta-panel, .prose"
+    ".section-head, .page-head, .statement, .kachel, .partner, .step-row, .creed-cell, .founder-card, .cta-panel, .prose, " +
+    // „Was wir machen“ (28.11.2026): Kapitelkopf, Kapitelübersicht, Karten, Stufen, Ablauf, Risikosatz
+    ".kapitel-kopf, .kapitel-index, .feld, .stufe, .ablauf > li, .risiko-block"
   );
   if (!targets.length) return;
 

@@ -749,6 +749,7 @@ abbr.brand-word { text-decoration: none; cursor: inherit; }
 .creed-close-label,
 .founder-role,
 .founder-subhead,
+.cta-label,
 .footer-col-title {
   font-family: var(--mono);
   font-size: var(--label);
@@ -1146,7 +1147,7 @@ abbr.brand-word { text-decoration: none; cursor: inherit; }
 }
 
 .cta-panel h2 { font-size: var(--fs-h2); margin-bottom: 16px; }
-.cta-panel p { color: var(--muted); margin-bottom: 32px; }
+.cta-panel p { color: var(--muted); margin: 0 auto 32px; max-width: 58ch; }   /* Zeilenlaenge wie Loop 4.1 (28.11.2026) */
 .cta-panel .btn { margin: 0 8px 8px; }
 
 /* ---------- Kontakt / Prose ---------- */
@@ -2332,23 +2333,9 @@ a.fs-karte:focus-visible { outline: 1px solid var(--text); outline-offset: -4px;
   line-height: var(--lh-body);
 }
 
-.statement + .note { margin-top: 48px; }
-.creed + .note { margin-top: 48px; }   /* Annahme-Kasten unter den Projekt-Karten (31.10.2026) */
-
-/* „Was wir machen“ in Julians Textfassung (31.10.2026): der Kopf hat mehrere Absätze und eine Zweierliste
-   (Ziffern wie .step-num), eine Projekt-Karte zwei Absätze, hervorgehobene Begriffe stehen in Textfarbe */
-.statement-more p + p, .statement-more p + .statement-liste { margin-top: 16px; }
-.statement-liste { list-style: none; display: grid; gap: 8px; counter-reset: kernaufgabe; }
-.statement-liste li { display: grid; grid-template-columns: 2.4em 1fr; counter-increment: kernaufgabe; }
-.statement-liste li::before {
-  content: counter(kernaufgabe, decimal-leading-zero);
-  font-family: var(--mono);
-  font-size: var(--fs-caption);
-  color: var(--accent);
-  padding-top: 5px;
-}
+/* Mehrere Absätze im Kopf (.statement-more), hervorgehobene Zahlen und Begriffe in Textfarbe */
+.statement-more p + p { margin-top: 16px; }
 .statement-more strong, .step-row p strong, .prose strong { color: var(--text); font-weight: 600; }
-.creed-say + .creed-say { margin-top: 12px; }
 
 /* Unternehmen in Julians Textfassung (31.10.2026): Listen im Profiltext (Marker in Akzentfarbe, Labels in
    Textfarbe), das erste Label steht oben bündig mit dem Kasten „Auf einen Blick“ */
@@ -3610,4 +3597,139 @@ html:not(.js) .sp { display: none; }
 @media (max-width: 560px) {
   .zert-meta { grid-template-columns: 1fr; gap: 2px; }
   .zert-meta dd { margin-bottom: 8px; }
+}
+
+/* ---- „Was wir machen“ (28.11.2026): Julians Fassung mit fünf Kapiteln ----
+   Kopf wie bisher (.statement); die zwei Kernaufgaben und die vier Bausteine von Kapitel 01 als Kartenfeld (.felder),
+   eine Kapitelübersicht mit Ankern (.kapitel-index), je Kapitel ein Kopf mit großer Ziffer (.kapitel-kopf) und eine
+   eigene Form für seine Punkte: Stufen (02, .stufen), Zeilen (03, .steps), Ablauf (04, .ablauf), vier Felder (05,
+   .creed). Ziffern und „//“ sind Gestaltung (aria-hidden). Nur Tokens, keine neuen Farben. */
+.felder { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
+.felder-kern { list-style: none; margin-top: 48px; }
+.feld {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  box-shadow: var(--edge);
+  padding: var(--pad-panel);
+}
+.feld-nr { display: block; margin-bottom: 16px; font-family: var(--mono); font-size: var(--fs-caption); color: var(--muted); }
+.feld-titel { display: block; margin-bottom: 8px; font-size: var(--h3-sm); line-height: var(--lh-h4); font-weight: 800; letter-spacing: var(--ls-h4); color: var(--text); hyphens: manual; -webkit-hyphens: manual; text-wrap: balance; }
+.feld p { color: var(--muted); font-size: var(--fs-small); max-width: 58ch; }
+.feld p strong { color: var(--text); font-weight: 600; }
+.felder-kern + .note { margin-top: 48px; }
+
+.kapitel-index {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  column-gap: 32px;
+  margin-top: 64px;
+  border-top: 1px solid var(--border);
+}
+.kapitel-index a {
+  display: flex;
+  gap: 16px;
+  align-items: baseline;
+  padding: 18px 0;
+  border-bottom: 1px solid var(--border);
+  color: var(--text);
+  font-size: var(--fs-small);
+  font-weight: 600;
+  text-decoration: none;
+}
+.kapitel-index a:hover { text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; }
+.kapitel-index-nr { display: inline-block; min-width: 2ch; font-family: var(--mono); font-size: var(--fs-caption); font-weight: 400; color: var(--muted); }
+
+.kapitel-kopf {
+  display: grid;
+  grid-template-columns: 168px minmax(0, 1fr);
+  gap: 32px;
+  align-items: start;
+  margin-bottom: 56px;
+  padding-top: 32px;
+  border-top: 1px solid var(--border);
+}
+.kapitel-nr {
+  font-family: var(--mono);
+  font-size: clamp(3rem, 2rem + 3vw, 5.5rem);
+  font-weight: 700;
+  line-height: 0.9;
+  letter-spacing: -0.04em;
+  color: var(--watermark-hi);
+  user-select: none;
+}
+.kapitel-text p { margin-top: 16px; color: var(--muted); font-size: var(--fs-lead); line-height: var(--lh-lead); max-width: 58ch; }
+
+.stufen { list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 40px; }
+.stufe { position: relative; padding-top: 24px; border-top: 2px solid var(--text); }
+/* zwischen den Stufen ein Pfeilkopf auf der Linie: die Daten laufen von links nach rechts durch */
+.stufe:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  top: -6px;
+  right: -26px;
+  width: 9px;
+  height: 9px;
+  border-top: 2px solid var(--border-2);
+  border-right: 2px solid var(--border-2);
+  transform: rotate(45deg);
+}
+.stufe h3 { margin-bottom: 8px; }
+.stufe p { color: var(--muted); font-size: var(--fs-small); max-width: 58ch; }
+
+.ablauf { list-style: none; counter-reset: ablauf; max-width: 860px; }
+.ablauf li { position: relative; display: grid; grid-template-columns: 48px minmax(0, 1fr); gap: 24px; padding-bottom: 40px; counter-increment: ablauf; }
+.ablauf li:last-child { padding-bottom: 0; }
+.ablauf li::before {
+  content: counter(ablauf, decimal-leading-zero);
+  content: counter(ablauf, decimal-leading-zero) / "";   /* Ziffer nur zum Sehen: die Liste zaehlt fuer Vorleser schon */
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border: 1px solid var(--border-2);
+  border-radius: 50%;
+  background: var(--bg);
+  font-family: var(--mono);
+  font-size: var(--fs-caption);
+  color: var(--text);
+}
+/* die senkrechte Linie verbindet die Kreise; nach dem letzten Schritt endet sie */
+.ablauf li:not(:last-child)::after { content: ""; position: absolute; left: 24px; top: 48px; bottom: 0; width: 1px; background: var(--border); }
+.ablauf h3 { margin: 12px 0 8px; }
+.ablauf p { color: var(--muted); font-size: var(--fs-small); max-width: 62ch; }
+
+.risiko-block { max-width: 920px; margin-bottom: 64px; }
+.risiko-satz {
+  font-family: var(--serif);
+  font-weight: 500;
+  font-size: var(--fs-h3);
+  line-height: var(--lh-h3);
+  letter-spacing: var(--ls-h3);
+  color: var(--text);
+  text-wrap: balance;
+  margin-bottom: 24px;
+}
+.risiko-text { color: var(--muted); font-size: var(--fs-lead); line-height: var(--lh-lead); max-width: 62ch; }
+
+/* der Kontaktkasten steht hier unter dem Kapitel „Risikoprofil & Kontakt“: Überschrift h3, gesetzt wie sonst h2 */
+.cta-panel h3 { font-family: var(--serif); font-weight: 500; font-size: var(--fs-h2); line-height: var(--lh-h2); letter-spacing: var(--ls-h2); margin-bottom: 16px; }
+.cta-panel .cta-label { margin-bottom: 12px; }   /* Schrift aus dem Label-Muster (.cta-label in der Gruppe oben) */
+
+@media (max-width: 940px) {
+  .felder, .stufen { grid-template-columns: 1fr; }
+  .stufen { gap: 32px; }
+  .stufe:not(:last-child)::after { display: none; }
+  .kapitel-index { grid-template-columns: 1fr 1fr; }
+  .kapitel-kopf { grid-template-columns: 1fr; gap: 12px; }
+}
+@media (max-width: 560px) {
+  .kapitel-index { grid-template-columns: 1fr; }
+  .feld { padding: var(--pad-card); }
+  .ablauf li { grid-template-columns: 40px minmax(0, 1fr); gap: 16px; }
+  .ablauf li::before { width: 40px; height: 40px; }
+  .ablauf li:not(:last-child)::after { left: 20px; top: 40px; }
+  .ablauf h3 { margin-top: 8px; }
 }

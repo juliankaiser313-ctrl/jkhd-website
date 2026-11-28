@@ -11,9 +11,10 @@ Deutsch in der Wurzel, Englisch unter `/en/`.
 index.html         Startseite: Hero mit Überschrift in der Grotesk, dem Zeichen (drei Balken, 104 px) und zwei Knöpfen auf der Bühne der
                    Universum-Animation (js/universum.js; das Marken-Lockup im Hero ist seit 31.10.2026 weg);
                    die Laufleiste ist seit 10.10.2026 weg
-was-wir-machen.html  Was wir machen (Julians Textfassung vom 31.10.2026, Wortlaut unverändert): Kopf (ein Satz, drei
-                   Absätze, Zweierliste, IP-Kasten), „Das Projekt“ (4 Karten), „Regeln der Firmen“ (6), „Weg einer
-                   Idee“ (6), „Fail-Safe & Sicherheit“ (4 Karten), „Risikoprofil“, Kontaktkasten
+was-wir-machen.html  Was wir machen (Julians Fassung vom 28.11.2026, Wortlaut unverändert, aus seinen Dateien gebaut):
+                   Kopf (ein Satz, drei Absätze), zwei Kernaufgaben (Kartenfeld), Hinweis zur Offenlegung,
+                   Kapitelübersicht, fünf Kapitel 01–05 mit großer Ziffer (Bausteine, Stufen, Zeilen, Ablauf,
+                   vier Felder), „Risikoprofil & Kontakt“ mit Kontaktkasten
 system.html        Die Grundarten — als Animation beim Scrollen (js/bildlauf.js + js/bilder-system.js): acht Grundarten
                    automatischer Handelssysteme, je ein Bild, das den Mechanismus und den Haken zeigt, dazu
                    „Und bei uns?“; je Bild zwei Sätze (11.10.2026; die Textfassung vom 23.09.2026 liegt in der Git-Historie)
@@ -216,6 +217,18 @@ Eigene Seite `simulation.html` / `en/simulation.html`, im Menü nach
   Ergebnis (beim ersten Sieg seit dem Öffnen der Seite die Zahl der Partien)
   und – nach einem Sieg mit Eintrag – Spitzname, Spielzeit, Spielnummer und
   Tempo, wie auf `simulation.html` und in `datenschutz.html` beschrieben.
+- **„Was wir machen“ komplett neu** (28.11.2026, Stempel 20261128b): Julian schickte einen neuen deutschen und
+  danach einen englischen Text und bat, die Seite damit komplett neu zu gestalten und das alte „Was wir machen“
+  ganz zu löschen (Wortlaut unter Herkunft, Dateien `JKHD-Pruefwerkzeuge/was-wir-machen/quellen/*_2026-11-28_*.md`).
+  Beide Seiten werden aus diesen Dateien gebaut (Patch zerlegt sie anhand der Überschriften und bricht bei jeder
+  Abweichung ab), das alte „Was wir machen“ ist ganz entfernt. Neue Gestaltung: Kartenfeld (`.felder`),
+  Kapitelübersicht (`.kapitel-index`), Kapitelkopf mit großer Ziffer (`.kapitel-kopf`), Stufen (`.stufen`), Ablauf
+  (`.ablauf`), Risikosatz (`.risiko-satz`); die neuen Bauteile gleiten herein (js/main.js); tote Regeln der alten
+  Seite entfernt (`.statement-liste`, `.statement + .note`, `.creed + .note`, `.creed-say + .creed-say`); der
+  Kontaktsatz aller Kontaktkästen höchstens 58ch breit. Sein neuer Rechtshinweis steht in der Fußzeile ALLER Seiten
+  mit diesem Bauteil (18 DE, 15 EN, auch Impressum und Datenschutz). Meta-Beschreibung = sein erster Satz; Sitemap 28.11. Patch
+  `JKHD-Pruefwerkzeuge/patch_was_wir_machen_neu.py`, Prüfer `was-wir-machen/wortlaut_pruefen.py`, Fotos
+  `fotos/was-wir-machen-neu`.
 - **Zertifikate: zwei Urkunden von GFT** (28.11.2026, Stempel 20261128a): Julian schickte zwei Bilder in den Chat
   („kannst du die auch hochladen ?“; Wortlaut unter Herkunft). Beide „Certificate — Challenge Completed“, „presented
   to Julian Kaiser“, einmal „100K Challenge“ (Date 2026-11-04), einmal „25K Challenge“ (Date 2026-11-13); Aussteller
@@ -641,7 +654,18 @@ in den Seiten (Vollprüfung 11.10.2026, Bericht „interne-html-kommentare-oeffe
   deren Verträgen und Regelseiten (ohne Firmennamen, ohne deren Zahlen); die Aussagen über das System
   (Prüfung vor jedem Einstieg, eine Richtung je Markt, Glattstell-Fenster, Auszahlungsgründe, AGB-Wächter)
   sind aus dem Quelltext des Systems belegt — Prinzip, kein Bauplan.
-- **Was wir machen (Textfassung 31.10.2026):** beide Seiten Wort für Wort aus Julians Dateien `was_wir_machen_jkhd.md`
+- **Was wir machen (Fassung 28.11.2026, ersetzt alle früheren):** Julian, zeichengenau: „Als nächsten Schritt will
+  ich die seite : ,,Was wir machen,, kommplett neu gestalten. Ich schicke dir hier den Deutschen Text. der Englische
+  kommt danach. du kannst das alte ,,Was wir amchen,, Kommplett raus löschen.“ und danach „hier das englische :“.
+  Seine Texte stehen unverändert in `JKHD-Pruefwerkzeuge/was-wir-machen/quellen/was_wir_machen_2026-11-28_de.md`
+  und `what_we_do_2026-11-28_en.md`; auf der Seite steht jeder Satz daraus und kein anderer (Prüfer in beide
+  Richtungen). Meine Zutaten sind nur Gestaltung: Kicker „// Was wir machen“, die Ziffern 01/02 der Kernaufgaben,
+  die Form 01–06 statt „1.“–„6.“ im Ablauf, die Ziffern der Kapitelübersicht, „//“, Fettsatz und geschütztes
+  Leerzeichen bei den zwei Beträgen, der weggelassene Doppelpunkt hinter Titeln, die als Überschrift stehen, und die
+  unsichtbaren Beschriftungen „Kapitel dieser Seite“ / „Chapters on this page“. Die Kapitel- und Punktnummern
+  („01 — …“) stehen so in seinen Dateien. Die Zeile „(Rechtlicher Hinweis im Footer: …)“ ist als neuer
+  Fußzeilen-Hinweis auf allen Seiten umgesetzt.
+- **Was wir machen (Textfassung 31.10.2026, ersetzt am 28.11.2026):** beide Seiten Wort für Wort aus Julians Dateien `was_wir_machen_jkhd.md`
   und `what_we_do_jkhd.md` (Kopien in `JKHD-Pruefwerkzeuge/was-wir-machen/quellen/`). Meine Anteile: die Verpackung,
   der Kicker „// Was wir machen“, die Nummern 01–06 der Schritte und Karten, geschützte Leerzeichen, typografische
   Anführungszeichen, die beiden Tippfehler-Korrekturen und die Beschreibungen (meta/og). Die Aussagen über das System
