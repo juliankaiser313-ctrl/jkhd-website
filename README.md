@@ -37,9 +37,10 @@ unternehmen.html   Unternehmen (Julians Textfassung vom 31.10.2026, Wortlaut unv
                    Labels: Gebaut aus eigenem Bedarf, Name, Regulatorische Abgrenzung, Fachlicher Austausch;
                    daneben „Auf einen Blick“), „Grundsätze“ (4 Karten), „Der Gründer“, Kontaktkasten
 kontakt.html       Drei Kacheln (kontakt@ / service@ / info@) + Partnerzugang (siehe unten)
-partnerzugang.html Partnerzugang als eigene Seite (26.09.2026): wofür, Mindestvoraussetzungen,
-                   unten derselbe Anmeldekasten; im Menü hinter dem Knopf (breit) bzw. in
-                   der Liste (Handy), in Fußzeile und Sitemap
+partnerzugang.html Partnerzugang (Julians Entwurf vom 28.11.2026): Kopf mit zwei Knöpfen, „Was im Partnerbereich
+                   stattfindet“ (4 Karten), Zugangskreis (2 Karten mit Nachweisen, Hinweis), Sicherheitsstandards
+                   (3 Karten), Portal mit zwei Kästen nebeneinander (Anmelden / Zugang anfragen, js/main.js),
+                   Rechtlicher Vorbehalt über der Fußzeile; im Menü, in Fußzeile und Sitemap
 partner.html       Partnerseite: nur nach Anmeldung, noindex, nicht im Menü (siehe unten)
 impressum.html     Impressum (§ 5 DDG)
 datenschutz.html   Datenschutzerklärung
@@ -217,6 +218,21 @@ Eigene Seite `simulation.html` / `en/simulation.html`, im Menü nach
   Ergebnis (beim ersten Sieg seit dem Öffnen der Seite die Zahl der Partien)
   und – nach einem Sieg mit Eintrag – Spitzname, Spielzeit, Spielnummer und
   Tempo, wie auf `simulation.html` und in `datenschutz.html` beschrieben.
+- **Partnerzugang komplett neu nach Julians Entwurf** (28.11.2026, Stempel 20261128c): Julian schickte einen Entwurf
+  einer anderen KI (DE, danach EN) zum Übernehmen „und die Funktionen einfügen“; Kopf- und Schlussleiste des
+  Entwurfs ausdrücklich nicht. Texte unverändert aus dem Entwurf (Patch liest ihn mit `partnerzugang/entwurf.py`),
+  gesetzt in den Bauteilen der Website (Karten `.felder`, drei Spalten `.felder-3`, Liste `.feld-liste`, Hinweis
+  `.note`, Portal `.portal` mit zwei `.partner.portal-feld`, `.vorbehalt` über der Fußzeile; keine Google-Fonts).
+  Anmelden und Anfragen funktionieren (js/main.js, Modus je Kasten; Anfrage über den bestehenden Server-Weg;
+  Server-Aufrufe der Kästen mit Zeitlimit, auch auf kontakt.html: 12 s, `/code` und `/anfrage` 30 s).
+  Ohne Serverteil nicht möglich: der Datei-Upload — das Feld fehlt, und je Sprache drei Stellen, die ihn voraussetzen,
+  sind gekürzt (siehe Herkunft); der Hinweis „Obligatorische Nachweispflicht …“ steht unverändert und passt nicht
+  mehr zum Formular (Julian gemeldet). Datenschutzerklärung: Bezeichnungen der Kästen und Knöpfe, ein Satz zum
+  Fragebogen des Partnerzugangs (Kategorie → Rolle und erste Zeile, Anliegen fest), Stand 28.11.2026. Noch offen
+  (auf dem Server, braucht einen Upload): Die Eingangsbestätigung nennt nur kontakt.html als Formular, und das
+  KI-Wissen kennt den neuen Partnerzugang nicht. Sitemap 28.11. Patch `JKHD-Pruefwerkzeuge/patch_partnerzugang_neu.py`,
+  Quellen `partnerzugang/quellen`, Prüfung `partnerzugang/wortlaut_pruefen.py` und `partnerzugang/pruefung/pruefen.sh`,
+  Fotos `fotos/partnerzugang-neu`.
 - **„Was wir machen“ komplett neu** (28.11.2026, Stempel 20261128b): Julian schickte einen neuen deutschen und
   danach einen englischen Text und bat, die Seite damit komplett neu zu gestalten und das alte „Was wir machen“
   ganz zu löschen (Wortlaut unter Herkunft, Dateien `JKHD-Pruefwerkzeuge/was-wir-machen/quellen/*_2026-11-28_*.md`).
@@ -482,10 +498,25 @@ Eigene Seite `simulation.html` / `en/simulation.html`, im Menü nach
 
 ## Partnerzugang — Server läuft unter https://api.jkhd.de
 
-Der Kasten „Nur für Partner" steht auf `partnerzugang.html` /
-`en/partner-access.html` (eigene Seite seit 26.09.2026, unten nach
-„Mindestvoraussetzungen") und weiter auf `kontakt.html` / `en/contact.html` —
-beide Male dasselbe Markup, `js/main.js` bedient, was die Seite trägt. Wer schon
+Seit 28.11.2026 stehen auf `partnerzugang.html` / `en/partner-access.html` ZWEI Kästen nebeneinander:
+`data-modus="anmelden"` (zeigt sofort das Anmeldeformular aus Julians Entwurf: Adresse, Passwort optional,
+„Anmelden“ = Passwort- bzw. Code-Weg wie unten, „Einmalcode anfordern“ = Code-Weg direkt) und
+`data-modus="anfrage"` (Fragebogen des Entwurfs: Kategorie, Name & Organisation, geschäftliche Adresse,
+Kurzbeschreibung → `POST {api}/anfrage` mit Rolle `firma`/`quant`, Anliegen `zugang`, Kategorie als erste Zeile
+der Nachricht; kein Datei-Upload, den der Server nicht annimmt; ohne Server das Mailprogramm). `js/main.js`
+bedient jeden Kasten für sich (feste Feld-IDs: je Seite höchstens ein Anmelde-Kasten und ein Fragebogen). Die
+Server-Aufrufe aller Kästen (auch auf der Kontaktseite) haben ein Zeitlimit: 12 s, `/code` und `/anfrage` 30 s
+(dort sendet der Server Mails selbst per SMTP); `zeitlimitSignal()` ersetzt `AbortSignal.timeout`, wo es fehlt.
+Aus dem Zurück-Cache baut sich ein Kasten neu auf (ohne Fokus); der offene Fragebogen bleibt mit seinen Eingaben
+stehen. Bekannt und wie bisher (auch auf der Kontaktseite): Kommt die Seite nach `#partner-passwort` aus dem
+Zurück-Cache, ist der Merker weg — nach der Anmeldung steht die Passwortkarte dann nicht oben.
+Ohne `data-modus` bleibt der Kasten wie früher — so auf `kontakt.html` / `en/contact.html`. Bis 28.11.2026 stand
+derselbe Kasten „Nur für Partner“ auch auf dem Partnerzugang (eigene Seite seit 26.09.2026, unten nach
+„Mindestvoraussetzungen“). Das Folgende beschreibt den Kasten der Kontaktseite. Für den Anmelde-Kasten des
+Partnerzugangs gilt es ebenso, mit drei Unterschieden: Dort steht gleich das Formular (ohne „Schritt 1 von 2“,
+im Code-Schritt dann „Schritt 2 von 2“). Statt „Abbrechen“ und „Passwort vergessen?“ gibt es „Einmalcode
+anfordern“ — den Code-Weg OHNE Merker (danach steht die Passwortkarte nicht oben; den Merker setzt dort nur
+`#partner-passwort`). Und nach einem falschen Passwort kommt kein Zusatzknopf „Code per E-Mail schicken“. Wer schon
 angemeldet ist, sieht statt „Anmelden" den Knopf „Zur Partnerseite". Der Kasten (ein
 Knopf „Anmelden", in Tinte gesetzt) führt den Ablauf **E-Mail eingeben → Code
 per E-Mail → Code eingeben → weiter auf `partner.html`**. Seit 25.09.2026 steht
@@ -654,6 +685,27 @@ in den Seiten (Vollprüfung 11.10.2026, Bericht „interne-html-kommentare-oeffe
   deren Verträgen und Regelseiten (ohne Firmennamen, ohne deren Zahlen); die Aussagen über das System
   (Prüfung vor jedem Einstieg, eine Richtung je Markt, Glattstell-Fenster, Auszahlungsgründe, AGB-Wächter)
   sind aus dem Quelltext des Systems belegt — Prinzip, kein Bauplan.
+- **Partnerzugang (Entwurf 28.11.2026):** Julian, zeichengenau: „Und jetzt möchte ich noch den Kommpletten
+  ,,Partnerzugang,, erneuern. eine andere KI hat das Design bereits gemacht du musst es nur noch übernehmen und auf
+  der seite hochladen und die Funktionen einfügen. Achtung: nicht alles soll übernommen werden, z.b. Gnaz oben die
+  leite ist nur vereinfacht dargestellt und soll nicht übernommen werden, ganz unten soll der Rechtliche hinweiß
+  überhalb dem Schlussbar sein, und die Schlussbar soll nicht übernommen werden also dort wo sowas steht wie :
+  NAVIGATION, usw. Ich hab dior hier die Deutsche version und die englische kommt später. […]“ (danach der Pfad
+  der Entwurfsdatei), dann die englische. Entwürfe unverändert in
+  `JKHD-Pruefwerkzeuge/partnerzugang/quellen/entwurf_de.html` / `entwurf_en.html`. Alle Texte im `<main>` der Seite
+  stehen so im Entwurf, mit drei Kürzungen je Sprache, weil der Datei-Upload ohne Serverteil nicht geht:
+  „… Prüfungsformular inklusive Dokumenten-Upload.“ → „… Prüfungsformular.“, „… und fügen Sie einen belastbaren
+  Nachweis bei.“ entfällt, Knopf „Anfrage mit Nachweis einreichen“ → „Anfrage einreichen“ (EN entsprechend).
+  Unverändert steht der Hinweis „Obligatorische Nachweispflicht bei Anfragen …“; er setzt einen Anhang voraus, den
+  das Formular nicht hat (Julian gemeldet, ein Wortlaut muss von ihm kommen). Der Seitentitel folgt der Regel der
+  Website („Partnerzugang — JKHD“ / „Partner access — JKHD“; Entwurf „… — JKHD Quant Systems“). Kicker, Knöpfe
+  und Feldbeschriftungen stehen wie überall auf der Website in Versalien. Meine Zutaten: die Verweise der Knöpfe
+  (#partner, #partner-anfrage); Meta- und Vorschau-Beschreibung = erster Satz des Kopftexts (der Entwurf hat
+  keine); der noscript-Satz (von der alten Seite); die Status- und Fehlermeldungen der Formulare (die bisherigen;
+  neu ist nur die für #partner-passwort: „Neues Passwort festlegen: E-Mail-Adresse eingeben und ‚Einmalcode
+  anfordern‘ wählen.“, EN entsprechend); der Datenschutz-Satz unter der Anfrage (wie bisher); in der
+  Datenschutzerklärung (DE/EN) die Bezeichnungen der Kästen und Knöpfe („Anmelden“, „Zugang anfragen“, Knopf
+  „Anfrage einreichen“), ein Satz, wie die Kategorie übermittelt wird, und der Stand.
 - **Was wir machen (Fassung 28.11.2026, ersetzt alle früheren):** Julian, zeichengenau: „Als nächsten Schritt will
   ich die seite : ,,Was wir machen,, kommplett neu gestalten. Ich schicke dir hier den Deutschen Text. der Englische
   kommt danach. du kannst das alte ,,Was wir amchen,, Kommplett raus löschen.“ und danach „hier das englische :“.
@@ -710,8 +762,10 @@ in den Seiten (Vollprüfung 11.10.2026, Bericht „interne-html-kommentare-oeffe
   Kasten sagt das offen. Die Partner-Adresse steht in keiner Datei der Website, sie erscheint
   erst auf der Partnerseite; die VIP-Adresse liefert nur der Server (Katalog `vip.json`,
   Freigaben `partner.json`). `#partner-passwort` öffnet den Kasten gleich zum Festlegen eines
-  Passworts (dorthin führt „Passwort vergessen“). „Anfrage“ ist ein Fragebogen an den Server;
-  nur wenn der nicht erreichbar ist, öffnet sich das E-Mail-Programm.
+  Passworts (dorthin führt „Abmelden und Code anfordern“ von der Partnerseite). Der Fragebogen — auf
+  kontakt.html hinter „Anfrage“, auf partnerzugang.html seit 28.11.2026 der Kasten „Zugang anfragen“ — geht an
+  den Server; nur wenn der nicht erreichbar ist, öffnet sich das E-Mail-Programm. partnerzugang.html trägt seit
+  28.11.2026 zwei Kästen mit `data-modus` (Abschnitt „Partnerzugang“).
 
 ## Lokal ansehen
 

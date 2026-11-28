@@ -842,6 +842,17 @@ async function antwortKoerper(r) {
   }
 }
 
+// Zeitlimit fuer Aufrufe an den Server (28.11.2026): AbortSignal.timeout, und wo es fehlt (Safari vor 16, aeltere
+// Chrome und Firefox) derselbe Abbruch ueber AbortController + setTimeout. Ganz ohne AbortController geht der Aufruf
+// ohne Limit hinaus, wie vorher.
+function zeitlimitSignal(ms) {
+  if (typeof AbortSignal !== "undefined" && typeof AbortSignal.timeout === "function") return AbortSignal.timeout(ms);
+  if (typeof AbortController !== "function") return undefined;
+  const c = new AbortController();
+  setTimeout(() => c.abort(), ms);
+  return c.signal;
+}
+
 // 429 {"grenze":"netz"}: aus diesem Netz kamen zu viele Anmeldeversuche. Dann
 // kaeme auch ein Code nicht an -- deshalb steht bei diesem Text nie der
 // Knopf „Code per E-Mail schicken“.
@@ -850,7 +861,7 @@ const NETZ_VOLL = () => T(
   "Too many sign-in attempts came from your internet connection in the last hour. Please try again in an hour — until then, a code would not arrive either."
 );
 
-// Der Kasten auf partnerzugang.html (und kontakt.html). data-api am .partner-Element nennt den
+// Die Kaesten auf partnerzugang.html (zwei, mit data-modus) und kontakt.html (einer). data-api am .partner-Element nennt den
 // Server (https://api.jkhd.de); steht es leer, wird nichts gesendet und der
 // Kasten sagt das offen. Schnittstelle (siehe README, Abschnitt Partnerzugang):
 //   POST {api}/code   {"email": "..."}                 -> 204, immer (verraet nicht, wer Partner ist);
@@ -862,13 +873,17 @@ const NETZ_VOLL = () => T(
 //   POST {api}/anfrage {name, email, rolle, anliegen, profil, nachricht, sprache}
 //                                                     -> 200 {"ok":true}, 429 zu oft, 400 Eingabe
 //   Danach geht es auf partner.html; die holt mit dem Zeichen POST {api}/daten.
-(function () {
-  const box = document.querySelector(".partner");
-  if (!box) return;
+// Jeder Kasten (.partner) laeuft fuer sich (Partnerzugang ab 28.11.2026: links „Anmelden“, rechts „Zugang
+// anfragen“). data-modus="anmelden" bzw. "anfrage" zeigt gleich das jeweilige Formular aus Julians Entwurf; ohne
+// data-modus bleibt der Kasten wie auf kontakt.html (zwei Knoepfe, dann ein Schritt nach dem anderen).
+// Die Felder tragen feste IDs (partner-mail, partner-passwort, partner-code, anfrage-*): je Seite hoechstens EIN
+// Anmelde-Kasten und EIN Fragebogen (heute so: Partnerzugang ein Kasten je Modus, Kontakt ein Kasten ohne Modus).
+document.querySelectorAll(".partner").forEach(function (box) {
+  const modus = box.dataset.modus || "";
   const koerper = box.querySelector(".partner-koerper");
   const startKnopf = box.querySelector('[data-partner="start"]');
   const anfrageKnopf = box.querySelector('[data-partner="anfrage"]');
-  if (!koerper || !startKnopf) return;
+  if (!koerper || (!modus && !startKnopf)) return;
 
   // Wohin der Fragebogen geht: die Anfragen-Adresse der Kontaktseite.
   // Die Partner-Adresse bleibt Angemeldeten vorbehalten.
@@ -879,18 +894,23 @@ const NETZ_VOLL = () => T(
     "mailto:" + an + "?subject=" + encodeURIComponent(betreff) + "&body=" + encodeURIComponent(text.replace(/\r?\n/g, "\r\n"));
 
   const api = (box.dataset.api || "").replace(/\/+$/, "");
+  // Mit Zeitlimit (wie der Fragebogen): ohne „Abbrechen“ (Modus „anmelden“) saesse sonst fest, wer auf eine haengende
+  // Antwort wartet -- nach Ablauf entsperrt der catch-Zweig das Formular. /code bekommt 30 s: scheitert auf dem
+  // Server die Uebergabe an den Versand, schickt er die Mail selbst (SMTP, je Schritt bis 15 s) -- nach 12 s hiesse es
+  // sonst „hat nicht geklappt“, waehrend der Code noch unterwegs ist.
   const post = (pfad, daten) =>
-    fetch(api + pfad, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(daten) });
+    fetch(api + pfad, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(daten),
+                        signal: zeitlimitSignal(pfad === "/code" ? 30000 : 12000) });
   // Schon angemeldet: der Knopf fuehrt ohnehin gleich auf die Partnerseite
   // (siehe start()) -- dann soll er das auch sagen.
-  if (api && PartnerSitzung.lies()) startKnopf.textContent = T("Zur Partnerseite", "To the partner page");
+  if (startKnopf && api && PartnerSitzung.lies()) startKnopf.textContent = T("Zur Partnerseite", "To the partner page");
   const startHtml = koerper.innerHTML;
 
   // Kopf des Kastens je Zustand (Loop 29.10.2026, 2.1): im Ruhezustand der lange Absatz, in den
   // Schritten statt des Absatzes eine Zeile mit zwei Balken ("Schritt 1 von 2 . Ihre Adresse"),
   // beim Fragebogen der Titel "Anfrage" -- so steht am Handy das Formular direkt unter dem Titel
   const kopf = box.querySelector(".partner-kopf");
-  const titel = kopf ? kopf.querySelector("h2") : null;
+  const titel = kopf ? kopf.querySelector("h2, h3") : null;
   const titelText = titel ? titel.textContent : "";
   function kopfZustand(schritt, titelNeu) {
     if (!kopf || !titel) return;
@@ -902,7 +922,14 @@ const NETZ_VOLL = () => T(
     const balken = schritt.nr
       ? `<span class="partner-schritt-balken" aria-hidden="true"><i${schritt.nr >= 1 ? ' class="ist-da"' : ""}></i><i${schritt.nr >= 2 ? ' class="ist-da"' : ""}></i></span>`
       : "";
-    z.innerHTML = balken + `<span>${schritt.text}</span>`;
+    // Die Teile um „·“ sind je ein Block (.partner-schritt-teil), der Punkt haengt mit geschuetztem Leerzeichen am
+    // ersten Teil: die Zeile bricht zuerst hinter dem Punkt um, ein zu breiter Teil an seinen Leerzeichen, und der
+    // Punkt steht nie allein. Ein Wortverbinder (U+2060) hinter jedem Bindestrich haelt „E-Mail“ zusammen -- im
+    // schmalen Anmelde-Kasten des Partnerzugangs brach die Zeile sonst in „E-“ / „MAIL“.
+    const teile = String(schritt.text).split(" \u00b7 ");
+    const html = teile.map((t, i) => `<span class="partner-schritt-teil">${t.replace(/-/g, "-\u2060")}`
+      + (i < teile.length - 1 ? "\u00a0\u00b7" : "") + "</span>").join(" ");
+    z.innerHTML = balken + `<span>${html}</span>`;
   }
 
   // Merker „neues Passwort festlegen“ (von „Passwort vergessen?“ oder
@@ -924,7 +951,11 @@ const NETZ_VOLL = () => T(
 
   // Nach jedem Neuzeichnen bekommt die Tastatur wieder einen Platz: erst das
   // Eingabefeld, sonst der Hinweis, sonst der erste Knopf.
+  // Beim ersten Aufbau eines Kastens mit festem Modus bleibt der Fokus, wo er ist -- sonst sprang die Seite
+  // schon beim Laden zum Formular.
+  let still = false;
   function fokus() {
+    if (still) return;
     const ziel = koerper.querySelector("input") || koerper.querySelector(".partner-hinweis") || koerper.querySelector("[data-partner]");
     if (ziel) ziel.focus();
   }
@@ -971,6 +1002,7 @@ const NETZ_VOLL = () => T(
   function zurueck() {
     neuerLauf();
     neuesPasswort = false;
+    if (modus) { anfang(); return; }   // Kaesten mit festem Modus fangen wieder mit ihrem Formular an
     box.classList.remove("is-anfrage");
     kopfZustand(null);
     koerper.innerHTML = startHtml;
@@ -998,6 +1030,22 @@ const NETZ_VOLL = () => T(
     mailSchritt();
   }
 
+  // Kaesten mit festem Modus: gleich das Formular, ohne den Zwischenschritt mit zwei Knoepfen. anfang() setzt zuerst
+  // den Kopf zurueck (sonst stand nach Code-Anmeldung und Zurueck im Browser noch „Schritt 2 von 2“ da). Der
+  // Fragebogen steht immer, auch ohne Server -- dann geht er wie bisher ueber das Mailprogramm. Im Anmelde-Kasten
+  // bekommt, wer schon angemeldet ist, wie bisher nur den Weg zur Partnerseite; ohne Server zeigt er nur den Hinweis
+  // im Kopf.
+  function anfang() {
+    kopfZustand(null);
+    if (modus === "anfrage") { anfragePanel(); return; }
+    if (!api) { koerper.innerHTML = ""; return; }
+    if (PartnerSitzung.lies()) {
+      koerper.innerHTML = `<a class="btn btn-primary" href="partner.html">${T("Zur Partnerseite", "To the partner page")}</a>`;
+      return;
+    }
+    mailSchritt();
+  }
+
   // Jeder Schritt bekommt eine laufende Nummer: eine Antwort, die erst nach
   // „Abbrechen“ oder „Andere Adresse“ eintrifft, darf den Kasten nicht mehr
   // umbauen. Und waehrend eine Anfrage laeuft, ist der Knopf gesperrt —
@@ -1007,6 +1055,7 @@ const NETZ_VOLL = () => T(
   function veraltet(meins) { return meins !== lauf; }
   // Waehrend eine Anfrage laeuft, ist der Senden-Knopf zu — „Abbrechen“
   // bleibt offen, sonst sitzt fest, wer auf eine haengende Antwort wartet.
+  // Im Modus „anmelden“ gibt es kein „Abbrechen“ -- dort entsperrt das Zeitlimit von post().
   function gesperrt(form, ja) {
     form.querySelectorAll("button").forEach((b) => {
       if (b.dataset.partner !== "zurueck") b.disabled = ja;
@@ -1020,27 +1069,35 @@ const NETZ_VOLL = () => T(
   // `status` steht als Hinweis ueber den Feldern (partnerzugang.html#partner-passwort).
   function mailSchritt(status) {
     const meins = neuerLauf();
-    kopfZustand({ nr: 1, text: T("Schritt 1 von 2 \u00b7 Ihre Adresse", "Step 1 of 2 \u00b7 your address") });
+    // Partnerzugang (Modus „anmelden“, 28.11.2026): Beschriftungen und Knoepfe aus Julians Entwurf; der Kopf des
+    // Kastens bleibt stehen, „Passwort vergessen?“ erklaert die Notiz unter dem Kasten.
+    const tafel = modus === "anmelden";
+    if (tafel) kopfZustand(null);
+    else kopfZustand({ nr: 1, text: T("Schritt 1 von 2 \u00b7 Ihre Adresse", "Step 1 of 2 \u00b7 your address") });
     koerper.innerHTML =
       `<form class="partner-form" method="post" novalidate>
          ${status ? hinweis(status) : ""}
          <div class="field">
-           <label for="partner-mail">${T("Ihre E-Mail-Adresse", "Your e-mail address")}</label>
-           <input id="partner-mail" name="email" type="email" required autocomplete="username" inputmode="email">
+           <label for="partner-mail">${tafel ? T("Hinterlegte E-Mail-Adresse", "Registered Email Address") : T("Ihre E-Mail-Adresse", "Your e-mail address")}</label>
+           <input id="partner-mail" name="email" type="email" required autocomplete="username" inputmode="email"${tafel ? ` placeholder="${T("name@institution.de", "name@institution.com")}"` : ""}>
          </div>
          <div class="field">
-           <label for="partner-passwort">${T("Passwort (falls festgelegt)", "Password (if you set one)")}</label>
+           <label for="partner-passwort">${tafel
+             ? T('Passwort <span class="field-zusatz">(optional bei Code-Anmeldung)</span>', 'Password <span class="field-zusatz">(optional for code sign-in)</span>')
+             : T("Passwort (falls festgelegt)", "Password (if you set one)")}</label>
            <div class="pw-feld">
-             <input id="partner-passwort" type="password" autocomplete="current-password" aria-describedby="partner-passwort-hinweis">
+             <input id="partner-passwort" type="password" autocomplete="current-password"${tafel ? ' placeholder="••••••••••••"' : ' aria-describedby="partner-passwort-hinweis"'}>
              ${pwZeigenKnopf("partner-passwort")}
            </div>
-           <p class="partner-hinweis" id="partner-passwort-hinweis">${T(
+           ${tafel ? "" : `<p class="partner-hinweis" id="partner-passwort-hinweis">${T(
              "Noch kein Passwort? Feld leer lassen — wir schicken Ihnen einen Code. Ein Passwort legen Sie nach der Anmeldung auf Ihrer Partnerseite fest.",
              "No password yet? Leave this field empty — we will send you a code. You can set a password on your partner page after signing in."
            )}</p>
-           <button type="button" class="partner-textknopf" data-partner="vergessen">${T("Passwort vergessen?", "Forgot password?")}</button>
+           <button type="button" class="partner-textknopf" data-partner="vergessen">${T("Passwort vergessen?", "Forgot password?")}</button>`}
          </div>
-         ${aktionen(T("Anmelden", "Sign in"), T("Abbrechen", "Cancel"), "zurueck")}
+         ${tafel
+           ? aktionen(T("Anmelden", "Sign In"), T("Einmalcode anfordern", "Request One-Time Code"), "einmalcode")
+           : aktionen(T("Anmelden", "Sign in"), T("Abbrechen", "Cancel"), "zurueck")}
          <div class="partner-meldung"></div>
        </form>`;
     // Der Zuhoerer kommt vor allem anderen: bricht danach etwas ab, schickt
@@ -1051,8 +1108,19 @@ const NETZ_VOLL = () => T(
     const mail = form.querySelector("#partner-mail");
     const passwort = form.querySelector("#partner-passwort");
     const meldung = form.querySelector(".partner-meldung");
-    form.querySelector('[data-partner="zurueck"]').addEventListener("click", zurueck);
-    form.querySelector('[data-partner="vergessen"]').addEventListener("click", vergessen);
+    const zurueckKnopf = form.querySelector('[data-partner="zurueck"]');
+    if (zurueckKnopf) zurueckKnopf.addEventListener("click", zurueck);
+    const vergessenKnopf = form.querySelector('[data-partner="vergessen"]');
+    if (vergessenKnopf) vergessenKnopf.addEventListener("click", vergessen);
+    // „Einmalcode anfordern“ (Modus „anmelden“): der Code-Weg direkt, auch mit ausgefuelltem Passwortfeld. Ein
+    // gesetzter Merker (von #partner-passwort) bleibt stehen -- dann geht es danach zur Passwortkarte.
+    const einmalKnopf = form.querySelector('[data-partner="einmalcode"]');
+    if (einmalKnopf) {
+      einmalKnopf.addEventListener("click", () => {
+        const email = adresse();
+        if (email) codeAnfordern(email, T("Code wird angefordert …", "Requesting code …"));
+      });
+    }
     fokus();
 
     // Die eingetippte Adresse -- oder "" mit Fehlermeldung
@@ -1065,7 +1133,8 @@ const NETZ_VOLL = () => T(
     }
 
     // Einen Code anfordern: vom leeren Passwortfeld, vom Knopf „Code per
-    // E-Mail schicken“ oder von „Passwort vergessen?“.
+    // E-Mail schicken“, von „Passwort vergessen?“ oder (Modus „anmelden“) von
+    // „Einmalcode anfordern“.
     async function codeAnfordern(email, text) {
       if (!api) { ohneServer(); return; }
       meldung.innerHTML = hinweis(text);
@@ -1094,7 +1163,8 @@ const NETZ_VOLL = () => T(
     // Code holt. Von selbst schickt die Seite nie einen Code.
     function ohnePasswort(text, mitCode) {
       gesperrt(form, false);
-      meldung.innerHTML = hinweis(text, true) + (mitCode
+      // Im Modus „anmelden“ steht „Einmalcode anfordern“ schon im Formular: dort kein zweiter Knopf derselben Art.
+      meldung.innerHTML = hinweis(text, true) + (mitCode && !tafel
         ? `<button type="button" class="btn btn-ghost btn-sm" data-partner="code">${T("Code per E-Mail schicken", "Send code by e-mail")}</button>`
         : "");
       const knopf = meldung.querySelector('[data-partner="code"]');
@@ -1343,11 +1413,6 @@ const NETZ_VOLL = () => T(
       };
       const betreff = T("Partneranfrage", "Partner enquiry") + " — " + form.elements.name.value.trim();
 
-      // Ohne Server bleibt es beim alten Weg: das Mailprogramm des Besuchers.
-      if (!api) { perMailprogramm(meldung, bauen, betreff); return; }
-
-      meldung.innerHTML = hinweis(T("Anfrage wird gesendet …", "Sending enquiry …"));
-      gesperrt(form, true);
       const daten = {
         name: form.elements.name.value.trim(),
         email: form.elements.email.value.trim(),
@@ -1357,45 +1422,153 @@ const NETZ_VOLL = () => T(
         nachricht: form.elements.nachricht.value.trim(),
         sprache: IST_EN ? "en" : "de",
       };
-      const text = bauen();
-      try {
-        const r = await fetch(api + "/anfrage", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(daten),
-          // Ohne Zeitlimit haengt das Formular, wenn die Antwort ausbleibt.
-          signal: AbortSignal.timeout ? AbortSignal.timeout(12000) : undefined,
-        });
-        if (veraltet(meins)) return;
-        if (r.status === 429) {
-          gesperrt(form, false);
-          meldung.innerHTML = hinweis(T(
-            `Gerade sind zu viele Anfragen unterwegs. Bitte in einer Stunde erneut versuchen — oder direkt an <a href="mailto:${ANFRAGE_AN}">${ANFRAGE_AN}</a> schreiben.`,
-            `Too many enquiries are in flight just now. Please try again in an hour — or write directly to <a href="mailto:${ANFRAGE_AN}">${ANFRAGE_AN}</a>.`
-          ), true);
-          return;
-        }
-        if (r.status === 400) {
-          gesperrt(form, false);
-          meldung.innerHTML = hinweis(T(
-            "Eine Angabe fehlt oder ist unvollständig — bitte Name, E-Mail-Adresse und Nachricht prüfen.",
-            "Something is missing or incomplete — please check name, e-mail address and message."
-          ), true);
-          return;
-        }
-        if (!r.ok) throw new Error(String(r.status));
-        let bestaetigt = true;
-        try { bestaetigt = (await r.json()).bestaetigung !== false; } catch (e) {}
-        angekommen(daten.email, bestaetigt, text);
-      } catch (err) {
-        if (veraltet(meins)) return;
+      anfrageSenden(form, meldung, daten, bauen, betreff, meins);
+    });
+  }
+
+  // Versand eines Fragebogens -- aus anfrageSchritt herausgeloest (28.11.2026), damit der Fragebogen des
+  // Partnerzugangs (anfragePanel) denselben Weg nimmt: Server, bei Bremse oder Fehler eine ehrliche Meldung,
+  // ohne Server oder Netz das E-Mail-Programm als Rueckfall.
+  async function anfrageSenden(form, meldung, daten, bauen, betreff, meins) {
+    // Ohne Server bleibt es beim alten Weg: das Mailprogramm des Besuchers.
+    if (!api) { perMailprogramm(meldung, bauen, betreff); return; }
+
+    meldung.innerHTML = hinweis(T("Anfrage wird gesendet …", "Sending enquiry …"));
+    gesperrt(form, true);
+    const text = bauen();
+    try {
+      const r = await fetch(api + "/anfrage", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(daten),
+        // Ohne Zeitlimit haengt das Formular, wenn die Antwort ausbleibt (auch ohne AbortSignal.timeout, s. oben).
+        // 30 s wie /code: der Server sendet hier zwei Mails nacheinander selbst (SMTP, je Schritt bis 15 s); nach
+        // 12 s hiesse es sonst „nicht erreichbar“, und der Rueckfall oeffnete das Mailprogramm, waehrend die Anfrage
+        // laengst angekommen ist (Doppelanfrage). Dritte Pruefrunde, 28.11.2026.
+        signal: zeitlimitSignal(30000),
+      });
+      if (veraltet(meins)) return;
+      if (r.status === 429) {
         gesperrt(form, false);
         meldung.innerHTML = hinweis(T(
-          "Der Zugang ist gerade nicht erreichbar — wir gehen über Ihr E-Mail-Programm, damit Ihr Text nicht verloren geht.",
-          "The access is not reachable just now — we will go via your e-mail program so your text is not lost."
+          `Gerade sind zu viele Anfragen unterwegs. Bitte in einer Stunde erneut versuchen — oder direkt an <a href="mailto:${ANFRAGE_AN}">${ANFRAGE_AN}</a> schreiben.`,
+          `Too many enquiries are in flight just now. Please try again in an hour — or write directly to <a href="mailto:${ANFRAGE_AN}">${ANFRAGE_AN}</a>.`
         ), true);
-        perMailprogramm(meldung, bauen, betreff, true);
+        return;
       }
+      if (r.status === 400) {
+        gesperrt(form, false);
+        meldung.innerHTML = hinweis(T(
+          "Eine Angabe fehlt oder ist unvollständig — bitte Name, E-Mail-Adresse und Nachricht prüfen.",
+          "Something is missing or incomplete — please check name, e-mail address and message."
+        ), true);
+        return;
+      }
+      if (!r.ok) throw new Error(String(r.status));
+      let bestaetigt = true;
+      try { bestaetigt = (await r.json()).bestaetigung !== false; } catch (e) {}
+      angekommen(daten.email, bestaetigt, text);
+    } catch (err) {
+      if (veraltet(meins)) return;
+      gesperrt(form, false);
+      meldung.innerHTML = hinweis(T(
+        "Der Zugang ist gerade nicht erreichbar — wir gehen über Ihr E-Mail-Programm, damit Ihr Text nicht verloren geht.",
+        "The access is not reachable just now — we will go via your e-mail program so your text is not lost."
+      ), true);
+      perMailprogramm(meldung, bauen, betreff, true);
+    }
+  }
+
+  // Partnerzugang (Modus „anfrage“, 28.11.2026): Julians Entwurf „Zugang anfragen“ -- Kategorie, Name und
+  // Organisation, geschaeftliche Adresse, Kurzbeschreibung. Der Server kennt diese Felder schon: die Kategorie geht als
+  // Rolle (Kapitalbereitsteller -> „firma“, Quant -> „quant“) und als erste Zeile der Nachricht mit, das Anliegen ist
+  // immer „Zugang zum Partnerbereich“. Einen Datei-Upload nimmt der Server nicht an -- das Feld des Entwurfs fehlt.
+  const KATEGORIEN = () => [
+    { w: "kapital", t: T("Externer Kapitalbereitsteller", "External Capital Provider"), rolle: "firma" },
+    { w: "quant", t: T("Professioneller Quant / Researcher", "Professional Quant / Researcher"), rolle: "quant" },
+  ];
+  function anfragePanel() {
+    const meins = neuerLauf();
+    const beschr = {
+      kategorie: T("Partnerkategorie", "Partner Category"),
+      name: T("Name & Organisation / Institution", "Full Name & Organization / Institution"),
+      email: T("Geschäftliche E-Mail-Adresse", "Corporate Email Address"),
+      nachricht: T("Kurzbeschreibung des Anliegens", "Brief Summary of Inquiry"),
+    };
+    koerper.innerHTML =
+      `<form class="partner-form partner-anfrage" novalidate>
+         <div class="field">
+           <label for="anfrage-kategorie">${esc(beschr.kategorie)}</label>
+           <select id="anfrage-kategorie" name="kategorie">
+             ${KATEGORIEN().map((k) => `<option value="${k.w}">${esc(k.t)}</option>`).join("")}
+           </select>
+         </div>
+         <div class="field">
+           <label for="anfrage-name">${esc(beschr.name)}</label>
+           <input id="anfrage-name" name="name" type="text" maxlength="200" autocomplete="name" required
+                  placeholder="${esc(T("Vorname Nachname — Institution / Gesellschaft", "First Last — Institution / Entity"))}">
+         </div>
+         <div class="field">
+           <label for="anfrage-email">${esc(beschr.email)}</label>
+           <input id="anfrage-email" name="email" type="email" maxlength="200" autocomplete="email" inputmode="email" required
+                  placeholder="${esc(T("kontakt@organisation.de", "contact@organization.com"))}">
+         </div>
+         <div class="field">
+           <label for="anfrage-nachricht">${esc(beschr.nachricht)}</label>
+           <textarea id="anfrage-nachricht" name="nachricht" rows="4" maxlength="1400" required
+                     placeholder="${esc(T("Kurze Darstellung des geplanten Allokationsrahmens bzw. Ihres quantitativen Schwerpunkts...", "Concise overview of the intended allocation framework or your quantitative focus..."))}"></textarea>
+         </div>
+         <div class="partner-aktionen">
+           <button type="submit" class="btn btn-primary">${T("Anfrage einreichen", "Submit Request")}</button>
+         </div>
+         ${hinweis(T(
+           `Was mit Ihren Angaben passiert, steht in der <a href="datenschutz.html">Datenschutzerklärung</a>.`,
+           `What happens with your details is set out in the <a href="privacy.html">privacy policy</a>.`
+         ))}
+         <div class="partner-meldung"></div>
+       </form>`;
+    const form = koerper.querySelector("form");
+    const meldung = form.querySelector(".partner-meldung");
+    fokus();
+
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const el = form.elements;
+      const leer = [el.name, el.email, el.nachricht].find((x) => !x.value.trim());
+      if (leer) {
+        meldung.innerHTML = hinweis(T("Bitte alle Pflichtfelder ausfüllen.", "Please fill in all required fields."), true);
+        leer.focus();
+        return;
+      }
+      if (!el.email.checkValidity()) {
+        meldung.innerHTML = hinweis(T("Bitte eine gültige E-Mail-Adresse angeben.", "Please enter a valid e-mail address."), true);
+        el.email.focus();
+        return;
+      }
+      const kategorie = () => KATEGORIEN().find((k) => k.w === el.kategorie.value) || KATEGORIEN()[0];
+      const kat = kategorie();
+      // Die Kategorie steht als erste Zeile in der Nachricht -- in der Mail an service@ ist sie so lesbar, auch
+      // wo die Rolle „Unternehmen“ heisst. 1400 Zeichen Eingabe + Zeile bleiben unter den 1500 des Servers.
+      const nachricht = beschr.kategorie + ": " + kat.t + "\n\n" + el.nachricht.value.trim();
+      // bauen() liest ALLE Felder frisch, auch die Kategorie („Text kopieren“ nach dem Rueckfall aufs Mailprogramm,
+      // wenn danach noch etwas geaendert wurde).
+      const bauen = () =>
+        T("Guten Tag,\n\nhier meine Anfrage über www.jkhd.de:\n\n", "Hello,\n\nhere is my enquiry via www.jkhd.de:\n\n")
+        + beschr.kategorie + ": " + kategorie().t + "\n"
+        + beschr.name + ": " + el.name.value.trim() + "\n"
+        + beschr.email + ": " + el.email.value.trim() + "\n"
+        + beschr.nachricht + ":\n" + el.nachricht.value.trim() + "\n";
+      const betreff = T("Partneranfrage", "Partner enquiry") + " — " + el.name.value.trim();
+      const daten = {
+        name: el.name.value.trim(),
+        email: el.email.value.trim(),
+        rolle: kat.rolle,
+        anliegen: "zugang",
+        profil: "",
+        nachricht,
+        sprache: IST_EN ? "en" : "de",
+      };
+      anfrageSenden(form, meldung, daten, bauen, betreff, meins);
     });
   }
 
@@ -1451,18 +1624,35 @@ const NETZ_VOLL = () => T(
     fokus();
   }
 
-  startKnopf.addEventListener("click", start);
-  if (anfrageKnopf) anfrageKnopf.addEventListener("click", anfrageSchritt);
+  if (modus) {
+    still = true;   // erster Aufbau ohne Fokus (siehe fokus())
+    anfang();
+    still = false;
+  } else {
+    startKnopf.addEventListener("click", start);
+    if (anfrageKnopf) anfrageKnopf.addEventListener("click", anfrageSchritt);
+  }
 
   // Kommt die Seite aus dem Zurueck-Cache des Browsers, steht sonst noch
   // „Angemeldet — einen Moment …“ oder ein halb ausgefuelltes Formular da.
+  // Ausnahme: Der offene Fragebogen eines Kastens mit Modus (kein Versand unterwegs) bleibt mit allem, was darin
+  // steht -- er hat kein Passwortfeld, und wer z. B. in die Datenschutzerklaerung geschaut hat, findet seinen Text
+  // wieder. Der Anmelde-Kasten baut sich auch neu auf, wenn er „Zur Partnerseite“ zeigt, die Sitzung aber weg ist
+  // (auf der Partnerseite abgemeldet, dann Zurueck) -- oder umgekehrt.
   window.addEventListener("pageshow", (e) => {
-    if (e.persisted && koerper.querySelector("form, .partner-hinweis")) zurueck();
+    if (!e.persisted) return;
+    if (modus === "anfrage" && koerper.querySelector("form") && !koerper.querySelector("button:disabled")) return;
+    const sitzungFalsch = modus === "anmelden" && !!api
+      && !!koerper.querySelector('a[href="partner.html"]') !== !!PartnerSitzung.lies();
+    if (!sitzungFalsch && !koerper.querySelector("form, .partner-hinweis")) return;
+    still = !!modus;   // Kaesten mit festem Modus: neu aufbauen ohne Fokus, die Seite bleibt, wo sie war
+    zurueck();
+    still = false;
   });
 
   // Solange kein Server angeschlossen ist, steht der Hinweis von Anfang an im
   // Kasten — der Besucher soll es lesen, bevor er etwas eintippt.
-  if (!api) {
+  if (!api && modus !== "anfrage") {
     const kopf = box.querySelector(".partner-kopf");
     if (kopf) kopf.insertAdjacentHTML("beforeend", hinweis(OHNE_SERVER()));
   }
@@ -1472,11 +1662,17 @@ const NETZ_VOLL = () => T(
   // traegt der Link bewusst nicht mit -- die fuellt das Autofill. Der Anker
   // verschwindet sofort: er heisst wie das Passwortfeld, und der Browser
   // setzte den Fokus sonst dorthin statt auf die Adresse.
-  if (window.location.hash === "#partner-passwort" && !PartnerSitzung.lies()) {
+  // Nur der Anmelde-Kasten antwortet darauf (auf dem Partnerzugang stehen zwei Kaesten).
+  if (modus !== "anfrage" && window.location.hash === "#partner-passwort" && !PartnerSitzung.lies()) {
     neuesPasswort = true;
     history.replaceState(null, "", location.pathname + location.search);
     if (!api) {
-      ohneServer();
+      if (!modus) ohneServer();   // Kasten mit Modus: der Hinweis steht schon im Kopf, nicht ein zweites Mal
+    } else if (modus === "anmelden") {
+      mailSchritt(T(
+        `Neues Passwort festlegen: E-Mail-Adresse eingeben und „Einmalcode anfordern“ wählen.`,
+        `Set a new password: enter your e-mail address and choose “Request One-Time Code”.`
+      ));
     } else {
       mailSchritt(T(
         `Neues Passwort festlegen: E-Mail-Adresse eingeben und „Passwort vergessen?“ wählen.`,
@@ -1484,7 +1680,7 @@ const NETZ_VOLL = () => T(
       ));
     }
   }
-})();
+});
 
 // ---------- Partnerseite: die Daten und die VIP-Adresse, nur angemeldet ----------
 // partner.html traegt .partner-seite[data-api]. Ohne Zeichen im Sitzungs-

@@ -750,6 +750,7 @@ abbr.brand-word { text-decoration: none; cursor: inherit; }
 .founder-role,
 .founder-subhead,
 .cta-label,
+.feld-label,
 .footer-col-title {
   font-family: var(--mono);
   font-size: var(--label);
@@ -2346,8 +2347,6 @@ a.fs-karte:focus-visible { outline: 1px solid var(--text); outline-offset: -4px;
 .about-text ul + p { margin-top: 16px; }
 .about-text strong { color: var(--text); font-weight: 600; }
 
-/* Partnerzugang: Sprungknopf zum Anmeldekasten unten auf der Seite */
-.statement-aktion { margin-top: 32px; }
 
 @media (max-width: 560px) {
   .statement-more { font-size: var(--fs-body); }
@@ -3732,4 +3731,53 @@ html:not(.js) .sp { display: none; }
   .ablauf li::before { width: 40px; height: 40px; }
   .ablauf li:not(:last-child)::after { left: 20px; top: 40px; }
   .ablauf h3 { margin-top: 8px; }
+}
+
+/* ---- Partnerzugang (28.11.2026): Julians Entwurf in den Bauteilen der Website ----
+   Karten wie „Was wir machen“ (.felder/.feld, dazu drei Spalten und eine Liste mit Strich), der Hinweis als .note,
+   das Portal als zwei dunkle Kaesten (.partner, hier .portal-feld) nebeneinander -- links „Anmelden“, rechts „Zugang
+   anfragen“, beide von js/main.js bedient (data-modus) --, darunter der Rechtliche Vorbehalt ueber der Fusszeile. */
+.statement-aktionen { margin-top: 32px; display: flex; flex-wrap: wrap; gap: 16px; }
+.felder-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.feld-nr.feld-label { font-size: var(--label); }   /* Marken wie „01 / VERTRAGSWESEN“: ganz im Label-Muster (11 px) */
+.feld-liste { list-style: none; display: grid; gap: 10px; margin-top: 20px; padding-top: 18px; border-top: 1px solid var(--border); }
+.feld-liste li { position: relative; padding-left: 24px; color: var(--muted); font-size: var(--fs-small); max-width: 58ch; }
+.feld-liste li::before {
+  content: "—";
+  content: "—" / "";   /* Strich nur zum Sehen */
+  position: absolute;
+  left: 0;
+  font-family: var(--mono);
+  color: var(--muted);
+}
+.felder + .note { margin-top: 48px; }
+
+.portal { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 28px; align-items: start; }
+.partner.portal-feld { grid-template-columns: minmax(0, 1fr); align-items: start; gap: 24px; margin-top: 0; }
+.portal-feld .partner-koerper { justify-content: flex-start; }
+.portal-feld .partner-form { max-width: none; }
+.portal-feld .partner-aktionen { display: grid; gap: 10px; }
+.portal-feld .partner-aktionen .btn { width: 100%; }
+.portal-feld h3 { margin: 8px 0 12px; font-family: var(--serif); font-weight: 500; font-size: var(--fs-h3); line-height: var(--lh-h3); letter-spacing: var(--ls-h3); }
+.portal-notiz { color: var(--muted); font-size: var(--fs-caption); line-height: var(--lh-small); max-width: 56ch; }
+.field-zusatz { color: var(--muted); font-weight: 400; }
+.partner-schritt-teil { display: inline-block; }   /* „Schritt 2 von 2“ · „Code aus der E-Mail“ je ein Block (js/main.js) */
+.portal + .vorbehalt { margin-top: 64px; }
+.vorbehalt {
+  max-width: 92ch;
+  padding: var(--pad-card) var(--pad-panel);
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  background: var(--panel);
+  color: var(--muted);
+  font-size: var(--fs-caption);
+  line-height: var(--lh-small);
+}
+.vorbehalt b { color: var(--text); font-weight: 600; }
+
+@media (max-width: 940px) {
+  .felder-3, .portal { grid-template-columns: 1fr; }
+}
+@media (max-width: 560px) {
+  .vorbehalt { padding: var(--pad-card-sm) var(--pad-card); }
 }
