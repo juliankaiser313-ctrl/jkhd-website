@@ -935,7 +935,9 @@ document.querySelectorAll(".partner").forEach(function (box) {
   // Merker „neues Passwort festlegen“ (von „Passwort vergessen?“ oder
   // partnerzugang.html#partner-passwort): nach der Anmeldung geht es dann auf
   // partner.html#neues-passwort. Bewusst nur eine Variable, kein
-  // Sitzungsspeicher; „Abbrechen“ nimmt ihn zurueck.
+  // Sitzungsspeicher; „Abbrechen“ nimmt ihn zurueck. Im Anmelde-Kasten des
+  // Partnerzugangs gibt es kein „Abbrechen“: dort bleibt ein gesetzter Merker bis
+  // zum Neuaufbau des Kastens (harmlos -- die Passwortkarte steht dann oben).
   let neuesPasswort = false;
 
   const OHNE_SERVER = () => T(
@@ -1070,7 +1072,8 @@ document.querySelectorAll(".partner").forEach(function (box) {
   function mailSchritt(status) {
     const meins = neuerLauf();
     // Partnerzugang (Modus „anmelden“, 28.11.2026): Beschriftungen und Knoepfe aus Julians Entwurf; der Kopf des
-    // Kastens bleibt stehen, „Passwort vergessen?“ erklaert die Notiz unter dem Kasten.
+    // Kastens bleibt stehen. „Passwort vergessen?“ steht seit 29.11.2026 auch hier unter dem Passwortfeld (Julian:
+    // „Bau den Knopf ,Passwort vergessen,“) -- Code-Weg mit Merker, danach partner.html#neues-passwort.
     const tafel = modus === "anmelden";
     if (tafel) kopfZustand(null);
     else kopfZustand({ nr: 1, text: T("Schritt 1 von 2 \u00b7 Ihre Adresse", "Step 1 of 2 \u00b7 your address") });
@@ -1092,8 +1095,8 @@ document.querySelectorAll(".partner").forEach(function (box) {
            ${tafel ? "" : `<p class="partner-hinweis" id="partner-passwort-hinweis">${T(
              "Noch kein Passwort? Feld leer lassen — wir schicken Ihnen einen Code. Ein Passwort legen Sie nach der Anmeldung auf Ihrer Partnerseite fest.",
              "No password yet? Leave this field empty — we will send you a code. You can set a password on your partner page after signing in."
-           )}</p>
-           <button type="button" class="partner-textknopf" data-partner="vergessen">${T("Passwort vergessen?", "Forgot password?")}</button>`}
+           )}</p>`}
+           <button type="button" class="partner-textknopf" data-partner="vergessen">${T("Passwort vergessen?", "Forgot password?")}</button>
          </div>
          ${tafel
            ? aktionen(T("Anmelden", "Sign In"), T("Einmalcode anfordern", "Request One-Time Code"), "einmalcode")
@@ -1113,7 +1116,8 @@ document.querySelectorAll(".partner").forEach(function (box) {
     const vergessenKnopf = form.querySelector('[data-partner="vergessen"]');
     if (vergessenKnopf) vergessenKnopf.addEventListener("click", vergessen);
     // „Einmalcode anfordern“ (Modus „anmelden“): der Code-Weg direkt, auch mit ausgefuelltem Passwortfeld. Ein
-    // gesetzter Merker (von #partner-passwort) bleibt stehen -- dann geht es danach zur Passwortkarte.
+    // gesetzter Merker (von #partner-passwort oder einem frueheren „Passwort vergessen?“) bleibt stehen -- dann geht es
+    // danach zur Passwortkarte.
     const einmalKnopf = form.querySelector('[data-partner="einmalcode"]');
     if (einmalKnopf) {
       einmalKnopf.addEventListener("click", () => {
@@ -1662,17 +1666,13 @@ document.querySelectorAll(".partner").forEach(function (box) {
   // traegt der Link bewusst nicht mit -- die fuellt das Autofill. Der Anker
   // verschwindet sofort: er heisst wie das Passwortfeld, und der Browser
   // setzte den Fokus sonst dorthin statt auf die Adresse.
-  // Nur der Anmelde-Kasten antwortet darauf (auf dem Partnerzugang stehen zwei Kaesten).
+  // Nur der Anmelde-Kasten antwortet darauf (auf dem Partnerzugang stehen zwei Kaesten). Die Meldung nennt in beiden
+  // Kastenarten „Passwort vergessen?“ (den Knopf hat seit 29.11.2026 auch der Anmelde-Kasten des Partnerzugangs).
   if (modus !== "anfrage" && window.location.hash === "#partner-passwort" && !PartnerSitzung.lies()) {
     neuesPasswort = true;
     history.replaceState(null, "", location.pathname + location.search);
     if (!api) {
       if (!modus) ohneServer();   // Kasten mit Modus: der Hinweis steht schon im Kopf, nicht ein zweites Mal
-    } else if (modus === "anmelden") {
-      mailSchritt(T(
-        `Neues Passwort festlegen: E-Mail-Adresse eingeben und „Einmalcode anfordern“ wählen.`,
-        `Set a new password: enter your e-mail address and choose “Request One-Time Code”.`
-      ));
     } else {
       mailSchritt(T(
         `Neues Passwort festlegen: E-Mail-Adresse eingeben und „Passwort vergessen?“ wählen.`,

@@ -218,6 +218,13 @@ Eigene Seite `simulation.html` / `en/simulation.html`, im Menü nach
   Ergebnis (beim ersten Sieg seit dem Öffnen der Seite die Zahl der Partien)
   und – nach einem Sieg mit Eintrag – Spitzname, Spielzeit, Spielnummer und
   Tempo, wie auf `simulation.html` und in `datenschutz.html` beschrieben.
+- **Partnerzugang: Knopf „Passwort vergessen?“** (29.11.2026, Stempel 20261129a): Julian, zeichengenau: „Bau den
+  Knopf ,Passwort vergessen,“. Im Anmelde-Kasten steht jetzt wie auf der Kontaktseite unter dem Passwortfeld der
+  Textknopf „Passwort vergessen?“ / „Forgot password?“ (bisheriger Wortlaut und Ablauf: Code mit Merker, Schritt 2
+  mit dem Satz zum neuen Passwort, danach `partner.html#neues-passwort` mit der Passwortkarte oben; ein „Abbrechen“,
+  das den Merker zurücknimmt, gibt es im Anmelde-Kasten nicht). Die Meldung für `#partner-passwort` ist wieder in
+  beiden Kastenarten die bisherige. Patch `JKHD-Pruefwerkzeuge/patch_partnerzugang_passwort_vergessen.py`, Prüfung
+  `partnerzugang/pruefung/pruefen.sh`.
 - **Partnerzugang komplett neu nach Julians Entwurf** (28.11.2026, Stempel 20261128c): Julian schickte einen Entwurf
   einer anderen KI (DE, danach EN) zum Übernehmen „und die Funktionen einfügen“; Kopf- und Schlussleiste des
   Entwurfs ausdrücklich nicht. Texte unverändert aus dem Entwurf (Patch liest ihn mit `partnerzugang/entwurf.py`),
@@ -514,9 +521,12 @@ Ohne `data-modus` bleibt der Kasten wie früher — so auf `kontakt.html` / `en/
 derselbe Kasten „Nur für Partner“ auch auf dem Partnerzugang (eigene Seite seit 26.09.2026, unten nach
 „Mindestvoraussetzungen“). Das Folgende beschreibt den Kasten der Kontaktseite. Für den Anmelde-Kasten des
 Partnerzugangs gilt es ebenso, mit drei Unterschieden: Dort steht gleich das Formular (ohne „Schritt 1 von 2“,
-im Code-Schritt dann „Schritt 2 von 2“). Statt „Abbrechen“ und „Passwort vergessen?“ gibt es „Einmalcode
-anfordern“ — den Code-Weg OHNE Merker (danach steht die Passwortkarte nicht oben; den Merker setzt dort nur
-`#partner-passwort`). Und nach einem falschen Passwort kommt kein Zusatzknopf „Code per E-Mail schicken“. Wer schon
+im Code-Schritt dann „Schritt 2 von 2“). Statt „Abbrechen“ gibt es „Einmalcode anfordern“ — den Code-Weg, der
+selbst keinen Merker setzt (ein gesetzter bleibt stehen: nach `#partner-passwort` oder nach „Passwort vergessen?“
+und „Andere Adresse“; ein „Abbrechen“, das ihn zurücknimmt, gibt es dort nicht). „Passwort vergessen?“ steht seit
+29.11.2026 auch dort unter dem Passwortfeld (Code-Weg mit Merker, danach die Passwortkarte oben), nur ohne den
+Satz „Noch kein Passwort? …“. Und nach einem falschen Passwort kommt kein Zusatzknopf „Code per E-Mail schicken“.
+Wer schon
 angemeldet ist, sieht statt „Anmelden" den Knopf „Zur Partnerseite". Der Kasten (ein
 Knopf „Anmelden", in Tinte gesetzt) führt den Ablauf **E-Mail eingeben → Code
 per E-Mail → Code eingeben → weiter auf `partner.html`**. Seit 25.09.2026 steht
@@ -702,10 +712,12 @@ in den Seiten (Vollprüfung 11.10.2026, Bericht „interne-html-kommentare-oeffe
   und Feldbeschriftungen stehen wie überall auf der Website in Versalien. Meine Zutaten: die Verweise der Knöpfe
   (#partner, #partner-anfrage); Meta- und Vorschau-Beschreibung = erster Satz des Kopftexts (der Entwurf hat
   keine); der noscript-Satz (von der alten Seite); die Status- und Fehlermeldungen der Formulare (die bisherigen;
-  neu ist nur die für #partner-passwort: „Neues Passwort festlegen: E-Mail-Adresse eingeben und ‚Einmalcode
-  anfordern‘ wählen.“, EN entsprechend); der Datenschutz-Satz unter der Anfrage (wie bisher); in der
+  für #partner-passwort gilt seit 29.11. wieder die bisherige Meldung, meine eigene Fassung vom 28.11. entfällt);
+  der Datenschutz-Satz unter der Anfrage (wie bisher); in der
   Datenschutzerklärung (DE/EN) die Bezeichnungen der Kästen und Knöpfe („Anmelden“, „Zugang anfragen“, Knopf
-  „Anfrage einreichen“), ein Satz, wie die Kategorie übermittelt wird, und der Stand.
+  „Anfrage einreichen“), ein Satz, wie die Kategorie übermittelt wird, und der Stand. Am 29.11.2026 Julian,
+  zeichengenau: „Bau den Knopf ,Passwort vergessen,“ — seitdem steht der Textknopf „Passwort vergessen?“ (bisheriger
+  Wortlaut der Website, nicht aus dem Entwurf) auch im Anmelde-Kasten.
 - **Was wir machen (Fassung 28.11.2026, ersetzt alle früheren):** Julian, zeichengenau: „Als nächsten Schritt will
   ich die seite : ,,Was wir machen,, kommplett neu gestalten. Ich schicke dir hier den Deutschen Text. der Englische
   kommt danach. du kannst das alte ,,Was wir amchen,, Kommplett raus löschen.“ und danach „hier das englische :“.
