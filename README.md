@@ -218,10 +218,9 @@ Eigene Seite `simulation.html` / `en/simulation.html`, im Menü nach
   Ergebnis (beim ersten Sieg seit dem Öffnen der Seite die Zahl der Partien)
   und – nach einem Sieg mit Eintrag – Spitzname, Spielzeit, Spielnummer und
   Tempo, wie auf `simulation.html` und in `datenschutz.html` beschrieben.
-- **Fragen an die KI: OVH-Angaben nach dem Vertrag vom 18.11.2026** (30.11.2026, Stempel 20261130a): Anlass
-  war OVHs Antwort vom 30.11. auf das Ticket CS16799952 -- sie beantwortet keine der sechs Fragen (allgemeiner
-  Text zur Rechnungsverwaltung). Neu ist aber OVHs Vertrag (Besondere Bedingungen Public Cloud, Stand
-  18.11.2026, Anhang 10). `datenschutz.html`/`en/privacy.html`: der Absatz zu OVHcloud ist jetzt in drei
+- **Fragen an die KI: OVH-Angaben nach dem Vertrag vom 18.11.2026** (30.11.2026, Stempel 20261130a): OVH hat
+  seinen Vertrag für AI Endpoints neu gefasst (Besondere Bedingungen Public Cloud, Stand 18.11.2026,
+  Anhang 10). `datenschutz.html`/`en/privacy.html`: der Absatz zu OVHcloud ist jetzt in drei
   geteilt -- Weiterleitung und unsere Aussage zur IP (OVHcloud sieht nur die unseres Servers); OVHs
   Vertragsangaben (Rechenzentren in der EU, Standort nicht wählbar, statt Gravelines; kein Zugriff, kein
   Training, keine Speicherung; API-Logs 1 Jahr, für Abrechnung und Statistik 24 Monate als eigener
