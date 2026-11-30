@@ -238,8 +238,9 @@ if (siteHeader) {
 // der Fehlermeldung, bis zur naechsten Frage (Julian 27.09.2026: „die Standardfragen
 // nur, wenn die KI gerade nicht mehr geht“). Eine Frage geht an
 // unseren eigenen Server (KI_API, JKHD-Partner-Server), und erst der fragt das
-// Sprachmodell (OVHcloud AI Endpoints; Rechenzentrum laut OVH-Doku, 26.09.2026, in
-// Frankreich -- schriftlich noch nicht bestaetigt, README des Servers). Im Browser
+// Sprachmodell (OVHcloud AI Endpoints; laut OVH-Vertrag Rechenzentren in der EU, Standort
+// nicht waehlbar: Besondere Bedingungen Public Cloud, Anhang 10 Nr. 1 und 7, Stand 18.11.2026;
+// die OVH-Doku nennt Gravelines seit 29.10.2026 nicht mehr, README des Servers). Im Browser
 // liegt kein Schluessel und laeuft kein fremdes Script; der Server deckelt Zahl
 // und Kosten und sperrt Anlagefragen vor und nach dem Modell.
 // Was vom Modell kommt, ist fremde Eingabe: Es geht NUR per textContent ins
@@ -352,8 +353,8 @@ if (siteHeader) {
         <details class="helper-hinweis">
           <summary>${T("KI-System \u00b7 Llama 3.3 \u00b7 Built with Llama", "AI system \u00b7 Llama 3.3 \u00b7 Built with Llama")}</summary>
           <p id="helper-hinweis">${T(
-            "Sie schreiben mit einem KI-System. Die Antworten entstehen automatisch, k\u00f6nnen Fehler enthalten und sind keine Beratung. Bitte geben Sie keine pers\u00f6nlichen Daten ein. Sprachmodell: Llama 3.3 bei OVHcloud (Frankreich).",
-            "You are writing to an AI system. The answers are generated automatically, may contain errors and are not advice. Please do not enter any personal data. Language model: Llama 3.3 at OVHcloud (France)."
+            "Sie schreiben mit einem KI-System. Die Antworten entstehen automatisch, k\u00f6nnen Fehler enthalten und sind keine Beratung. Bitte geben Sie keine pers\u00f6nlichen Daten ein. Sprachmodell: Llama 3.3 bei OVHcloud (laut OVHcloud in Rechenzentren der EU).",
+            "You are writing to an AI system. The answers are generated automatically, may contain errors and are not advice. Please do not enter any personal data. Language model: Llama 3.3 at OVHcloud (in EU data centres, according to OVHcloud)."
           )}</p>
         </details>
         <label class="nur-vorlesen" for="helper-eingabe">${T(

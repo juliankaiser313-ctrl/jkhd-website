@@ -218,6 +218,18 @@ Eigene Seite `simulation.html` / `en/simulation.html`, im Menü nach
   Ergebnis (beim ersten Sieg seit dem Öffnen der Seite die Zahl der Partien)
   und – nach einem Sieg mit Eintrag – Spitzname, Spielzeit, Spielnummer und
   Tempo, wie auf `simulation.html` und in `datenschutz.html` beschrieben.
+- **Fragen an die KI: OVH-Angaben nach dem Vertrag vom 18.11.2026** (30.11.2026, Stempel 20261130a): Anlass
+  war OVHs Antwort vom 30.11. auf das Ticket CS16799952 -- sie beantwortet keine der sechs Fragen (allgemeiner
+  Text zur Rechnungsverwaltung). Neu ist aber OVHs Vertrag (Besondere Bedingungen Public Cloud, Stand
+  18.11.2026, Anhang 10). `datenschutz.html`/`en/privacy.html`: der Absatz zu OVHcloud ist jetzt in drei
+  geteilt -- Weiterleitung und unsere Aussage zur IP (OVHcloud sieht nur die unseres Servers); OVHs
+  Vertragsangaben (Rechenzentren in der EU, Standort nicht wählbar, statt Gravelines; kein Zugriff, kein
+  Training, keine Speicherung; API-Logs 1 Jahr, für Abrechnung und Statistik 24 Monate als eigener
+  Verantwortlicher; Unterauftragsverarbeiter auch in Kanada und im Vereinigten Königreich, Fernzugriff nur soweit
+  erforderlich) und danach getrennt die Angemessenheitsbeschlüsse der EU-Kommission; die festen Antworten und
+  Grenzen des Servers (unverändert). Stand 30. November 2026. Der KI-Hinweis der Blase (`js/main.js`) sagt
+  „(laut OVHcloud in Rechenzentren der EU)“ statt „(Frankreich)“. Belege unten im Block „Fragen an die KI“.
+  Patch `JKHD-Pruefwerkzeuge/patch_ki_ovh_vertrag.py`, vorher gegengeprüft (drei unabhängige Prüfer).
 - **Partnerzugang: Knopf „Passwort vergessen?“** (29.11.2026, Stempel 20261129a): Julian, zeichengenau: „Bau den
   Knopf ,Passwort vergessen,“. Im Anmelde-Kasten steht jetzt wie auf der Kontaktseite unter dem Passwortfeld der
   Textknopf „Passwort vergessen?“ / „Forgot password?“ (bisheriger Wortlaut und Ablauf: Code mit Merker, Schritt 2
@@ -850,7 +862,7 @@ Offen:
 - [ ] Fotos für die Unternehmensseite — der Platzhalter-Abschnitt „Einblicke" ist seit 26.09.2026 weg
 - [x] `holding/` verwies auf `css/…` statt `../css/…` (ohne Design) und beschrieb das alte Modell — seit 10.10.2026 Weiterleitungen, 404.html und sitemap.xml dort entfernt
 
-## Belege zur Datenschutzerklärung: KI-Fragen und Zugriffsprotokolle (26.09.2026)
+## Belege zur Datenschutzerklärung: KI-Fragen (Stand 30.11.2026) und Zugriffsprotokolle (26.09.2026)
 
 Stand aus den früheren HTML-Kommentaren von `datenschutz.html` / `en/privacy.html` — hier statt
 im Quelltext, weil GitHub Pages Kommentare öffentlich mit ausliefert. **Offen:** im Verzeichnis
@@ -869,29 +881,48 @@ Protokolle zurückreichen (der Text sagt „Laut IONOS“ und stützt sich auf d
 ```
 
 ```
-<!-- Fragen an die KI (Stand 26.09.2026). Anbieter: OVHcloud AI Endpoints.
-           Belege, alle abgerufen am 26.09.2026:
-           - OVH GmbH, Oskar-Jaeger-Str. 173/K6, 50825 Koeln: AGB Stand 17.01.2025,
-             Abschnitt „Vertragsgegenstand" und Widerrufsformular in 12.4
+<!-- Fragen an die KI (Stand 30.11.2026; vorher 26.09.2026). Anbieter: OVHcloud AI Endpoints.
+           Belege, alle abgerufen am 30.11.2026 (Textkopien der PDFs: JKHD-Pruefwerkzeuge/ovh/quellen):
+           - OVH GmbH, Oskar-Jaeger-Str. 173/K6, 50825 Koeln: AGB Stand 17.01.2025 (DE-10.0,
+             seit 26.09. unveraendert), Abschnitt „Vertragsgegenstand" und Widerrufsformular in 12.4
              (https://contract.eu.ovhapis.com/1.0/pdf/contrat_genServices-de.pdf).
-           - Auftragsverarbeitung: AVV Version 17.10.2025
-             (https://contract.eu.ovhapis.com/1.0/pdf/OVH_Data_Protection_Agreement-de.pdf),
-             nach den AGB Teil jedes Vertrags.
-           - Vertragsbedingungen: Besondere Vertragsbedingungen Public Cloud,
-             Stand 26.08.2026, Anhang 10
-             (https://contract.eu.ovhapis.com/1.0/pdf/Conditions_particulieres_OVH_Stack-de.pdf).
-             Nr. 5 im Wortlaut: „OVHcloud hat keine Kenntnis von den Inputs und
-             Outputs und verwendet diese in keiner Weise weiter. OVHcloud führt
-             kein Backup der Inputs oder Outputs durch." Nr. 2 im Wortlaut:
-             „Der AI Endpoints Dienst beinhaltet keine Backups oder Storages,
-             auch nicht für kurze Zeit". Beides gilt nicht fuer die
-             „AI Endpoint Batch API", die der Server nicht nutzt.
-           - Weder gespeichert noch weitergegeben, Standort Gravelines:
+           - Auftragsverarbeitung: AVV Version 17.10.2025 (DE-8.0, unveraendert), nach den AGB
+             Teil jedes Vertrags; Ziff. 6.2 Fernverarbeitung, soweit fuer die Dienste erforderlich
+             (Sicherheit und Wartung als Beispiele), 6.3 Drittland nur nach Art. 44 ff., 7.2 Liste
+             (https://contract.eu.ovhapis.com/1.0/pdf/OVH_Data_Protection_Agreement-de.pdf).
+             Liste der Unterauftragsverarbeiter Stand 16.10.2025 (DE-3.0), Teil A: OVH Hebergement
+             Inc (Kanada) und OVH Limited (Vereinigtes Koenigreich) fuer alle Dienste ausser
+             SecNumCloud und Trusted Cloud
+             (https://contract.eu.ovhapis.com/1.0/pdf/OVH_Sub_processors-de.pdf). Abweichend nennt
+             der SCC-Anhang des AVV (Annex I) die kanadischen und britischen Gesellschaften nur
+             fuer APAC- oder ausdruecklich vorgesehene Dienste (bei OVHcloud offen).
+             Angemessenheitsbeschluesse der EU-Kommission: Vereinigtes Koenigreich (erneuert
+             19.12.2025), Kanada (kommerzielle Organisationen)
+             (https://commission.europa.eu/law/law-topic/data-protection/international-dimension-data-protection/adequacy-decisions_en).
+           - Vertragsbedingungen: Besondere Vertragsbedingungen Public Cloud, Stand 18.11.2026
+             (DE-27.0, ersetzt 26.08.2026; fuer laufende Dienste 30 Tage nach OVHs Mitteilung,
+             AGB 14.8 -- deshalb nennt die Seite die Fassung), Anhang 10
+             (https://contract.eu.ovhapis.com/1.0/pdf/Conditions_particulieres_OVH_Stack-de.pdf):
+             Nr. 1 und Nr. 7 „Standort": Modelle in Rechenzentren der EU, den Standort waehlt
+             nicht der Kunde, Fernzugriff nach AVV moeglich. Nr. 2, Nr. 5 und Nr. 7
+             „Aufbewahrungsdauer der Daten": kein Zugriff auf den Inhalt, Nutzung nur zur
+             Erbringung des Dienstes, kein Training, Retraining oder Verbesserung, Inputs und
+             Outputs nur fuer die Dauer der Anfrage, weder gespeichert noch gesichert (Ausnahmen
+             Batch API und Speech-to-Text, die der Server nicht nutzt). Ebenda, Punkt API-Logs:
+             Metadaten ohne Inputs und Outputs, mit Ursprungs-IP (hier die unseres Servers: der
+             Server schickt OVH weder Besucher-IP noch Kennung, api/index.php, geprueft 30.11.2026),
+             1 Jahr Sicherheit und Betrieb, 24 Monate Abrechnung; Abrechnung und Statistiken als
+             Verantwortlicher, ausserhalb des AVV. Nr. 7 „Unterauftragsverarbeiter": verbundene
+             Unternehmen laut Liste; Shadow nur fuer auf der Website so gekennzeichnete Modelle (am
+             30.11.2026 traegt kein Modell im Katalog eine solche Kennzeichnung, auch Llama 3.3
+             nicht; bei OVHcloud offen) -- deshalb steht Shadow nicht auf der Seite.
+           - Standort in der Doku: seit 29.10.2026 Europa statt Gravelines (ovh/ovhcloud-docs
+             PR #1097);
              https://docs.ovhcloud.com/en/guides/public-cloud/ai-machine-learning/ai-endpoints-capabilities
-             („Data is not stored or shared during or after model use";
-             „Our infrastructure, located in Gravelines, France").
-           - Nur Abrechnungsdaten, nie Training:
-             https://www.ovhcloud.com/de/public-cloud/ai-endpoints/
+             (Last updated 10.11.2026).
+           - Modell: Meta-Llama-3_3-70B-Instruct laut Katalog „Wird eingestellt", Ende der
+             Lebensdauer 10.02.2027 (https://www.ovhcloud.com/de/public-cloud/ai-endpoints/catalog/);
+             beim Modellwechsel js/main.js (Hinweis der Blase) und diesen Abschnitt nachziehen.
            Weitere Hinweise: README des Repos JKHD-Partner-Server, Abschnitt
            „KI-Fragen". Jeder Satz hier haengt an api/index.php (Aktion frage,
            Repo JKHD-Partner-Server) und js/main.js -- wer dort etwas aendert,
