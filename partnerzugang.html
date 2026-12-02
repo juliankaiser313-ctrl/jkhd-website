@@ -11,6 +11,9 @@
   <meta property="og:locale:alternate" content="en_GB">
   <meta property="og:site_name" content="JKHD">
   <meta property="og:image" content="https://www.jkhd.de/assets/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="JKHD">
   <meta name="twitter:card" content="summary_large_image">
   <meta property="og:url" content="https://www.jkhd.de/partnerzugang.html">
   <link rel="canonical" href="https://www.jkhd.de/partnerzugang.html">
@@ -21,6 +24,7 @@
   <link rel="icon" href="/favicon-96.png" type="image/png" sizes="96x96">
   <link rel="icon" href="/favicon-192.png" type="image/png" sizes="192x192">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="manifest" href="/site.webmanifest">
   <script>
     // Laeuft absichtlich vor dem Stylesheet: verhindert das Aufblitzen
     // der falschen Farben beim Laden.
@@ -39,8 +43,8 @@
   <link rel="alternate" hreflang="x-default" href="https://www.jkhd.de/partnerzugang.html">
   <link rel="preload" href="assets/fonts/Manrope-variabel.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/PlayfairDisplay-variabel.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="css/fonts.css?v=20261130d">
-  <link rel="stylesheet" href="css/style.css?v=20261130d">
+  <link rel="stylesheet" href="css/fonts.css?v=20261202a">
+  <link rel="stylesheet" href="css/style.css?v=20261202a">
 </head>
 <body>
 
@@ -231,7 +235,7 @@
           <span class="feld-nr" aria-hidden="true">01</span>
           <h3 class="feld-titel">Freigeschaltete Identität</h3>
           <p>
-            Ihre geschäftliche E-Mail-Adresse ist nach Abschluss der Prüfung manuell durch JKHD im System
+            Ihre geschäftliche <span class="kein-umbruch">E-Mail</span>-Adresse ist nach Abschluss der Prüfung manuell durch JKHD im System
             hinterlegt und einer definierten Berechtigungsstufe zugewiesen.
           </p>
         </article>
@@ -273,8 +277,8 @@
             <span class="kachel-label">Verifizierte Partner</span>
             <h3 id="partner-titel">Anmelden</h3>
             <p>
-              Geben Sie Ihre hinterlegte E-Mail-Adresse ein. Lassen Sie das Passwortfeld leer, wenn Sie einen
-              Einmalcode per E-Mail anfordern möchten.
+              Geben Sie Ihre hinterlegte <span class="kein-umbruch">E-Mail</span>-Adresse ein. Lassen Sie das Passwortfeld leer, wenn Sie einen
+              Einmalcode per <span class="kein-umbruch">E-Mail</span> anfordern möchten.
             </p>
           </div>
           <div class="partner-koerper">
@@ -297,7 +301,7 @@
             <noscript><p class="partner-hinweis is-error">Anmeldung und Anfrage brauchen JavaScript — ohne schreiben Sie uns an service@jkhd.de.</p></noscript>
           </div>
           <p class="portal-notiz">
-            Jede Einreichung wird manuell geprüft. Den Eingang bestätigen wir per E-Mail; eine Rückmeldung zur
+            Jede Einreichung wird manuell geprüft. Den Eingang bestätigen wir per <span class="kein-umbruch">E-Mail</span>; eine Rückmeldung zur
             Freischaltung erfolgt nach Abschluss der Verifizierung.
           </p>
         </section>
@@ -369,6 +373,6 @@
     </div>
   </footer>
 
-  <script src="js/main.js?v=20261130d"></script>
+  <script src="js/main.js?v=20261202a"></script>
 </body>
 </html>

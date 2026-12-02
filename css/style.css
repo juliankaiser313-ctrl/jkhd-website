@@ -106,7 +106,10 @@
 
 /* ---------- Dunkel: dieselbe Seite bei Nacht ----------
    Typografie und Raster bleiben identisch, nur die Farbe dreht sich um.
-   Die Werte stammen aus den Dunkel-Toenen des Papier-Designs. */
+   Die Werte stammen aus den Dunkel-Toenen des Papier-Designs.
+   Nur am Bildschirm (Pruefung 30.11.2026, bedienung#1): gedruckt wird immer die helle Fassung -- im Dunkelmodus
+   druckte Chrome die Schrift sonst hell auf weissem Papier (Ueberschriften grau, dunkelstes Pixel 159 statt 16). */
+@media not print {
 :root[data-theme="dark"] {
   --bg: #0b0b0c;
   --panel: #121214;
@@ -147,6 +150,7 @@
   --vip-wash: rgba(255, 123, 114, 0.09);
   --gold: #f2c94c;
 }
+}
 
 * { margin: 0; padding: 0; box-sizing: border-box; }
 
@@ -155,7 +159,17 @@ html { scroll-behavior: smooth; scroll-padding-top: calc(var(--header-h) + 16px)
    unter der Kopfzeile, Silbentrennung im deutschen Fliesstext (nur dort), typografische
    Anfuehrungszeichen fuer <q>, Ziffern in Zahlenspalten gleich breit. */
 * { -webkit-tap-highlight-color: transparent; }
-[id] { scroll-margin-top: calc(var(--header-h) + 16px); }
+/* Ankerziele (Pruefung 30.11.2026, bedienung#9): der Abstand unter der Kopfzeile kommt nur noch aus html
+   { scroll-padding-top } -- es haelt auch den Tastaturfokus unter der Kopfzeile. Bis 02.12.2026 stand hier dazu
+   [id] { scroll-margin-top: Kopfzeile + 16 px }; beide addierten sich, Sprungziele lagen 180 statt 90 px unter dem
+   Rand (Kapitel 03 von „Was wir machen“: Ueberschrift bei 309 px auf 1366 x 768). Gezielt statt pauschal:
+   - die Kapitel von „Was wir machen“ ziehen ihren oberen Innenabstand ab (.section 96 px, schmal 72 px): die Linie des
+     Kapitelkopfs landet 16 px unter der Kopfzeile;
+   - Felder halten Platz fuer ihre Beschriftung darueber (bis zwei Zeilen und der Abstand): rueckwaerts mit Shift+Tab
+     stand die Beschriftung sonst unter der Kopfzeile. Das Rollen von js/main.js (feldFehler, feldWachen) richtet sich
+     nach .field und scroll-padding-top und bleibt, wie es war. */
+.kapitel { scroll-margin-top: calc(-1 * var(--s-9)); }
+.field input, .field select, .field textarea { scroll-margin-top: var(--s-7); }
 /* Die Punkte der klebenden Kopfzeile stehen immer im Bild: ein Fokus darauf rollt die Seite nicht. Ohne diese Regel
    holte der Browser sie aus dem Streifen von scroll-padding-top und rollte die Seite nach oben (Nachbesserung
    01.12.2026: von der Lesestelle 2000 aus mit dem Klappfeld auf 1608 und 1216 px). Marke und Menueknopf immer, die
@@ -192,7 +206,8 @@ a:hover { color: var(--accent); }
   text-decoration-thickness: 1px;
   text-underline-offset: 4px;
   text-decoration-color: var(--line-strong);
-  transition: color var(--t-kurz) var(--ease), text-decoration-color var(--t-kurz) var(--ease);
+  /* opacity: der Druck (0,7 in 0,08 s, Gruppe am Ende) blendet statt zu springen (Pruefung 30.11.2026) */
+  transition: color var(--t-kurz) var(--ease), text-decoration-color var(--t-kurz) var(--ease), opacity var(--t-kurz) var(--ease);
 }
 .prose a:hover, .about-text a:hover, .note a:hover, .partner-hinweis a:hover, .helper-foot a:hover, .helper-fehler a:hover,
 .vip-wert a:hover, .page-head .kicker a:hover, .fs-absatz a:hover, .sp-regel p a:hover, .footer-legal a:hover, .zert-meta a:hover,
@@ -200,7 +215,7 @@ a:hover { color: var(--accent); }
   color: var(--text);
   text-decoration-color: var(--text);
 }
-.fs-inhalt a { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; text-decoration-color: transparent; transition: text-decoration-color var(--t-kurz) var(--ease); }
+.fs-inhalt a { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; text-decoration-color: transparent; transition: text-decoration-color var(--t-kurz) var(--ease), opacity var(--t-kurz) var(--ease); }
 .fs-inhalt a:hover { text-decoration-color: var(--text); }
 
 ::selection { background: var(--accent); color: var(--bg); }
@@ -240,6 +255,11 @@ h3 { font-size: var(--fs-h4); line-height: var(--lh-h4); font-weight: 800; lette
 .skip-link:focus { transform: translateY(12px); }
 
 /* Nur fuer Bildschirmleser: sichtbar fuer die Technik, unsichtbar fuer das Auge */
+/* Ein Wort, das nicht am Bindestrich umbricht (Pruefung 30.11.2026, optik#7): „E-“ am Zeilenende und „Mail“ am
+   Anfang der naechsten Zeile -- im Partnerzugang auf jedem Laptop. Ein <span> statt eines unsichtbaren Wortverbinders:
+   der Wortlaut bleibt Zeichen fuer Zeichen derselbe. */
+.kein-umbruch { white-space: nowrap; }
+
 .nur-vorlesen {
   position: absolute;
   width: 1px;
@@ -425,7 +445,7 @@ abbr.brand-word { text-decoration: none; cursor: inherit; }
 .nav-ki {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: var(--s-2);   /* Symbol-Abstand wie in den Knoepfen (vorher 10 px, Pruefung 30.11.2026, optik#10) */
   width: 100%;
   padding: 12px 0;
   background: none;
@@ -440,7 +460,7 @@ abbr.brand-word { text-decoration: none; cursor: inherit; }
   line-height: inherit;   /* wie die Links daneben: Zeile 46 statt 43 px (Knoepfe setzen sonst normal) */
   text-align: left;
   cursor: pointer;
-  transition: color var(--t-kurz) var(--ease);
+  transition: color var(--t-kurz) var(--ease), opacity var(--t-kurz) var(--ease);
 }
 .nav-ki:hover { color: var(--text); }
 .nav-ki:active { opacity: 0.7; transition-duration: 0.08s; }
@@ -616,12 +636,13 @@ abbr.brand-word { text-decoration: none; cursor: inherit; }
   font-family: var(--sans);
   font-size: var(--fs-small);
   font-weight: 600;
+  line-height: var(--lh-body);   /* 15/24 wie die uebrigen 15-px-Texte (Pruefung 30.11.2026; die Hoehe haelt min-height) */
   text-decoration: underline;
   text-decoration-thickness: 1px;
   text-underline-offset: 4px;
   text-decoration-color: var(--line-strong);
   cursor: pointer;
-  transition: color var(--t-kurz) var(--ease), text-decoration-color var(--t-kurz) var(--ease);
+  transition: color var(--t-kurz) var(--ease), text-decoration-color var(--t-kurz) var(--ease), opacity var(--t-kurz) var(--ease);
 }
 .btn-text:hover, .partner-textknopf:hover:not(:disabled) { color: var(--text); text-decoration-color: var(--text); }
 .btn:disabled:hover { transform: none; box-shadow: none; }
@@ -754,7 +775,7 @@ abbr.brand-word { text-decoration: none; cursor: inherit; }
 
 .section h2 { font-size: var(--fs-h2); line-height: var(--lh-h2); }
 /* Der Kicker ist selbst ein <p> und darf hiervon nicht erfasst werden */
-.section-head p:not(.kicker) { margin-top: 16px; color: var(--muted); font-size: var(--fs-lead); max-width: 58ch; }   /* 720 px = 77 Zeichen je Zeile (Loop 4.1) */
+.section-head p:not(.kicker) { margin-top: 16px; color: var(--muted); font-size: var(--fs-lead); line-height: var(--lh-lead); max-width: 58ch; }   /* 720 px = 77 Zeichen je Zeile (Loop 4.1) */
 .section-head.center p:not(.kicker) { margin-left: auto; margin-right: auto; }
 
 /* ---------- Ein Label-Stil für alle Mono-Auszeichnungen ---------- */
@@ -1063,7 +1084,7 @@ abbr.brand-word { text-decoration: none; cursor: inherit; }
 .step-num {
   font-family: var(--mono);
   font-size: var(--fs-caption);
-  color: var(--accent);
+  color: var(--muted);   /* wie .feld-nr (vorher Textfarbe; Pruefung 30.11.2026, optik#4) */
   padding-top: 5px;
 }
 
@@ -1184,6 +1205,7 @@ abbr.brand-word { text-decoration: none; cursor: inherit; }
   font-size: var(--fs-small);
   margin-top: 24px;
 }
+.note b { font-weight: 600; }   /* fette Auszeichnung wie strong im Fliesstext und .vorbehalt b (vorher 700, optik#10) */
 
 .prose { max-width: 660px; }   /* 740 px = 80-81 Zeichen je Zeile (Loop 4.1) */
 .prose h2 { font-size: var(--fs-h3); line-height: var(--lh-h3); letter-spacing: var(--ls-h3); margin: var(--s-7) 0 12px; }   /* 48 px Luft vor jedem Abschnitt (Loop 2, 3.8) */
@@ -1195,10 +1217,13 @@ abbr.brand-word { text-decoration: none; cursor: inherit; }
    als Inline-Stile in 404.html */
 .hero-404 { min-height: calc(80vh - var(--header-h)); display: flex; align-items: center; }
 .footer-legal.ohne-linie, .footer-bottom.ohne-linie { border-top: none; }
-.page-head h1 { font-size: var(--fs-h1); }
+.footer-legal.ohne-linie { padding-bottom: 0; }   /* ohne Linie bleibt es bei den 24 px der Copyright-Zeile */
+.page-head h1 { font-size: var(--fs-h1); }   /* unter 375 px die h2-Stufe: „Seitentitel auf kleinen Handys“ hinter dem Bildlauf */
 /* Der Kicker ist selbst ein <p> und darf hiervon nicht erfasst werden —
    sonst steht er im Seitenkopf groesser als in den Abschnitten. */
-.page-head p:not(.kicker) { margin-top: 16px; color: var(--muted); max-width: 640px; font-size: var(--fs-lead); }
+.page-head p:not(.kicker) { margin-top: 16px; color: var(--muted); max-width: 640px; font-size: var(--fs-lead); line-height: var(--lh-lead); }
+/* Lead ueberall 1,5 (--lh-lead, Pruefung 30.11.2026, optik#10): Seitenkopf und Abschnittskopf erbten 1,6 vom Fliesstext
+   -- 20,9 px mit 33,4 px Zeilenhoehe neben 31,3 px in den Kapiteln von „Was wir machen“ */
 
 /* ---------- Bildlauf: eine Seite als Folge lebender Bilder (js/bildlauf.js) ----------
    Pruefungen (js/bilder-pruefung.js), Sicherheit (js/bilder-sicherheit.js) und
@@ -1267,6 +1292,20 @@ abbr.brand-word { text-decoration: none; cursor: inherit; }
 /* "Scrollen Sie." gilt nur, wenn die Seite auch scrollt */
 .bildlauf:not(.ist-aktiv) .nur-bewegt, .bildlauf.ist-still .nur-bewegt { display: none; }
 
+/* ---------- Seitentitel auf kleinen Handys (unter 375 px) ----------
+   Jeder Seitentitel steht dort eine Stufe kleiner, in der h2-Stufe (28 px): der Seitenkopf (.page-head h1), der Titel im
+   Kopf des Partnerzugangs (.statement-lead) und der Titel der Bildlauf-Seiten (.bildlauf-text h1). Anlass (Pruefung
+   30.11.2026, optik#11): bei 320 px stand „haben.“ allein in der dritten Zeile von „Was die Firmen bescheinigt haben.“
+   (Zertifikate) und „rechnen.“ unter „Womit wir“ (Mathematik). Bis zur Nachbesserung vom 02.12.2026 galt die Stufe nur
+   fuer .page-head h1: Partnerzugang, System, Pruefungen und Sicherheit blieben bei 36 px -- dasselbe Bauteil in drei
+   Groessen (28, 36 und 24 px) --, und auf „Sicherheit“ ragte „keine Kundenakten.“ bei 320 px 29 px ueber den Kasten, die
+   Buehne schnitt den Punkt ab. Der Satz-Titel von „Was wir machen“ (.statement-satz, Regel dort) steht an jeder Breite
+   eine Stufe unter den Seitentiteln. Die Regel steht hinter dem Bildlauf-Block, weil dessen Regel fuer schmale Schirme
+   (.bildlauf-text h1 bis 560 px) gleich spezifisch ist. Getrennt wird nicht (Regel bei h1-h3). */
+@media (max-width: 374px) {
+  .page-head h1, .statement-lead:not(.statement-satz), .bildlauf-text h1 { font-size: var(--fs-h2); line-height: var(--lh-h2); letter-spacing: var(--ls-h2); }
+}
+
 /* ---------- Footer ---------- */
 
 /* Unten Platz lassen, damit die Fragen-Blase nie die Impressum-Links verdeckt */
@@ -1287,7 +1326,7 @@ abbr.brand-word { text-decoration: none; cursor: inherit; }
 
 .footer-legal {
   border-top: 1px solid var(--border);
-  padding: var(--s-5) max(0px, calc(100% - 780px)) 0 0;
+  padding: var(--s-5) max(0px, calc(100% - 780px)) var(--s-5) 0;   /* unten 24 px bis zur Linie (vorher 0, optik#8) */
   color: var(--muted);
   font-size: var(--fs-caption);
   line-height: var(--lh-body);
@@ -1320,6 +1359,11 @@ abbr.brand-word { text-decoration: none; cursor: inherit; }
     transition: opacity var(--t-lang) var(--ease-out), transform var(--t-lang) var(--ease-out);
   }
   .reveal.in { opacity: 1; transform: none; }
+  /* Sprungziel, das noch eingeblendet wird (Pruefung 30.11.2026, bedienung#9): beim Sprung steht es um die 16 px des
+     Versatzes tiefer, der Browser richtet diese Lage unter der Kopfzeile aus -- nach dem Einblenden stand es 16 px zu
+     hoch (Partnerzugang #partner buendig an der Kopfzeile). Der Rand nimmt den Versatz voraus. Seitenkoepfe verschieben
+     nur ihre Kinder (Regel unten). */
+  .reveal:not(.in):not(.page-head):not(.statement) { scroll-margin-top: var(--s-4); }
 
   .hero-inner > * {
     opacity: 0;
@@ -1453,7 +1497,7 @@ abbr.brand-word { text-decoration: none; cursor: inherit; }
 
   .site-nav a { padding: 0; border-bottom: none; }
   .site-nav .btn { margin: 0 0 0 6px; border-color: transparent; }
-  /* Die Leiste steht in der klebenden Kopfzeile: ein Fokus darauf rollt die Seite nicht (Regel bei [id] oben) */
+  /* Die Leiste steht in der klebenden Kopfzeile: ein Fokus darauf rollt die Seite nicht (wie Marke und Menueknopf oben) */
   .site-nav > a { scroll-margin-top: calc(-1 * (var(--header-h) + 16px)); }
 
   .nav-prefs {
@@ -1532,6 +1576,7 @@ html:not(.js) .nav-toggle, html:not(.js) .nav-theme { display: none; }
   .nav-toggle { flex-shrink: 0; }
 
   .section { padding: 72px 0; }
+  .kapitel { scroll-margin-top: -72px; }   /* der obere Innenabstand von .section hier (Regel bei html oben) */
   .section-head { margin-bottom: 40px; }
 
   .hero { padding: 80px 0 64px; }
@@ -2109,6 +2154,8 @@ html:not(.js) .nav-toggle, html:not(.js) .nav-theme { display: none; }
 .fs-stand {
   font-family: var(--mono);
   font-size: var(--fs-caption) !important;
+  line-height: var(--lh-body) !important;   /* 13/20,8 wie jede 13-px-Mono-Auszeichnung (A1); sonst gaelte die
+                                              Lead-Zeilenhoehe von .page-head p (Abnahme Runde 3, 02.12.2026) */
   letter-spacing: var(--ls-wide);
   text-transform: uppercase;
 }
@@ -2373,11 +2420,20 @@ a.fs-karte:focus-visible { outline: 1px solid var(--text); outline-offset: -4px;
 .statement-lead {
   font-family: var(--serif);
   font-weight: 500;
-  font-size: var(--fs-h1);       /* Seitentitel auf h1-Stufe wie .page-head h1 (Loop 2, A6/3.2) */
+  font-size: var(--fs-h1);       /* Seitentitel auf h1-Stufe wie .page-head h1 (Loop 2, A6/3.2); unter 375 px wie jeder Seitentitel die h2-Stufe */
   line-height: var(--lh-h1);
   letter-spacing: var(--ls-h1);
   text-wrap: balance;
   color: var(--text);
+}
+
+/* Ein ganzer Satz als Seitentitel („Was wir machen“, Pruefung 30.11.2026, optik#0/bedienung#8): eine Stufe kleiner, die
+   h2-Stufe (28-44 px). In h1-Groesse lief er am Laptop ueber fuenf Zeilen, am Handy ueber acht bis neun, und bei 320 px
+   ragte „Kapitalbereitsteller.“ ueber den Fensterrand. Unter 375 px die h3-Stufe (24 px): dann passt das laengste Wort
+   auch mit den Textabstaenden aus WCAG 1.4.12 (Laufweite 0,12em) in die Zeile. Getrennt wird nicht (Regel bei h1-h3). */
+.statement-satz { font-size: var(--fs-h2); line-height: var(--lh-h2); letter-spacing: var(--ls-h2); }
+@media (max-width: 374px) {
+  .statement-satz { font-size: var(--fs-h3); line-height: var(--lh-h3); letter-spacing: var(--ls-h3); }
 }
 
 .statement-more {
@@ -2396,7 +2452,7 @@ a.fs-karte:focus-visible { outline: 1px solid var(--text); outline-offset: -4px;
    Textfarbe), das erste Label steht oben bündig mit dem Kasten „Auf einen Blick“ */
 .about-text .founder-subhead:first-child { margin-top: 0; }
 .about-text ul { margin: 12px 0 0 1.1em; list-style: disc; color: var(--muted); font-size: var(--fs-small); max-width: 60ch; }
-.about-text li + li { margin-top: 6px; }
+.about-text li + li { margin-top: var(--s-2); }
 .about-text li::marker { color: var(--accent); }
 .about-text ul + p { margin-top: 16px; }
 .about-text strong { color: var(--text); font-weight: 600; }
@@ -2574,9 +2630,9 @@ a.fs-karte:focus-visible { outline: 1px solid var(--text); outline-offset: -4px;
   color: var(--muted);
   font-family: var(--sans);
   font-size: var(--fs-small);
-  line-height: var(--lh-small);
+  line-height: var(--lh-body);   /* vorher --lh-small: 15/23,25 neben 15/24 im selben Kasten (Pruefung 30.11.2026, A1) */
   cursor: pointer;
-  transition: color var(--t-kurz) var(--ease), border-color var(--t-kurz) var(--ease);
+  transition: color var(--t-kurz) var(--ease), text-decoration-color var(--t-kurz) var(--ease), opacity var(--t-kurz) var(--ease);
 }
 .partner-textknopf:hover:not(:disabled),
 .partner-textknopf[aria-pressed="true"] { color: var(--text); text-decoration-color: var(--text); }
@@ -3382,12 +3438,16 @@ html:not(.js) .sp { display: none; }
   .sp-order-glatt { grid-column: 1 / -1; }
 }
 
-/* Fingerbedienung: Knoepfe mindestens 44 px hoch, auch quer und auf dem Tablet */
+/* Fingerbedienung: Knoepfe mindestens 44 px hoch, auch quer und auf dem Tablet -- und ab 1141 px (Touch-Laptop, Tablet
+   quer): dort setzen die Regeln des Terminals (Block „Breit (ab 1141 px)“ oben) 40 px mit zwei Klassen, die einfache
+   Liste hier verlor gegen sie (Spielknoepfe 40 px; Nachbesserung 3_n, Pruefung). Darum gleich spezifisch nachgezogen. */
 @media (pointer: coarse) {
   .sp-knopf,
   .sp-segmente button,
   .sp-schutz-feld button,
-  .sp-schutz-feld input { min-height: 44px; }
+  .sp-schutz-feld input,
+  .sp-leiste .sp-knopf, .sp-leiste .sp-segmente button, .sp-menge .sp-segmente button,
+  .sp-schutz-aktionen .sp-knopf, .sp-schutz-fuss .sp-knopf { min-height: 44px; }
   .sp-schutz-feld button { min-width: 44px; }
 }
 
@@ -3669,6 +3729,15 @@ html:not(.js) .sp { display: none; }
   /* Mail-Links der Blase in 44 px hohen Zeilen, dafuer ohne eigenen Innenabstand oben und unten */
   .helper-foot { padding-top: 0; padding-bottom: 0; row-gap: 0; }
 }
+/* Seitenlinks der Kopfzeile ab 1141 px mit Touch (Touch-Laptop, Tablet quer; Pruefung der Nachbesserung 3_n): die
+   Schrift ist 20,8 px hoch, die Kopfzeile 74 px. Eine unsichtbare Flaeche (::after) macht die Tippflaeche 44 px hoch,
+   ueber dieselbe Mitte und so breit wie der Link -- nichts verschiebt sich (Lage, Kopfzeile, Unterstrich und Fokusring
+   bleiben pixelgleich), und die Flaechen benachbarter Links (28 px Abstand) beruehren sich nicht. Darunter stehen die
+   Links im Menue in 44 px hohen Zeilen. */
+@media (pointer: coarse) and (min-width: 71.3125em) {
+  .site-nav > a:not(.btn) { position: relative; }
+  .site-nav > a:not(.btn)::after { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 44px; transform: translateY(-50%); }
+}
 
 /* Menueknopf: die kleine Knopfgroesse (Loop 2, A5) */
 .nav-toggle { width: 40px; height: 40px; }
@@ -3755,7 +3824,7 @@ html:not(.js) .sp { display: none; }
   display: flex;
   gap: 16px;
   align-items: baseline;
-  padding: 18px 0;
+  padding: var(--s-4) 0;
   border-bottom: 1px solid var(--border);
   color: var(--text);
   font-size: var(--fs-small);
@@ -3819,12 +3888,30 @@ html:not(.js) .sp { display: none; }
   background: var(--bg);
   font-family: var(--mono);
   font-size: var(--fs-caption);
-  color: var(--text);
+  color: var(--muted);   /* die Ziffer wie alle Punkt-Nummern der Seite (vorher Textfarbe, optik#4) */
 }
 /* die senkrechte Linie verbindet die Kreise; nach dem letzten Schritt endet sie */
 .ablauf li:not(:last-child)::after { content: ""; position: absolute; left: 24px; top: 48px; bottom: 0; width: 1px; background: var(--border); }
 .ablauf h3 { margin: 12px 0 8px; }
 .ablauf p { color: var(--muted); font-size: var(--fs-small); max-width: 62ch; }
+
+/* Kapitel 05 auf der Stufe der anderen (Pruefung 30.11.2026, optik#4): die vier Felder trugen Titel in 28 px und Text
+   in 17 px Textfarbe -- eine Stufe lauter als die Punkte von 01 bis 04 (21 px, Text 15 px grau) --, und ihre Nummern
+   als 67-px-Wasserzeichen. Jetzt eine Nummernsprache fuer die Punkte der Seite: die 13-px-Mono-Ziffer in Grau ueber dem
+   Titel wie .feld-nr (01, 05), .step-num (03) und in den Kreisen des Ablaufs (04); die grosse Ziffer traegt nur das
+   Kapitel. Die Grundsaetze auf „Unternehmen“ (.creed ausserhalb von .kapitel) bleiben, wie sie sind. */
+.kapitel .creed-mark, .kapitel .creed-cell:hover .creed-mark {
+  position: static;
+  display: block;
+  margin-bottom: var(--s-4);
+  font-size: var(--fs-caption);
+  font-weight: 400;
+  line-height: inherit;
+  letter-spacing: normal;
+  color: var(--muted);
+}
+.kapitel .creed-inner h3 { padding-right: 0; margin-bottom: var(--s-2); font-size: var(--h3-sm); line-height: var(--lh-h4); letter-spacing: var(--ls-h4); }
+.kapitel .creed-say { color: var(--muted); font-size: var(--fs-small); max-width: 58ch; }
 
 .risiko-block { max-width: 920px; margin-bottom: 64px; }
 .risiko-satz {
@@ -3859,6 +3946,18 @@ html:not(.js) .sp { display: none; }
   .ablauf h3 { margin-top: 8px; }
 }
 
+/* Englische Absaetze in 54 Zeichenbreiten (Pruefung 30.11.2026, optik#11): englische Woerter sind kuerzer -- bei 58 bzw.
+   62 Zeichenbreiten standen auf „What we do“ und „Company“ 77 bis 81 Zeichen in einer Zeile (Grenze 75, Loop 4.1). */
+:lang(en) :is(.kapitel-text p, .feld p, .stufe p, .step-row p, .ablauf p, .kapitel .creed-say, .founder-card p) { max-width: 54ch; }
+/* Ablauf (Kapitel 04) auf kleinen Handys: die Ziffer im Kreis ueber dem Titel, der Text in voller Breite -- neben dem
+   Kreis blieben bei 320 px 224 px, und „Produktionsüberwachung“ ragte 17 px ueber die Spalte (Pruefung 30.11.2026,
+   Gegenpruefung zu optik#0). Die Linie zwischen den Kreisen entfaellt dann wie die Pfeile der Stufen. */
+@media (max-width: 374px) {
+  .ablauf li { grid-template-columns: minmax(0, 1fr); gap: var(--s-3); }
+  .ablauf li:not(:last-child)::after { display: none; }
+  .ablauf h3 { margin-top: 0; }
+}
+
 /* ---- Partnerzugang (28.11.2026): Julians Entwurf in den Bauteilen der Website ----
    Karten wie „Was wir machen“ (.felder/.feld, dazu drei Spalten und eine Liste mit Strich), der Hinweis als .note,
    das Portal als zwei dunkle Kaesten (.partner, hier .portal-feld) nebeneinander -- links „Anmelden“, rechts „Zugang
@@ -3866,7 +3965,7 @@ html:not(.js) .sp { display: none; }
 .statement-aktionen { margin-top: 32px; display: flex; flex-wrap: wrap; gap: 16px; }
 .felder-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .feld-nr.feld-label { font-size: var(--label); }   /* Marken wie „01 / VERTRAGSWESEN“: ganz im Label-Muster (11 px) */
-.feld-liste { list-style: none; display: grid; gap: 10px; margin-top: 20px; padding-top: 18px; border-top: 1px solid var(--border); }
+.feld-liste { list-style: none; display: grid; gap: var(--s-2); margin-top: var(--s-5); padding-top: var(--s-4); border-top: 1px solid var(--border); }
 .feld-liste li { position: relative; padding-left: 24px; color: var(--muted); font-size: var(--fs-small); max-width: 58ch; }
 .feld-liste li::before {
   content: "—";
@@ -3881,11 +3980,11 @@ html:not(.js) .sp { display: none; }
 /* Laptop (Pruefung 30.11.2026, optik#6): beide Kaesten gleich hoch, die Notiz unten buendig -- vorher endeten sie
    176 px versetzt (667 gegen 843 px bei 1366/1920). Kopf und Formular bleiben oben mit 24 px Abstand, nur die letzte
    Zeile waechst (margin-top: auto allein verteilte den Platz auf alle Zeilen: 24 -> 83/141 px, Gegenpruefung). */
-.portal { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 28px; align-items: stretch; }
+.portal { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: var(--s-5); align-items: stretch; }
 .partner.portal-feld { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto 1fr; align-content: start; align-items: start; gap: 24px; margin-top: 0; }
 .portal-feld .partner-koerper { justify-content: flex-start; }
 .portal-feld .partner-form { max-width: none; }
-.portal-feld .partner-aktionen { display: grid; gap: 10px; }
+.portal-feld .partner-aktionen { display: grid; gap: var(--s-3); }   /* wie .partner-aktionen (vorher 10 px, optik#10) */
 /* volle Breite: das Seitenpolster wirkt nur, wenn die Schrift die Breite fast fuellt -- 12 statt 32 px, damit
    „Einmalcode anfordern“ und „Request One-Time Code“ bis 320 px einzeilig bleiben (Pruefung 30.11.2026, bedienung#5) */
 .portal-feld .partner-aktionen .btn { width: 100%; padding: 0 var(--s-3); }
@@ -3894,7 +3993,7 @@ html:not(.js) .sp { display: none; }
 /* Der Zusatz in Klammern bricht als Ganzes in die naechste Zeile (Pruefung 30.11.2026, optik#5): vorher trennte die
    Beschriftung bei 360-414 px mitten im Zusatz, „PASSWORT (OPTIONAL BEI CODE-“ / „ANMELDUNG)“, EN bei 390 px „sign-“ /
    „in)“ */
-.field-zusatz { display: inline-block; color: var(--muted); font-weight: 400; }
+.field-zusatz { display: inline-block; color: var(--muted); font-weight: 600; }   /* Schnitt der Beschriftung (vorher 400, optik#10) */
 .partner-schritt-teil { display: inline-block; }   /* „Schritt 2 von 2“ · „Code aus der E-Mail“ je ein Block (js/main.js) */
 .portal + .vorbehalt { margin-top: 64px; }
 /* Rechtlicher Vorbehalt (Pruefung 30.11.2026, optik#6): ueber die volle Breite des Portals, auf den aeusseren Kanten der
@@ -3920,4 +4019,80 @@ html:not(.js) .sp { display: none; }
    uebereinander (Nachbesserung 02.12.2026; vorher 24 px, Text bei x 45 statt 37) */
 @media (max-width: 560px) {
   .vorbehalt { padding: var(--pad-card-sm); }
+}
+
+/* ---------- Druck (Pruefung 30.11.2026, bedienung#1) ----------
+   Ohne eigene Regeln druckte die Seite, was der Bildschirm gerade zeigte: Einblendungen, die noch nicht im Bild
+   gewesen waren, blieben leer („Was wir machen“ frisch geoeffnet: 13 Seiten auf A4, davon 9 leer), die Startseite und
+   die Bildlauf-Seiten druckten ihren Scrollweg (25 bis 35 Seiten, bis 32 davon leer), Kopfzeile mit ☰ und der Knopf der
+   Fragen-Blase kamen mit aufs Papier, im Dunkelmodus die Schrift hell, und Karten brachen ueber die Seitengrenze.
+   Gedruckt wird der Inhalt: hell (die dunklen Tokens gelten nur am Bildschirm, Regel oben), alles sichtbar, ohne
+   Bedienelemente, ohne Leinwaende, ohne Scrollweg, Karten und Kaesten ungeteilt, die Fusszeile nur mit Rechtshinweis
+   und Copyright. Mail-Adressen in Knoepfen stehen als Text da; alle anderen Knoepfe und die Formulare fallen weg. */
+@media print {
+  /* hell auch in den Kaesten, die am Bildschirm immer schwarz sind (Werte des hellen :root) */
+  .partner {
+    --bg: #f7f6f3; --panel: #fdfcfa; --panel-2: #efede7; --border: #e2dfd8; --border-2: #a9a69e;
+    --text: #101012; --muted: #605f5b; --accent: #101012; --line: var(--border); --line-strong: var(--border-2);
+    color-scheme: light;
+    background: none;
+    border-color: var(--border);
+  }
+  body, .universum, .universum-buehne, .bildlauf, .bildlauf-buehne, .site-footer { background: none; }
+  /* der Endzustand: keine Uebergaenge, keine Animation, keine Schatten */
+  *, *::before, *::after { transition: none !important; animation: none !important; box-shadow: none !important; text-shadow: none !important; }
+  /* Einblendungen stehen (vorher 32 von 33 auf „Was wir machen“ unsichtbar) */
+  .reveal, .page-head.reveal > .container > *, .statement.reveal > *, .hero-inner > * { opacity: 1; transform: none; }
+  /* Bedienung, Dekoration und Leinwaende */
+  .skip-link, .site-header, .helper, .footer-top, .footer-links, canvas, .universum-ohne-js, .fs-hintergrund, .nur-bewegt,
+  .partner::before, .hero::before, button, form, .btn, .sp-koerper { display: none !important; }
+  .btn[href^="mailto:"] { display: inline !important; min-height: 0; margin: 0 var(--s-5) 0 0; padding: 0; border: 0; background: none; color: var(--text); }
+  /* Satz: volle Breite der Seite (die Raender setzt der Druck), Abstaende des Rasters kleiner */
+  .container { max-width: none; padding: 0; }
+  .section { padding: var(--s-6) 0; }
+  .section-head { margin-bottom: var(--s-5); }
+  .page-head { padding: 0 0 var(--s-5); }
+  .hero, .hero-voll, .hero-404 { min-height: 0; padding: var(--s-6) 0; }
+  .about-facts { position: static; }
+  /* Startseite: der Hero ohne Scrollweg und ohne Leinwand (universum.js setzt die Deckkraft im Stil) */
+  .universum, .universum.ist-aktiv, .universum.ist-still { height: auto; }
+  .universum-buehne, .universum:not(.ist-aktiv) .universum-buehne, .universum.ist-still .universum-buehne { position: static; height: auto; overflow: visible; display: block; }
+  .universum-hero, .universum.ist-aktiv .universum-hero, .universum.ist-still .universum-hero { position: static; inset: auto; height: auto; min-height: 0; padding: var(--s-6) 0; opacity: 1 !important; visibility: visible !important; }
+  /* Bildlauf-Seiten: die Texte als Liste wie ohne JavaScript (bildlauf.js setzt Deckkraft und Versatz im Stil) */
+  .bildlauf.ist-aktiv, .bildlauf[data-bilder].ist-aktiv { height: auto; }
+  .bildlauf-buehne { position: static; height: auto; overflow: visible; }
+  .bildlauf-texte, .bildlauf:not(.ist-aktiv) .bildlauf-texte, .bildlauf.ist-still .bildlauf-texte { position: static; display: grid; gap: var(--s-6); padding: 0; }
+  .bildlauf-text { position: static; max-width: none; opacity: 1 !important; transform: none !important; visibility: visible !important; }
+  /* Zertifikate: zwei Spalten, die Urkunde ohne Rahmenflaeche (die Flaeche druckt nicht) */
+  .zert-raster { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .zert-bild, .zert-breit .zert-bild { aspect-ratio: auto; padding: 0; }
+  /* Kein Blatt nur mit der Fusszeile (Nachbesserung 02.12.2026): auf Kontakt, Unternehmen, Contact und Company passte
+     die Fusszeile nicht mehr auf die letzte Seite, das letzte Blatt trug nur Rechtshinweis und Copyright.
+     - Die Kacheln der Kontaktseite stehen gedruckt untereinander und behielten die 152 px Mindesthoehe des Bildschirms,
+       auf dem Papier nur leere Flaeche unter jeder Adresse: jetzt so hoch wie ihr Inhalt.
+     - Der Rechtshinweis steht 16 px unter dem Inhalt, ohne Linie (vorher 56 px Luft -- Innenabstand des letzten
+       Abschnitts und Rand der Fusszeile --, die Linie und 16 px). Mit 24 px lag auf Unternehmen und Company wieder ein
+       Blatt nur mit der Fusszeile, und eine Linie so dicht unter dem Inhalt laege dort als zweiter Strich unter dem
+       Kontakt-Kasten.
+     Nicht genommen: den Kontakt-Kasten (.cta-panel) gedruckt zu verkleinern -- das half auf Unternehmen, zog aber auf
+     Mathematics den Kasten auf Seite 1, und die Fusszeile stand allein auf Seite 2; break-before an der Fusszeile -- es
+     zog Inhalt mit auf das neue Blatt (Kontakt: auf Seite 1 stand nur noch der Titel; Pruefung der 3_4). */
+  .kachel { min-height: 0; }
+  main > .section:last-child { padding-bottom: 0; }
+  /* Fusszeile: Rechtshinweis und Copyright */
+  .site-footer { margin-top: 0; padding: var(--s-4) 0 0; border-top: 0; }
+  .footer-legal, .footer-legal.ohne-linie { border-top: 0; padding: 0 0 var(--s-3); }
+  .footer-bottom { border-top: 0; padding: 0; }
+  /* Umbruch: Titel bleiben bei ihrem Text, Karten und Kaesten ungeteilt, keine einzelnen Zeilen am Seitenrand. Der
+     Kicker ist am Bildschirm inline-flex -- als Inline-Box kennt er kein break-after; im Druck ein Block, und die
+     Koepfe (Kicker, Titel, Lead) bleiben ganz (vorher stand „// Portalzugang“ allein am Fuss einer Seite). Ebenso die
+     Zwischenmarken im Profil von „Unternehmen“ (.founder-subhead, ein Block): „Regulatorische Abgrenzung (Was JKHD
+     nicht tut)“ stand allein am Fuss von Seite 1, die Liste dazu auf Seite 2 (Nachbesserung 02.12.2026). Die
+     uebrigen Labels stehen in ungeteilten Karten. */
+  .kicker { display: flex; }
+  h1, h2, h3, .kicker, .kapitel-kopf, .section-head, .cta-label, .founder-subhead { break-after: avoid; }
+  p, li, dd { orphans: 3; widows: 3; }
+  img, figure, tr, .feld, .zert, .partner, .note, .vorbehalt, .stufe, .step-row, .ablauf > li, .creed-cell, .kachel,
+  .founder-card, .about-facts, .cta-panel, .risiko-block, .guard, .offer, .layer, .kind, .formula, .bildlauf-text,
+  .section-head, .kapitel-kopf, .site-footer { break-inside: avoid; }
 }

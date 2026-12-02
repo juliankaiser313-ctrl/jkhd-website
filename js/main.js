@@ -1051,8 +1051,17 @@ document.querySelectorAll(".partner").forEach(function (box) {
   const esc = (s) =>
     String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
+  // „E-Mail“ bricht in Meldungen nicht am Bindestrich um (Paket 3_4, optik#7; Nachbesserung 02.12.2026): bei 320 px stand
+  // in der Meldung nach einem falschen Passwort „E-“ am Ende einer Zeile und „Mail“ am Anfang der naechsten. Wie im
+  // festen Text der Seiten steht das Wort in <span class="kein-umbruch"> -- der Wortlaut bleibt Zeichen fuer Zeichen
+  // derselbe (textContent unveraendert, kein unsichtbares Zeichen). Nimmt HTML (Meldungen mit Link) und laesst Tags
+  // unberuehrt; steht davor ein Buchstabe, eine Ziffer oder ein Bindestrich, gehoert die Stelle zu einem anderen Wort.
+  // Ohne Lookbehind im Muster: den kennt Safari erst ab 16.4, ein Syntaxfehler legte das ganze Skript still.
+  const ohneUmbruch = (html) => String(html).replace(/(<[^>]*>)|[Ee]-[Mm]ail/g, (m, tag, i, ganz) =>
+    tag || (i && /[\w-]/.test(ganz[i - 1]) ? m : `<span class="kein-umbruch">${m}</span>`));
+
   const hinweis = (text, fehler) =>
-    `<p class="partner-hinweis${fehler ? " is-error" : ""}" role="${fehler ? "alert" : "status"}" tabindex="-1">${text}</p>`;
+    `<p class="partner-hinweis${fehler ? " is-error" : ""}" role="${fehler ? "alert" : "status"}" tabindex="-1">${ohneUmbruch(text)}</p>`;
 
   // Nach jedem Neuzeichnen bekommt die Tastatur wieder einen Platz: erst das
   // Eingabefeld, sonst der Hinweis, sonst der erste Knopf.
@@ -1091,7 +1100,7 @@ document.querySelectorAll(".partner").forEach(function (box) {
     p.className = "partner-hinweis is-error feld-fehler";
     p.id = FEHLER_ID;
     p.setAttribute("role", "alert");
-    p.textContent = text;
+    p.innerHTML = ohneUmbruch(esc(text));   // derselbe Text wie mit textContent, „E-Mail“ ohne Umbruch (ohneUmbruch oben)
     const feld = felder[0].closest(".field");
     feld.appendChild(p);
     felder[0].focus({ preventScroll: true });
@@ -1117,9 +1126,13 @@ document.querySelectorAll(".partner").forEach(function (box) {
       // Die Meldung steht unter dem ersten noch markierten Feld (Nachbesserung 02.12.2026): wer das Feld mit der Meldung
       // ausfuellte, waehrend weiter unten noch Felder markiert waren, sah sie sonst unter einem richtigen Feld stehen.
       // Derselbe Knoten wandert -- gleicher Text, gleiche ID (aria-describedby der uebrigen Felder bleibt gueltig), nicht
-      // neu angelegt, damit role=alert nicht noch einmal vorgelesen wird --; Fokus und Bildlage bleiben.
+      // neu angelegt --; Fokus und Bildlage bleiben. Beim Wandern verliert er role="alert" (Paket 3_4, 02.12.2026): ein
+      // Knoten mit dieser Rolle, der neu eingehaengt wird, kann noch einmal angesagt werden -- ob Chrome mit einem
+      // Vorleser das tut, laesst sich ohne Vorleser nicht messen. Ohne Rolle ist eine zweite Ansage ausgeschlossen; die
+      // Meldung bleibt ueber aria-describedby an jedem markierten Feld hoerbar. Ein neues Absenden mit Fehlern legt wie
+      // bisher eine frische Meldung mit role="alert" an (feldFehler).
       const ziel = naechstes.closest(".field");
-      if (p && ziel && p.parentNode !== ziel) ziel.appendChild(p);
+      if (p && ziel && p.parentNode !== ziel) { p.removeAttribute("role"); ziel.appendChild(p); }
     };
     form.addEventListener("input", pruefen);
     form.addEventListener("change", pruefen);

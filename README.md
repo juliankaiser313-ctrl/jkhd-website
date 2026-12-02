@@ -78,6 +78,7 @@ js/bilder-system.js     die Bilder der System-Seite: Ueberschrift, die acht Grun
 js/universum.js    Startseite: der Hero liegt auf der Buehne und wird beim Scrollen zu Punkten, die sich in die Milchstrasse drehen (Vorspann, 11.10.2026; seit 23.10.2026 2,5 Buehnenhoehen lang und weicher nachgefuehrt); dann der Flug in die Milchstrasse, mit waagerechter Kamera durch ein dichtes Sternfeld unter dem Band der Milchstrasse, weit auseinander an fest stehenden Planeten vorbei (Kugeln in WebGL, Karten aus Rauschen) zur Erde (WebGL, NASA-Bilder), der Zoom auf eine Stadt, in ein Rechenzentrum bis zum Computer, dessen Gehaeuse durchsichtig wird (Platine); der Monitor rechnet die Formeln durch, Zeile fuer Zeile beim Scrollen, dann erscheint dort das Zeichen, am Ende Schwarz und der Spruch der Fusszeile (nur index.html / en/index.html)
 assets/erde/       Erdbilder der NASA fuer js/universum.js (Blue Marble Tag, Black Marble Nacht, Wolken; Welt, Europa, Oberrhein; *-k.jpg = kleine Fassung fuers Handy). Gemeinfrei, Bildnachweis im Impressum. Werden erst geladen, wenn jemand bis zur Animation scrollt (2,3 MB bzw. 0,7 MB)
 favicon.svg        Browser-Tab-Icon (drei Balken)
+site.webmanifest   Web-Manifest: Name und Symbole, wenn jemand die Seite auf den Startbildschirm legt
 ```
 
 ## Zweisprachigkeit — was beim Ändern zu beachten ist
@@ -225,6 +226,79 @@ Eigene Seite `simulation.html` / `en/simulation.html`, im Menü nach
   Ergebnis (beim ersten Sieg seit dem Öffnen der Seite die Zahl der Partien)
   und – nach einem Sieg mit Eintrag – Spitzname, Spielzeit, Spielnummer und
   Tempo, wie auf `simulation.html` und in `datenschutz.html` beschrieben.
+- **Abnahme: Zeilenhöhe der Stand-Zeile** (02.12.2026, Stempel 20261202a): Gestaltung, kein neuer Text. Die Zeile
+  „Stand: August 2026“ der beiden Formelsammlungen steht wieder in 13 px mit 20,8 px Zeilenhöhe wie jede
+  13-px-Mono-Auszeichnung; die Lead-Zeilenhöhe des Seitenkopfs aus „Was wir machen, Druckansicht und Feinschliff“
+  hatte sie auf 19,5 px gesetzt – die einzige Schrift-Kombination, die es vorher nicht gab (`design_inventar.js`
+  über 33 Seiten). Patch `JKHD-Pruefwerkzeuge/patch3_abnahme_fs_stand.py`, Messungen `fotos/runde3/abnahme`.
+- **Kopfdaten: Vorschaubild, Sitemap, Strukturdaten, Web-Manifest** (02.12.2026, Stempel 20261202a): Technik, kein
+  neuer Text. Alle 28 Seiten mit Vorschaubild nennen jetzt dessen Maße und einen Alt-Text: `og:image:width` 1200 und
+  `og:image:height` 630 (aus der Datei `assets/og-image.png` gemessen), `og:image:alt` „JKHD“ (vorher auf keiner
+  Seite). Die beiden Formelsammlungen melden keine englische Fassung mehr (`og:locale:alternate` en_GB entfernt – es
+  gibt sie nur auf Deutsch). Die Strukturdaten der Startseiten (DE/EN) haben neben dem Organization-Eintrag einen
+  WebSite-Eintrag (Name „JKHD“, Adresse `https://www.jkhd.de/`), und die Adresse der Firma steht wie die kanonische
+  Adresse mit Schrägstrich; die Beschreibung bleibt. Neu ist `site.webmanifest` (Name „JKHD“, die vorhandenen
+  Symbole mit 96, 192 und 512 px, Farben aus dem Papier-Ton `#f7f6f3` wie `theme-color`), eingebunden mit
+  `<link rel="manifest">` in allen 33 Seiten mit Symbol-Block; Chrome liest es auf allen 33 Seiten ohne Fehler. In
+  `sitemap.xml` stimmt `lastmod` bei allen 26 Einträgen mit der letzten Änderung von Inhalt (`<main>`), Titel,
+  Beschreibung oder Strukturdaten überein (vorher 14 Einträge älter, darunter beide Startseiten mit 2026-10-11).
+  Das Spitznamen-Feld der Simulation (DE/EN) trägt `autocomplete="off"` wie die beiden Preisfelder dort; den Wert
+  `nickname` meldete Chrome im Reiter „Issues“ (vorher je Seite 2 Meldungen, jetzt keine). Patch
+  `JKHD-Pruefwerkzeuge/patch3_5_kopfdaten.py`, Messungen `fotos/runde3/3_5_kopfdaten`.
+- **Nachbesserung zu Seitentiteln am Handy, Druck und Meldungen** (02.12.2026, Stempel 20261202a): Gestaltung, kein
+  neuer Text. Unter 375 px steht jeder Seitentitel in der h2-Stufe (28 px), nicht nur der Seitenkopf: auch der Titel
+  des Partnerzugangs und die Titel der Bildlauf-Seiten System, Prüfungen und Sicherheit (vorher 36 px – unter 375 px
+  trug dasselbe Bauteil drei Größen; über alle 33 Seiten bei 320, 340, 360 und 374 px je Breite vorher 20 × 28,
+  8 × 36 und 2 × 24 px, jetzt 28 × 28 und 2 × 24 px: der Satz-Titel von „Was wir machen“ steht weiter eine Stufe
+  darunter, die großen Titel der Startseiten und der 404-Seite bleiben). Auf „Sicherheit“ ragte „keine Kundenakten.“
+  bei 320 px 29 px über den Kasten, der Punkt war abgeschnitten; jetzt endet die Zeile 35 px vor seinem Rand.
+  Druck: Kontakt, Unternehmen, Contact und Company endeten mit einem Blatt nur mit Rechtshinweis und Copyright.
+  Gedruckt sind die Kacheln der Kontaktseite so hoch wie ihr Inhalt (am Bildschirm mindestens 152 px), und der
+  Rechtshinweis steht 16 px unter dem Inhalt, ohne Linie (vorher 56 px Luft, die Linie und 16 px): alle 34 Seiten
+  frisch geöffnet 177 statt 181 Druckseiten, kein Blatt nur mit der Fußzeile mehr (vorher 4). Die Zwischenmarken im
+  Profil von „Unternehmen“ bleiben bei ihrem Text („Regulatorische Abgrenzung (Was JKHD nicht tut)“ stand allein am
+  Fuß der ersten Seite). „E-Mail“ bricht auch in den Meldungen der Formulare von Partnerzugang und Kontaktseite nicht
+  mehr am Bindestrich um (`<span class="kein-umbruch">` wie im festen Text, der Text der Meldungen bleibt gleich):
+  sieben Meldungen echt ausgelöst und bei 18 Breiten von 320 bis 1920 px gemessen, vorher 12 Umbrüche „E-“/„Mail“
+  bzw. „e-“/„mail“ (die englische Meldung nach einem falschen Passwort bei sieben Breiten von 560 bis 1920 px),
+  jetzt keiner. Patch `JKHD-Pruefwerkzeuge/patch3_4_was_wir_machen_druck_nachbesserung.py`, Messungen
+  `fotos/runde3/3_4_nachbesserung`.
+- **„Was wir machen“, Druckansicht und Feinschliff** (02.12.2026, Stempel 20261202a): Gestaltung und Bedienung,
+  kein neuer Text. Der Titel von „Was wir machen“ – ein ganzer Satz – steht eine Stufe kleiner (h2-Stufe, unter
+  375 px die h3-Stufe; Klasse `.statement-satz`): am Laptop 4 statt 5 Zeilen (201 statt 324 px hoch), am Handy 7
+  statt 8, bei 320 px 7 statt 9; dort ragte „Kapitalbereitsteller.“ 23 px über seinen Kasten und 3 px über den
+  Fensterrand, jetzt passt es, auch mit den Textabständen aus WCAG 1.4.12. Kapitel 05 steht auf der Stufe der
+  anderen (Titel 21 statt 28 px, Text 15 px grau statt 17 px in Textfarbe), und alle Punkte der Seite tragen dieselbe
+  13-px-Ziffer in Grau (vorher vier Schriftformen für Nummern; die Kreise des Ablaufs und die große Kapitelziffer
+  bleiben). Unter 375 px steht im Ablauf die Ziffer über dem Titel (neben dem Kreis ragte „Produktionsüberwachung“
+  bei 320 px über die Spalte).
+  Neu ist eine Druckansicht für alle Seiten (`@media print`): alle Einblendungen stehen, Startseite und Bildlauf-Seiten
+  ohne Scrollweg und ohne Leinwand, Kopfzeile, Menü, Fragen-Blase, Sprunglink, Knöpfe und Formulare fallen weg
+  (Mail-Adressen in Knöpfen stehen als Text da), gedruckt wird immer hell (die dunklen Farben gelten nur am
+  Bildschirm), Karten, Kästen und Abschnittsköpfe bleiben ungeteilt, die Fußzeile nur mit Rechtshinweis und
+  Copyright, Urkunden zweispaltig. Gemessen mit Chrome auf A4 über alle 34 Seiten, frisch geöffnet: vorher 452
+  Druckseiten, davon 259 leer (Startseite 35 Seiten, 32 leer; „Was wir machen“ 13, 9 leer), jetzt 181 Seiten,
+  keine leer; im Dunkelmodus Überschriften in Tinte statt grau (dunkelstes Pixel 16 statt 159); Urkunden mit 221
+  statt 134 dpi auf dem Papier.
+  Sprünge zu einem Anker landen 16 px unter der Kopfzeile: `[id] { scroll-margin-top }` ist weg – es addierte sich
+  zu `html { scroll-padding-top }`, Sprungziele lagen 180 statt 90 px unter dem Rand. Die Kapitel von „Was wir
+  machen“ ziehen ihren oberen Innenabstand ab (Kapitelüberschrift bei 1366 × 768 auf 123 statt 309 px, am Handy auf
+  178 statt 340 px; „Zur Anmeldung“ im Partnerzugang: Kasten bei 90 statt 164 px), Formularfelder halten Platz für
+  ihre Beschriftung; der Fokus in der Kopfzeile rollt die Seite weiter nicht, Fehlermeldungen nach dem Absenden stehen
+  wie vorher. Fußzeile: 24 px zwischen Rechtshinweis und Linie (vorher 2 px); die Rechtsseiten tragen statt eines
+  Inline-Stils die Klasse `.ohne-linie`. „E-Mail“ bricht
+  nicht mehr am Bindestrich um (`<span class="kein-umbruch">`; vorher 32 Umbrüche „E-“/„Mail“ bzw. „e-“/„mail“
+  auf sechs Seiten, gemessen bei acht Breiten von 320 bis 1920 px). Seitentitel unter 375 px eine Stufe kleiner
+  (bei 320 px stand „haben.“ allein in der letzten Zeile der Zertifikate), englische Absätze auf „What we do“ und
+  „Company“ in 54 Zeichenbreiten (vorher 77–81 Zeichen je Zeile). Abstände auf dem Raster (10 → 8 bzw. 12,
+  18 → 16, 6 → 8, 20 und 28 → 24 px), fette Auszeichnung in Hinweisen 600 wie im Fließtext, der Lead überall mit
+  1,5 Zeilenhöhe, der Zusatz einer Beschriftung im Schnitt der Beschriftung, Textknöpfe 15/24. Textlinks,
+  Textknöpfe und „KI Fragen“ blenden beim Drücken (Deckkraft in der transition, vorher sprang sie). Auf
+  Touch-Geräten ab 1141 px (Touch-Laptop, Tablet quer) sind die Spielknöpfe 44 statt 40 px hoch, und die Seitenlinks
+  der Kopfzeile haben eine unsichtbare, 44 px hohe Tippfläche (vorher 21 px; Kopfzeile pixelgleich). Eine
+  Fehlermeldung, die beim Ausfüllen unter das nächste markierte Feld wandert, verliert dabei `role="alert"` (keine
+  zweite Ansage; über `aria-describedby` bleibt sie hörbar). Patch
+  `JKHD-Pruefwerkzeuge/patch3_4_was_wir_machen_druck.py`, Messungen `fotos/runde3/3_4_was_wir_machen_druck`.
 - **Nachbesserung zu Formularen, dunklem Kasten, Zertifikaten und Tippzielen** (02.12.2026, Stempel 20261130d):
   Bedienung und Gestaltung, kein neuer Text. Wer ein Formular absendet, während die Seite noch weich rollt (etwa mit
   Tab auf „Senden“ und gleich danach Enter), sieht das markierte Feld samt Beschriftung und Meldung trotzdem im Bild:

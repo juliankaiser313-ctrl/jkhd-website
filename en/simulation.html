@@ -11,6 +11,9 @@
   <meta property="og:locale" content="en_GB">
   <meta property="og:locale:alternate" content="de_DE">
   <meta property="og:image" content="https://www.jkhd.de/assets/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="JKHD">
   <meta name="twitter:card" content="summary_large_image">
   <meta property="og:url" content="https://www.jkhd.de/en/simulation.html">
   <link rel="canonical" href="https://www.jkhd.de/en/simulation.html">
@@ -21,6 +24,7 @@
   <link rel="icon" href="/favicon-96.png" type="image/png" sizes="96x96">
   <link rel="icon" href="/favicon-192.png" type="image/png" sizes="192x192">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="manifest" href="/site.webmanifest">
   <script>
     (function () {
       document.documentElement.classList.add("js");   // fuer css: ohne Skript steht das Menue offen
@@ -37,8 +41,8 @@
   <link rel="alternate" hreflang="x-default" href="https://www.jkhd.de/simulation.html">
   <link rel="preload" href="../assets/fonts/Manrope-variabel.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="../assets/fonts/PlayfairDisplay-variabel.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="../css/fonts.css?v=20261130d">
-  <link rel="stylesheet" href="../css/style.css?v=20261130d">
+  <link rel="stylesheet" href="../css/fonts.css?v=20261202a">
+  <link rel="stylesheet" href="../css/style.css?v=20261202a">
 </head>
 <body>
 
@@ -330,7 +334,7 @@
               <p class="sp-besten-hinweis" data-sp="besten-hinweis"></p>
               <label class="sp-besten-label" for="sp-spitzname">Nickname for the leaderboard (2–16 characters, not your real name)</label>
               <div class="sp-besten-zeile">
-                <input id="sp-spitzname" type="text" maxlength="16" minlength="2" autocomplete="nickname" spellcheck="false" required>
+                <input id="sp-spitzname" type="text" maxlength="16" minlength="2" autocomplete="off" spellcheck="false" required>
                 <button type="submit" class="btn btn-primary">Submit</button>
               </div>
               <p class="sp-besten-meldung" data-sp="besten-meldung" aria-live="polite"></p>
@@ -733,8 +737,8 @@
     </div>
   </footer>
 
-  <script src="../js/main.js?v=20261130d"></script>
-  <script src="../js/spiel-motor.js?v=20261130d"></script>
-  <script src="../js/spiel.js?v=20261130d"></script>
+  <script src="../js/main.js?v=20261202a"></script>
+  <script src="../js/spiel-motor.js?v=20261202a"></script>
+  <script src="../js/spiel.js?v=20261202a"></script>
 </body>
 </html>
