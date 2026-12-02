@@ -17,21 +17,53 @@ const T = (de, en) => (IST_EN ? en : de);
 // Solange das Menue offen ist, traegt <html> die Klasse menue-offen: unter 1141 px steht die Seite
 // dahinter still und die Fragen-Blase ist weg (style.css); --menue-rand ersetzt die Rollleiste, die mit
 // overflow:hidden verschwindet, damit nichts springt (am Handy 0). Julian, 01.11.2026.
+// Tastatur (Pruefung 30.11.2026): Unter 1141 px bedeckt das offene Menue die Seite -- solange sind alle anderen
+// Kinder von <body> inert (Sprunglink, Inhalt, Fusszeile, Blase), Tab bleibt in Kopfzeile und Menue. Vorher lief der
+// Fokus nach dem Knopf unsichtbar hinter dem Menue weiter und rollte die Seite bis ans Ende. Ab 1141 px fuehrt Enter
+// auf dem Knopf in das Klappfeld (vorher auf „Startseite“ in der Leiste), und das Klappfeld schliesst, sobald der
+// Fokus es und den Knopf verlaesst. Offen zeigt der Knopf × (wie „Schliessen“ der Blase), zu ☰.
+// Die Schwelle steht wie in style.css in em: 71.3125em = 1141 px bei 16 px Grundschrift; mit groesserer
+// Browserschrift schaltet die Kopfzeile frueher auf den Knopf um, statt ueber den Rand zu laufen.
 const navToggle = document.querySelector(".nav-toggle");
 const siteNav = document.querySelector(".site-nav");
 
 if (navToggle && siteNav) {
   if (!siteNav.id) siteNav.id = "site-nav";
   navToggle.setAttribute("aria-controls", siteNav.id);
+  const breit = window.matchMedia("(min-width: 71.3125em)");
+  const klappfeld = siteNav.querySelector(".nav-prefs") || siteNav;
+  // Die Kopfzeile: das Kind von <body>, in dem das Menue steckt. Was schon inert ist (nicht von hier), bleibt
+  // unberuehrt und wird hier auch nie freigegeben.
+  let kopf = siteNav;
+  while (kopf.parentElement && kopf.parentElement !== document.body) kopf = kopf.parentElement;
+  // Unter 1141 px steht die Seite bei offenem Menue (overflow: hidden, style.css). Das haelt den Besucher auf, nicht aber
+  // den Browser: bekommt ein Punkt der klebenden Kopfzeile den Fokus, rollt er die Seite, um ihn aus dem Streifen von
+  // scroll-padding-top zu holen -- die Kopfzeile bleibt stehen, die Seite wandert (gemessen 01.12.2026: nach 25 Tabs im
+  // offenen Menue von 1500 auf 85 px). Solange das Menue offen ist, gilt deshalb die Stelle beim Oeffnen.
+  let gesperrt = [], stelle = null;
+  const sperren = (an) => {
+    gesperrt.forEach((el) => { el.inert = false; });
+    gesperrt = an ? [...document.body.children].filter((el) => el !== kopf && el.tagName !== "SCRIPT" && !el.inert) : [];
+    gesperrt.forEach((el) => { el.inert = true; });
+    stelle = an ? window.scrollY : null;
+  };
+  window.addEventListener("scroll", () => {
+    if (stelle !== null && window.scrollY !== stelle) window.scrollTo(window.scrollX, stelle);
+  }, { passive: true });
   const zeigen = (auf, fokus) => {
     siteNav.classList.toggle("open", auf);
     if (auf) document.documentElement.style.setProperty("--menue-rand", (window.innerWidth - document.documentElement.clientWidth) + "px");
     document.documentElement.classList.toggle("menue-offen", auf);
+    sperren(auf && !breit.matches);
     navToggle.setAttribute("aria-expanded", String(auf));
     navToggle.setAttribute("aria-label", auf ? T("Menü schließen", "Close menu") : T("Menü öffnen", "Open menu"));
+    navToggle.textContent = auf ? "\u00d7" : "\u2630";
+    if (auf) siteNav.scrollTop = 0;   // das Handy-Menue (rollt in sich) beginnt oben
     if (auf && fokus) {
-      const erster = siteNav.querySelector("a[href]:not(.nav-nur-breit)");
-      if (erster && erster.getBoundingClientRect().height > 0) erster.focus();
+      // der erste sichtbare Punkt: unter 1141 px im Menue, ab 1141 px im Klappfeld -- er steht oben im Bild, die Seite
+      // braucht dafuer nicht zu rollen
+      const erster = [...(breit.matches ? klappfeld : siteNav).querySelectorAll("a[href], button")].find((el) => el.getBoundingClientRect().height > 0);
+      if (erster) erster.focus({ preventScroll: true });
     }
   };
 
@@ -75,9 +107,23 @@ if (navToggle && siteNav) {
   document.addEventListener("keydown", (e) => {
     if (e.key === "Escape" && siteNav.classList.contains("open")) {
       zeigen(false);
-      navToggle.focus();
+      navToggle.focus({ preventScroll: true });   // der Knopf steht immer im Bild; ohne das rollte die Seite ein Stueck
     }
   });
+
+  // Geht der Fokus hinaus (Tab, Umschalt+Tab, ein Skript), schliesst das Feld; der Fokus bleibt, wo er hinging.
+  // Drinnen ist ab 1141 px das Klappfeld mit seinem Knopf, darunter die ganze Kopfzeile (der Rest ist dann inert --
+  // hinaus kommt der Fokus nur in Browsern ohne inert).
+  document.addEventListener("focusin", (e) => {
+    if (!siteNav.classList.contains("open")) return;
+    const drin = breit.matches ? klappfeld.contains(e.target) || e.target === navToggle : kopf.contains(e.target);
+    if (!drin) zeigen(false);
+  });
+
+  // Wechselt die Breite bei offenem Menue (Drehen, Fenster ziehen), wechselt die Sperre mit
+  const breiteGewechselt = () => { if (siteNav.classList.contains("open")) sperren(!breit.matches); };
+  if (breit.addEventListener) breit.addEventListener("change", breiteGewechselt);
+  else if (breit.addListener) breit.addListener(breiteGewechselt);
 }
 
 // ---------- Hell/Dunkel ----------
@@ -135,6 +181,13 @@ if (navToggle && siteNav) {
 // ---------- Footer-Jahr ----------
 const yearEl = document.getElementById("year");
 if (yearEl) yearEl.textContent = new Date().getFullYear();
+
+// ---------- Sprunglink der Fehlerseite ----------
+// 404.html steht unter jeder fehlenden Adresse und loest mit <base href="/"> alle Links von der Wurzel aus auf --
+// "#main" waere dort die Startseite. Im Markup zeigt ihr Sprunglink deshalb auf "404.html#main" (ohne Skript: dieselbe
+// Seite neu, am Inhalt); hier auf die aufgerufene Adresse selbst, dann springt er wie auf jeder Seite ohne Neuladen.
+const sprunglink = document.querySelector("base[href]") && document.querySelector("a.skip-link");
+if (sprunglink) sprunglink.href = location.pathname + location.search + "#main";
 
 // ---------- Header verdichtet sich beim Scrollen ----------
 const siteHeader = document.querySelector(".site-header");
@@ -790,6 +843,13 @@ if (siteHeader) {
   document.addEventListener("keydown", (e) => {
     if (e.key === "Escape" && !e.isComposing && !panel.hidden) oeffnen(false);
   });
+
+  // Verlaesst der Fokus Knopf und Feld (Tab, Umschalt+Tab), schliesst das Feld; der Fokus bleibt, wo er hinging.
+  // Vorher lag er dann unsichtbar hinter dem offenen Feld (Pruefung 30.11.2026: am Handy deckt es fast den ganzen
+  // Schirm, am Laptop die Fusszeile).
+  document.addEventListener("focusin", (e) => {
+    if (wrap.classList.contains("is-open") && !wrap.contains(e.target)) oeffnen(false, false);
+  });
 })();
 
 // ---------- Partnerzugang: E-Mail + Passwort oder Code -> Anmeldung ----------
@@ -852,6 +912,48 @@ function zeitlimitSignal(ms) {
   const c = new AbortController();
   setTimeout(() => c.abort(), ms);
   return c.signal;
+}
+
+// Weiches Rollen beim Absenden (Nachbesserung 02.12.2026). Wer mit Tab auf „Senden“ geht, bekommt den Knopf vom Browser
+// weich ins Bild gerollt (scroll-behavior: smooth); drueckte er gleich danach Enter, lief dieses Rollen nach dem Absenden
+// weiter und schob das markierte Feld samt Beschriftung und Meldung aus dem Bild (Kontaktseite 1366 x 768: Beschriftung
+// bei y -96). Ein neues Rollen loest ein laufendes ab -- ein Rollen um 0 px (scrollIntoView mit „nearest“, wenn alles im
+// Bild steht) tut das nicht, auch ein sofortiges Rollen um 1 px hin und zurueck reichte nicht (gemessen).
+// seiteRollt: laeuft gerade ein Rollen? Mindestens zwei scroll-Ereignisse kurz hintereinander (je unter 150 ms) seit dem
+// letzten scrollend und das letzte juenger als 1 s -- ein Sprung an eine Stelle (ein einzelnes Ereignis) zaehlt nicht;
+// Browser ohne scrollend nehmen nur die letzten 150 ms.
+const seiteRollt = (() => {
+  let zuletzt = -Infinity, ende = -Infinity, folge = 0;
+  window.addEventListener("scroll", () => { const t = performance.now(); folge = t - zuletzt < 150 ? folge + 1 : 1; zuletzt = t; }, { passive: true });
+  window.addEventListener("scrollend", () => { ende = performance.now(); folge = 0; });
+  return () => folge >= 2 && performance.now() - zuletzt < ("onscrollend" in window && zuletzt > ende ? 1000 : 150);
+})();
+// Ab hier gilt ein Feld als im Bild: unter der klebenden Kopfzeile samt Abstand (scroll-padding-top von html)
+const randOben = () => parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
+// feldWachen: Steht das Feld beim Absenden ganz im Bild, rollt nichts. Ein schon angestossenes weiches Rollen kann aber
+// erst danach anlaufen -- der Browser hat es geplant, aber noch kein Bild davon gezeigt (im kopflosen Chrome unter Last
+// kam das erste scroll-Ereignis 0,4 bis ueber 0,5 s nach Enter). Schiebt in den naechsten 2 s ein solches Rollen das Feld
+// aus dem Bild, ohne dass jemand
+// Rad, Finger, Maus oder Tastatur benutzt hat, holt ein neues Rollen es unter die Kopfzeile zurueck und loest das
+// laufende ab. Wer selbst rollt oder tippt, beendet die Wache.
+let feldWache = null;
+function feldWachen(feld) {
+  if (feldWache) feldWache();
+  const EINGABEN = ["wheel", "touchstart", "pointerdown", "keydown"];
+  const pruefen = () => {
+    const r = feld.getBoundingClientRect();
+    if (r.top < randOben() - 0.5 || r.bottom > innerHeight + 0.5) { aus(); feld.scrollIntoView({ block: "start" }); }
+  };
+  const aus = () => {
+    clearTimeout(frist);
+    window.removeEventListener("scroll", pruefen);
+    EINGABEN.forEach((t) => window.removeEventListener(t, aus, true));
+    if (feldWache === aus) feldWache = null;
+  };
+  const frist = setTimeout(aus, 2000);
+  window.addEventListener("scroll", pruefen, { passive: true });
+  EINGABEN.forEach((t) => window.addEventListener(t, aus, { capture: true, passive: true }));
+  feldWache = aus;
 }
 
 // 429 {"grenze":"netz"}: aus diesem Netz kamen zu viele Anmeldeversuche. Dann
@@ -961,6 +1063,84 @@ document.querySelectorAll(".partner").forEach(function (box) {
     if (still) return;
     const ziel = koerper.querySelector("input") || koerper.querySelector(".partner-hinweis") || koerper.querySelector("[data-partner]");
     if (ziel) ziel.focus();
+  }
+
+  // Fehler am Feld (Pruefung 30.11.2026, bedienung#3) -- dasselbe Muster wie die Passwortkarte der Partnerseite: jedes
+  // betroffene Feld traegt aria-invalid (Rand in Textfarbe, 2 px; style.css), die Meldung steht direkt unter dem ersten
+  // davon (role=alert, per aria-describedby mit jedem betroffenen Feld verbunden), der Fokus geht auf dieses Feld, und
+  // das Feld samt Beschriftung und Meldung rollt ins Bild. Vorher stand die Meldung unter den Knoepfen -- am Handy auf
+  // der Kontaktseite ausserhalb des Bildes (y 1271 bei 812 px Hoehe) -- und kein Feld war markiert. Wer ein markiertes
+  // Feld ausfuellt, nimmt dessen Markierung zurueck; ist keins mehr markiert, geht auch die Meldung. Jeder neue Versuch
+  // raeumt alles ab. Antworten des Servers bleiben, wo sie waren: in .partner-meldung unter den Knoepfen.
+  const FEHLER_ID = (box.id || "partner") + "-fehler";
+  const fehlerBeschreibung = (el, ja) => {
+    const ids = (el.getAttribute("aria-describedby") || "").split(/\s+/).filter((x) => x && x !== FEHLER_ID);
+    if (ja) ids.unshift(FEHLER_ID);
+    if (ids.length) el.setAttribute("aria-describedby", ids.join(" "));
+    else el.removeAttribute("aria-describedby");
+  };
+  function feldFehlerWeg(form) {
+    form.querySelectorAll('[aria-invalid="true"]').forEach((el) => { el.removeAttribute("aria-invalid"); fehlerBeschreibung(el, false); });
+    const alt = form.querySelector("#" + FEHLER_ID);
+    if (alt) alt.remove();
+  }
+  function feldFehler(form, felder, text) {
+    feldFehlerWeg(form);
+    felder.forEach((el) => { el.setAttribute("aria-invalid", "true"); fehlerBeschreibung(el, true); });
+    const p = document.createElement("p");
+    p.className = "partner-hinweis is-error feld-fehler";
+    p.id = FEHLER_ID;
+    p.setAttribute("role", "alert");
+    p.textContent = text;
+    const feld = felder[0].closest(".field");
+    feld.appendChild(p);
+    felder[0].focus({ preventScroll: true });
+    // Feld, Beschriftung und Meldung ins Bild (Nachbesserung 02.12.2026, Kommentar bei seiteRollt): rollt die Seite gerade,
+    // loest ein neues Rollen das laufende ab und bringt das Feld oben unter die Kopfzeile; steht das Feld nicht ganz im
+    // Bild, rollt sie so wenig wie noetig (nearest); steht es ganz darin, bleibt sie stehen, und feldWachen faengt ein
+    // Rollen ab, das erst danach anlaeuft. („start“ in jedem Fall haette auch gerollt, wenn alles im Bild steht.)
+    const r = feld.getBoundingClientRect();
+    if (seiteRollt()) feld.scrollIntoView({ block: "start" });
+    else if (r.top < randOben() - 0.5 || r.bottom > innerHeight + 0.5) feld.scrollIntoView({ block: "nearest" });
+    else feldWachen(feld);
+  }
+  // einmal je Formular: wer ein markiertes Feld ausfuellt, nimmt dessen Markierung zurueck
+  function feldFehlerBeimTippen(form) {
+    const pruefen = (e) => {
+      const el = e.target;
+      if (!el || !el.getAttribute || el.getAttribute("aria-invalid") !== "true" || !String(el.value).trim()) return;
+      el.removeAttribute("aria-invalid");
+      fehlerBeschreibung(el, false);
+      const p = form.querySelector("#" + FEHLER_ID);
+      const naechstes = form.querySelector('[aria-invalid="true"]');
+      if (!naechstes) { if (p) p.remove(); return; }
+      // Die Meldung steht unter dem ersten noch markierten Feld (Nachbesserung 02.12.2026): wer das Feld mit der Meldung
+      // ausfuellte, waehrend weiter unten noch Felder markiert waren, sah sie sonst unter einem richtigen Feld stehen.
+      // Derselbe Knoten wandert -- gleicher Text, gleiche ID (aria-describedby der uebrigen Felder bleibt gueltig), nicht
+      // neu angelegt, damit role=alert nicht noch einmal vorgelesen wird --; Fokus und Bildlage bleiben.
+      const ziel = naechstes.closest(".field");
+      if (p && ziel && p.parentNode !== ziel) ziel.appendChild(p);
+    };
+    form.addEventListener("input", pruefen);
+    form.addEventListener("change", pruefen);
+  }
+
+  // Zeichenzaehler unter dem Textfeld eines Fragebogens (Pruefung 30.11.2026, bedienung+U1), im Muster des Zaehlers im
+  // KI-Feld: „n / max“, die letzten 50 Zeichen hervorgehoben (.is-knapp). Vorher schnitt maxlength eingefuegten Text still
+  // ab (1600 Zeichen eingefuegt: 1400 bzw. 1500 blieben, mitten im Wort, ohne jede Anzeige). Ueber aria-describedby
+  // hoeren auch Vorleser die Grenze.
+  const zaehlerHtml = (id, max) => `<span class="feld-zaehler" id="${id}-zaehler">0 / ${max}</span>`;
+  function zaehlerAn(feld) {
+    const z = feld && document.getElementById(feld.id + "-zaehler");
+    const max = feld ? feld.maxLength : 0;
+    if (!z || !(max > 0)) return;
+    const neu = () => {
+      const n = feld.value.length;
+      z.textContent = `${n} / ${max}`;
+      z.classList.toggle("is-knapp", n > max - 50);
+    };
+    feld.addEventListener("input", neu);
+    neu();
   }
 
   const aktionen = (haupt, nebenText, nebenAktion) =>
@@ -1075,6 +1255,8 @@ document.querySelectorAll(".partner").forEach(function (box) {
     // Partnerzugang (Modus „anmelden“, 28.11.2026): Beschriftungen und Knoepfe aus Julians Entwurf; der Kopf des
     // Kastens bleibt stehen. „Passwort vergessen?“ steht seit 29.11.2026 auch hier unter dem Passwortfeld (Julian:
     // „Bau den Knopf ,Passwort vergessen,“) -- Code-Weg mit Merker, danach partner.html#neues-passwort.
+    // Das Passwortfeld hat keinen Platzhalter mehr (Pruefung 30.11.2026, bedienung#4): die zwoelf Punkte des Entwurfs
+    // sahen aus wie ein gespeichertes Passwort -- in dem Feld, das man fuer den Code leer lassen soll.
     const tafel = modus === "anmelden";
     if (tafel) kopfZustand(null);
     else kopfZustand({ nr: 1, text: T("Schritt 1 von 2 \u00b7 Ihre Adresse", "Step 1 of 2 \u00b7 your address") });
@@ -1090,7 +1272,7 @@ document.querySelectorAll(".partner").forEach(function (box) {
              ? T('Passwort <span class="field-zusatz">(optional bei Code-Anmeldung)</span>', 'Password <span class="field-zusatz">(optional for code sign-in)</span>')
              : T("Passwort (falls festgelegt)", "Password (if you set one)")}</label>
            <div class="pw-feld">
-             <input id="partner-passwort" type="password" autocomplete="current-password"${tafel ? ' placeholder="••••••••••••"' : ' aria-describedby="partner-passwort-hinweis"'}>
+             <input id="partner-passwort" type="password" autocomplete="current-password"${tafel ? "" : ' aria-describedby="partner-passwort-hinweis"'}>
              ${pwZeigenKnopf("partner-passwort")}
            </div>
            ${tafel ? "" : `<p class="partner-hinweis" id="partner-passwort-hinweis">${T(
@@ -1112,6 +1294,7 @@ document.querySelectorAll(".partner").forEach(function (box) {
     const mail = form.querySelector("#partner-mail");
     const passwort = form.querySelector("#partner-passwort");
     const meldung = form.querySelector(".partner-meldung");
+    feldFehlerBeimTippen(form);
     const zurueckKnopf = form.querySelector('[data-partner="zurueck"]');
     if (zurueckKnopf) zurueckKnopf.addEventListener("click", zurueck);
     const vergessenKnopf = form.querySelector('[data-partner="vergessen"]');
@@ -1128,12 +1311,12 @@ document.querySelectorAll(".partner").forEach(function (box) {
     }
     fokus();
 
-    // Die eingetippte Adresse -- oder "" mit Fehlermeldung
+    // Die eingetippte Adresse -- oder "" mit der Meldung am Feld (vorher unter den Knoepfen)
     function adresse() {
       const email = mail.value.trim();
-      if (mail.checkValidity() && email) return email;
-      meldung.innerHTML = hinweis(T("Bitte eine gültige E-Mail-Adresse angeben.", "Please enter a valid e-mail address."), true);
-      mail.focus();
+      if (mail.checkValidity() && email) { feldFehlerWeg(form); return email; }
+      meldung.innerHTML = "";
+      feldFehler(form, [mail], T("Bitte eine gültige E-Mail-Adresse angeben.", "Please enter a valid e-mail address."));
       return "";
     }
 
@@ -1268,15 +1451,18 @@ document.querySelectorAll(".partner").forEach(function (box) {
     const eingabe = form.querySelector("input");
     const meldung = form.querySelector(".partner-meldung");
     form.querySelector('[data-partner="mail"]').addEventListener("click", () => mailSchritt());
+    feldFehlerBeimTippen(form);
     fokus();
 
     form.addEventListener("submit", async (e) => {
       e.preventDefault();
       const code = eingabe.value.trim();
       if (!code) {
-        meldung.innerHTML = hinweis(T("Bitte den Code eingeben.", "Please enter the code."), true);
+        meldung.innerHTML = "";
+        feldFehler(form, [eingabe], T("Bitte den Code eingeben.", "Please enter the code."));
         return;
       }
+      feldFehlerWeg(form);
       meldung.innerHTML = hinweis(T("Wird geprüft …", "Checking …"));
       gesperrt(form, true);
       try {
@@ -1358,7 +1544,7 @@ document.querySelectorAll(".partner").forEach(function (box) {
         ${f.optionen.map((o) => `<option value="${esc(o.w)}">${esc(o.t)}</option>`).join("")}</select></div>`;
     }
     if (f.typ === "textarea") {
-      return `<div class="field">${label}<textarea id="${id}" name="${f.id}" rows="5" maxlength="1500"${pflicht}></textarea></div>`;
+      return `<div class="field">${label}<textarea id="${id}" name="${f.id}" rows="5" maxlength="1500" aria-describedby="${id}-zaehler"${pflicht}></textarea>${zaehlerHtml(id, 1500)}</div>`;
     }
     const auto = f.auto ? ` autocomplete="${f.auto}"` : "";
     return `<div class="field">${label}<input id="${id}" name="${f.id}" type="${f.typ}" maxlength="200"${auto}${pflicht}></div>`;
@@ -1388,23 +1574,26 @@ document.querySelectorAll(".partner").forEach(function (box) {
     const form = koerper.querySelector("form");
     const meldung = form.querySelector(".partner-meldung");
     form.querySelector('[data-partner="zurueck"]').addEventListener("click", zurueck);
+    zaehlerAn(form.elements.nachricht);
+    feldFehlerBeimTippen(form);
     fokus();
 
     form.addEventListener("submit", async (e) => {
       e.preventDefault();
       const werte = fragen.map((f) => ({ f, el: form.elements[f.id] }));
-      const leer = werte.find(({ f, el }) => f.pflicht && !el.value.trim());
-      if (leer) {
-        meldung.innerHTML = hinweis(T("Bitte alle Pflichtfelder ausfüllen.", "Please fill in all required fields."), true);
-        leer.el.focus();
+      const leer = werte.filter(({ f, el }) => f.pflicht && !el.value.trim()).map(({ el }) => el);
+      if (leer.length) {
+        meldung.innerHTML = "";
+        feldFehler(form, leer, T("Bitte alle Pflichtfelder ausfüllen.", "Please fill in all required fields."));
         return;
       }
       const email = form.elements.email;
       if (!email.checkValidity()) {
-        meldung.innerHTML = hinweis(T("Bitte eine gültige E-Mail-Adresse angeben.", "Please enter a valid e-mail address."), true);
-        email.focus();
+        meldung.innerHTML = "";
+        feldFehler(form, [email], T("Bitte eine gültige E-Mail-Adresse angeben.", "Please enter a valid e-mail address."));
         return;
       }
+      feldFehlerWeg(form);
       const bauen = () => {
         const zeilen = fragen.map((f) => {
           const el = form.elements[f.id];
@@ -1488,6 +1677,10 @@ document.querySelectorAll(".partner").forEach(function (box) {
   // Organisation, geschaeftliche Adresse, Kurzbeschreibung. Der Server kennt diese Felder schon: die Kategorie geht als
   // Rolle (Kapitalbereitsteller -> „firma“, Quant -> „quant“) und als erste Zeile der Nachricht mit, das Anliegen ist
   // immer „Zugang zum Partnerbereich“. Einen Datei-Upload nimmt der Server nicht an -- das Feld des Entwurfs fehlt.
+  // Die Kategorie steht seit der Pruefung vom 30.11.2026 (bedienung#6) nicht mehr vorbelegt: erste Option „Bitte wählen“
+  // mit dem Wortlaut des Kontakt-Fragebogens (feldHtml), Pflicht wie die Textfelder. Vorher stand „Externer
+  // Kapitalbereitsteller“ schon drin, unter dem Satz „Bitte wählen Sie Ihre Kategorie“ -- wer das Feld uebersah, reichte
+  // als Kapitalbereitsteller ein.
   const KATEGORIEN = () => [
     { w: "kapital", t: T("Externer Kapitalbereitsteller", "External Capital Provider"), rolle: "firma" },
     { w: "quant", t: T("Professioneller Quant / Researcher", "Professional Quant / Researcher"), rolle: "quant" },
@@ -1504,7 +1697,8 @@ document.querySelectorAll(".partner").forEach(function (box) {
       `<form class="partner-form partner-anfrage" novalidate>
          <div class="field">
            <label for="anfrage-kategorie">${esc(beschr.kategorie)}</label>
-           <select id="anfrage-kategorie" name="kategorie">
+           <select id="anfrage-kategorie" name="kategorie" required>
+             <option value="">${T("Bitte wählen", "Please choose")}</option>
              ${KATEGORIEN().map((k) => `<option value="${k.w}">${esc(k.t)}</option>`).join("")}
            </select>
          </div>
@@ -1520,8 +1714,9 @@ document.querySelectorAll(".partner").forEach(function (box) {
          </div>
          <div class="field">
            <label for="anfrage-nachricht">${esc(beschr.nachricht)}</label>
-           <textarea id="anfrage-nachricht" name="nachricht" rows="4" maxlength="1400" required
+           <textarea id="anfrage-nachricht" name="nachricht" rows="4" maxlength="1400" required aria-describedby="anfrage-nachricht-zaehler"
                      placeholder="${esc(T("Kurze Darstellung des geplanten Allokationsrahmens bzw. Ihres quantitativen Schwerpunkts...", "Concise overview of the intended allocation framework or your quantitative focus..."))}"></textarea>
+           ${zaehlerHtml("anfrage-nachricht", 1400)}
          </div>
          <div class="partner-aktionen">
            <button type="submit" class="btn btn-primary">${T("Anfrage einreichen", "Submit Request")}</button>
@@ -1534,23 +1729,26 @@ document.querySelectorAll(".partner").forEach(function (box) {
        </form>`;
     const form = koerper.querySelector("form");
     const meldung = form.querySelector(".partner-meldung");
+    zaehlerAn(form.elements.nachricht);
+    feldFehlerBeimTippen(form);
     fokus();
 
     form.addEventListener("submit", (e) => {
       e.preventDefault();
       const el = form.elements;
-      const leer = [el.name, el.email, el.nachricht].find((x) => !x.value.trim());
-      if (leer) {
-        meldung.innerHTML = hinweis(T("Bitte alle Pflichtfelder ausfüllen.", "Please fill in all required fields."), true);
-        leer.focus();
+      const leer = [el.kategorie, el.name, el.email, el.nachricht].filter((x) => !x.value.trim());
+      if (leer.length) {
+        meldung.innerHTML = "";
+        feldFehler(form, leer, T("Bitte alle Pflichtfelder ausfüllen.", "Please fill in all required fields."));
         return;
       }
       if (!el.email.checkValidity()) {
-        meldung.innerHTML = hinweis(T("Bitte eine gültige E-Mail-Adresse angeben.", "Please enter a valid e-mail address."), true);
-        el.email.focus();
+        meldung.innerHTML = "";
+        feldFehler(form, [el.email], T("Bitte eine gültige E-Mail-Adresse angeben.", "Please enter a valid e-mail address."));
         return;
       }
-      const kategorie = () => KATEGORIEN().find((k) => k.w === el.kategorie.value) || KATEGORIEN()[0];
+      feldFehlerWeg(form);
+      const kategorie = () => KATEGORIEN().find((k) => k.w === el.kategorie.value);
       const kat = kategorie();
       // Die Kategorie steht als erste Zeile in der Nachricht -- in der Mail an service@ ist sie so lesbar, auch
       // wo die Rolle „Unternehmen“ heisst. 1400 Zeichen Eingabe + Zeile bleiben unter den 1500 des Servers.
@@ -1559,7 +1757,7 @@ document.querySelectorAll(".partner").forEach(function (box) {
       // wenn danach noch etwas geaendert wurde).
       const bauen = () =>
         T("Guten Tag,\n\nhier meine Anfrage über www.jkhd.de:\n\n", "Hello,\n\nhere is my enquiry via www.jkhd.de:\n\n")
-        + beschr.kategorie + ": " + kategorie().t + "\n"
+        + beschr.kategorie + ": " + (kategorie() || { t: "—" }).t + "\n"
         + beschr.name + ": " + el.name.value.trim() + "\n"
         + beschr.email + ": " + el.email.value.trim() + "\n"
         + beschr.nachricht + ":\n" + el.nachricht.value.trim() + "\n";

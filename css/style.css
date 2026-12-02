@@ -156,6 +156,11 @@ html { scroll-behavior: smooth; scroll-padding-top: calc(var(--header-h) + 16px)
    Anfuehrungszeichen fuer <q>, Ziffern in Zahlenspalten gleich breit. */
 * { -webkit-tap-highlight-color: transparent; }
 [id] { scroll-margin-top: calc(var(--header-h) + 16px); }
+/* Die Punkte der klebenden Kopfzeile stehen immer im Bild: ein Fokus darauf rollt die Seite nicht. Ohne diese Regel
+   holte der Browser sie aus dem Streifen von scroll-padding-top und rollte die Seite nach oben (Nachbesserung
+   01.12.2026: von der Lesestelle 2000 aus mit dem Klappfeld auf 1608 und 1216 px). Marke und Menueknopf immer, die
+   Leiste ab 71.3125em (Regel dort) -- das Handy-Menue rollt in sich und holt jeden Punkt weiter selbst ins Bild. */
+.site-header .brand, .nav-toggle { scroll-margin-top: calc(-1 * (var(--header-h) + 16px)); }
 :lang(de) p, :lang(de) li, :lang(de) dd { hyphens: auto; -webkit-hyphens: auto; hyphenate-limit-chars: 8 4 4; }
 :lang(de) q { quotes: "\201E" "\201C" "\201A" "\2018"; }
 :lang(en) q { quotes: "\201C" "\201D" "\2018" "\2019"; }
@@ -180,7 +185,7 @@ a:hover { color: var(--accent); }
 /* Textlinks (Loop 2, A5/2.2, 30.10.2026): EIN Muster -- Unterstrich 1 px mit 4 px Versatz in ruhiger
    Linienfarbe, im Hover Tinte; vorher neun Regeln mit border-bottom unter der ganzen Zeile */
 .prose a, .about-text a, .note a, .partner-hinweis a, .helper-foot a, .helper-fehler a, .vip-wert a,
-.page-head .kicker a, .fs-absatz a, .sp-regel p a, .footer-legal a, .textlink {
+.page-head .kicker a, .fs-absatz a, .sp-regel p a, .footer-legal a, .zert-meta a, .textlink {
   color: var(--text);
   border-bottom: none;
   text-decoration: underline;
@@ -190,7 +195,8 @@ a:hover { color: var(--accent); }
   transition: color var(--t-kurz) var(--ease), text-decoration-color var(--t-kurz) var(--ease);
 }
 .prose a:hover, .about-text a:hover, .note a:hover, .partner-hinweis a:hover, .helper-foot a:hover, .helper-fehler a:hover,
-.vip-wert a:hover, .page-head .kicker a:hover, .fs-absatz a:hover, .sp-regel p a:hover, .footer-legal a:hover, .textlink:hover {
+.vip-wert a:hover, .page-head .kicker a:hover, .fs-absatz a:hover, .sp-regel p a:hover, .footer-legal a:hover, .zert-meta a:hover,
+.textlink:hover {
   color: var(--text);
   text-decoration-color: var(--text);
 }
@@ -213,9 +219,14 @@ h1 { font-size: var(--fs-h1); line-height: var(--lh-h1); letter-spacing: var(--l
 h2 { font-size: var(--fs-h2); line-height: var(--lh-h2); letter-spacing: var(--ls-h2); }
 h3 { font-size: var(--fs-h4); line-height: var(--lh-h4); font-weight: 800; letter-spacing: var(--ls-h4); text-wrap: balance; }
 
+/* Sprunglink: versteckt liegt er um seine eigene Hoehe und 4 px ueber dem oberen Rand (Pruefung 30.11.2026: mit fest
+   -60 px ragte er bei 32 px Browserschrift als Balken ins Bild), im Fokus wie bisher 12 px unter dem Rand.
+   Die 4 px (Nachbesserung 01.12.2026): genau am Rand malte Chrome seine Unterkante als Haarlinie in die oberste
+   Pixelzeile -- der Kasten ist 44,8 px hoch, keine ganze Zahl Bildpunkte, und die Kante wird geglaettet (gemessen
+   bei Pixeldichte 1 bis 3, hell und dunkel, auf sechs Seiten). */
 .skip-link {
   position: absolute;
-  top: -60px;
+  top: 0;
   left: 24px;
   z-index: 300;
   background: var(--text);
@@ -223,9 +234,10 @@ h3 { font-size: var(--fs-h4); line-height: var(--lh-h4); font-weight: 800; lette
   padding: 12px 20px;
   border-radius: var(--r-sm);
   font-size: var(--fs-caption);
-  transition: top var(--t-kurz) var(--ease);
+  transform: translateY(calc(-100% - 4px));
+  transition: transform var(--t-kurz) var(--ease);
 }
-.skip-link:focus { top: 12px; }
+.skip-link:focus { transform: translateY(12px); }
 
 /* Nur fuer Bildschirmleser: sichtbar fuer die Technik, unsichtbar fuer das Auge */
 .nur-vorlesen {
@@ -331,7 +343,12 @@ abbr.brand-word { text-decoration: none; cursor: inherit; }
    Schmal (bis 1140 px): alles liegt hinter dem Menueknopf, das Feld klappt
    ueber die volle Breite auf. Breit (ab 1141 px, Regel weiter unten): die
    Seitenlinks stehen offen in der Kopfzeile, hinter dem Knopf liegen dann
-   nur noch Sprache und Darstellung. */
+   nur noch Sprache und Darstellung.
+   Die Schwelle steht in em (Pruefung 30.11.2026): 71.3125em = 1141 px bei 16 px Grundschrift. Mit groesserer
+   Browserschrift waechst die Leiste mit -- in px lief sie bei 24 px Grundschrift und 1280 px Fensterbreite ueber den
+   rechten Rand; in em schaltet die Kopfzeile dann frueher auf den Menueknopf um. Die Schmal-Regeln stehen als genaues
+   Gegenstueck („not all and (min-width: 71.3125em)“, keine Luecke bei Zwischenbreiten); js/main.js fragt dieselbe
+   Schwelle ab. Die Simulation behaelt ihre eigenen px-Schwellen. */
 
 .site-nav {
   display: flex;
@@ -420,6 +437,7 @@ abbr.brand-word { text-decoration: none; cursor: inherit; }
   font-size: var(--fs-caption);
   font-weight: 600;
   letter-spacing: inherit;
+  line-height: inherit;   /* wie die Links daneben: Zeile 46 statt 43 px (Knoepfe setzen sonst normal) */
   text-align: left;
   cursor: pointer;
   transition: color var(--t-kurz) var(--ease);
@@ -432,9 +450,11 @@ abbr.brand-word { text-decoration: none; cursor: inherit; }
 /* Offenes Handy-Menue: die Seite dahinter steht still (kein Rollen, keine Touch-Geste auf der Seite; der
    Rand ersetzt eine Rollleiste, die mit overflow:hidden verschwindet, am Handy 0), und die Fragen-Blase ist
    ausgeblendet -- sie stand ueber den unteren Menuezeilen (gemessen 01.11.2026: Blase 748-796 px, Menue bis
-   835 px bei 812 px Hoehe). Ab 1141 px gilt nichts davon: dort ist das Menue ein kleines Klappfeld. */
-@media (max-width: 1140px) {
-  html.menue-offen { overflow: hidden; touch-action: none; padding-right: var(--menue-rand, 0px); }
+   835 px bei 812 px Hoehe). Ab 1141 px gilt nichts davon: dort ist das Menue ein kleines Klappfeld. Solange es hier
+   offen ist, setzt js/main.js alles ausser der Kopfzeile auf inert (Tab bleibt im Menue) und haelt die Stelle der Seite
+   fest -- dafuer ohne Gleiten (scroll-behavior: auto). Pruefung 30.11.2026. */
+@media not all and (min-width: 71.3125em) {
+  html.menue-offen { overflow: hidden; touch-action: none; padding-right: var(--menue-rand, 0px); scroll-behavior: auto; }
   html.menue-offen .helper {
     opacity: 0;
     visibility: hidden;
@@ -1273,11 +1293,14 @@ abbr.brand-word { text-decoration: none; cursor: inherit; }
   line-height: var(--lh-body);
 }
 
+/* Copyright und Links (Rechtsseiten, 404) auf einer Mitte: auf Touch-Geraeten sind die Links 44 px hoch (Regel unter
+   (pointer: coarse)), das Copyright stand sonst 11,6 px ueber ihnen (Nachbesserung 01.12.2026) */
 .footer-bottom {
   border-top: 1px solid var(--border);
   padding: var(--s-5) 0 0;
   display: flex;
   justify-content: space-between;
+  align-items: center;
   gap: 20px;
   flex-wrap: wrap;
 }
@@ -1401,7 +1424,7 @@ abbr.brand-word { text-decoration: none; cursor: inherit; }
    nur noch Sprache und Darstellung — als abgesetztes Feld buendig unter ihm
    (48 px = Innenabstand des Rahmens). */
 
-@media (min-width: 1141px) {
+@media (min-width: 71.3125em) {
   .nav-wrap { position: relative; }
 
   .site-nav {
@@ -1430,6 +1453,8 @@ abbr.brand-word { text-decoration: none; cursor: inherit; }
 
   .site-nav a { padding: 0; border-bottom: none; }
   .site-nav .btn { margin: 0 0 0 6px; border-color: transparent; }
+  /* Die Leiste steht in der klebenden Kopfzeile: ein Fokus darauf rollt die Seite nicht (Regel bei [id] oben) */
+  .site-nav > a { scroll-margin-top: calc(-1 * (var(--header-h) + 16px)); }
 
   .nav-prefs {
     display: flex;
@@ -1489,7 +1514,7 @@ html:not(.js) .site-header { position: static; height: auto; }   /* die Kopfzeil
 html:not(.js) .nav-wrap { height: auto; flex-wrap: wrap; padding: 12px 0; }
 html:not(.js) .site-nav { display: flex; position: static; width: 100%; order: 3; padding: 8px 0 12px; border-bottom: none; visibility: visible; opacity: 1; transform: none; pointer-events: auto; box-shadow: none; }
 html:not(.js) .nav-toggle, html:not(.js) .nav-theme { display: none; }
-@media (min-width: 1141px) {
+@media (min-width: 71.3125em) {
   html:not(.js) .site-nav { flex-wrap: wrap; justify-content: flex-end; width: auto; padding: 0; }
   html:not(.js) .nav-prefs { display: flex; position: static; flex-direction: row; flex-wrap: wrap; gap: 28px; width: auto; padding: 0; border: none; box-shadow: none; visibility: visible; opacity: 1; transform: none; pointer-events: auto; }
   html:not(.js) .nav-prefs > a { padding: 0; border-bottom: none; }
@@ -1600,10 +1625,18 @@ html:not(.js) .nav-toggle, html:not(.js) .nav-theme { display: none; }
    nur einer Obergrenze, damit sie nicht zu einem kleinen Kasten zusammenfaellt. */
 .helper-panel {
   width: min(440px, calc(100vw - 48px));
-  height: min(640px, calc(100vh - 140px));
+  /* Das Feld endet 16 px unter der Kopfzeile (Pruefung 30.11.2026: bei 768 px Fensterhoehe lag es 18 px ueber ihr):
+     Fensterhoehe - Kopfzeile - 16 Abstand - 12 Luecke - 48 Knopf - Abstand zum unteren Rand (wie .helper).
+     Untergrenze 440 px (Nachbesserung 01.12.2026): Ist das Fenster dafuer zu niedrig (unter 614 px), reicht das Feld
+     ueber die Kopfzeile, aber hoechstens so weit wie vor dem 30.11. (Oberkante 56 px: Fensterhoehe - 56 - 12 - 48 -
+     Abstand unten) -- sonst schrumpfte der Verlauf (die Blase ist ein Chat, siehe oben), am Handy quer fehlte das
+     Eingabefeld. */
+  height: max(min(440px, calc(100vh - 116px - max(24px, env(safe-area-inset-bottom)))),
+    min(640px, calc(100vh - var(--header-h) - 76px - max(24px, env(safe-area-inset-bottom)))));
   /* Auf dem Handy ist 100vh hoeher als der sichtbare Teil (Adressleiste);
      dvh zaehlt nur, was zu sehen ist. Wer dvh nicht kennt, nimmt die Zeile darueber. */
-  height: min(640px, calc(100dvh - 140px));
+  height: max(min(440px, calc(100dvh - 116px - max(24px, env(safe-area-inset-bottom)))),
+    min(640px, calc(100dvh - var(--header-h) - 76px - max(24px, env(safe-area-inset-bottom)))));
   display: flex;
   flex-direction: column;
   background: var(--panel);
@@ -1842,7 +1875,10 @@ html:not(.js) .nav-toggle, html:not(.js) .nav-theme { display: none; }
   overflow-y: auto;
   transition: border-color var(--t-kurz) var(--ease), box-shadow var(--t-kurz) var(--ease);
 }
-.helper-eingabe:focus { outline: none; border-color: var(--text); box-shadow: 0 0 0 3px var(--accent-dim); }
+/* Im Fokus Rand und Schattenring; dazu ein durchsichtiger Umriss -- unsichtbar, im Kontrastdesign (forced-colors, dort
+   fallen Rand- und Schattenfarbe weg) zeigt ihn der Browser in der Systemfarbe (Pruefung 30.11.2026). Ebenso .field,
+   .sp-schutz-feld und .sp-besten-zeile. */
+.helper-eingabe:focus { outline: 2px solid transparent; outline-offset: 2px; border-color: var(--text); box-shadow: 0 0 0 3px var(--accent-dim); }
 /* Voll deckend: der Platzhalter ist die einzige sichtbare Beschriftung des
    Feldes, und --muted erreicht nur ungedaempft 4,5:1 (hell ~6,2, dunkel ~6,9).
    opacity ausdruecklich 1, weil Firefox Platzhalter sonst selbst abschwaecht. */
@@ -1850,8 +1886,10 @@ html:not(.js) .nav-toggle, html:not(.js) .nav-theme { display: none; }
 
 .helper-zeile { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 
-.helper-zaehler { font-family: var(--mono); font-size: var(--caption); color: var(--muted); }
-.helper-zaehler.is-knapp { color: var(--text); font-weight: 700; }
+/* Zaehler: im KI-Feld und unter den Nachrichtenfeldern der Frageboegen dasselbe Muster (js/main.js, zaehlerAn;
+   Pruefung 30.11.2026) */
+.helper-zaehler, .feld-zaehler { font-family: var(--mono); font-size: var(--caption); color: var(--muted); }
+.helper-zaehler.is-knapp, .feld-zaehler.is-knapp { color: var(--text); font-weight: 700; }
 
 .helper-senden {
   min-height: 40px;
@@ -1890,7 +1928,15 @@ html:not(.js) .nav-toggle, html:not(.js) .nav-theme { display: none; }
 
 @media (max-width: 560px) {
   .helper { right: 16px; bottom: 16px; left: 16px; align-items: stretch; }
-  .helper-panel { width: 100%; height: calc(100vh - 120px); height: calc(100dvh - 120px); }
+  /* 16 px unter der Kopfzeile (vorher 30 px ueber ihr): Kopfzeile + 16 Abstand + 12 Luecke + 48 Knopf + 16 Rand.
+     Untergrenze 440 px wie oben: Ist das Fenster dafuer zu niedrig (unter 606 px, z. B. ein iPhone SE in Safari mit
+     375 x 553), reicht das Feld ueber die Kopfzeile, aber hoechstens so weit wie vor dem 30.11. (Oberkante 44 px:
+     Fensterhoehe - 120) -- sonst blieb dort eine Zeile Verlauf (Nachbesserung 01.12.2026). */
+  .helper-panel {
+    width: 100%;
+    height: max(min(440px, calc(100vh - 120px)), calc(100vh - var(--header-h) - 92px));
+    height: max(min(440px, calc(100dvh - 120px)), calc(100dvh - var(--header-h) - 92px));
+  }
   .helper-body { padding: 16px; }
   .helper-form { padding: 8px 16px 12px; }
   /* 16 px: darunter zoomt Safari auf dem iPhone beim Antippen ins Feld */
@@ -1914,7 +1960,12 @@ html:not(.js) .nav-toggle, html:not(.js) .nav-theme { display: none; }
 /* ---------- Anfrage-Formular ---------- */
 
 .field { display: grid; gap: 8px; }   /* Raster (Loop 2, 3.7) */
-.field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+/* Zwei Felder in einer Zeile: unten buendig -- bricht eine Beschriftung in zwei Zeilen um, stehen die Felder trotzdem
+   auf einer Linie (vorher streckte das Raster das Nachbarfeld, bei 600 px 57 statt 48 px). Steht eine Meldung unter
+   einem Feld der Zeile (js/main.js, feldFehler), oben buendig, sonst rueckte das Nachbarfeld mit nach unten.
+   (Pruefung 30.11.2026) */
+.field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; align-items: end; }
+.field-row:has(.feld-fehler) { align-items: start; }
 
 .field label {
   font-family: var(--mono); font-weight: 600;
@@ -1939,9 +1990,12 @@ html:not(.js) .nav-toggle, html:not(.js) .nav-theme { display: none; }
   transition: border-color var(--t-kurz) var(--ease);
 }
 .field textarea { padding: 12px 16px; resize: vertical; min-height: 128px; line-height: var(--lh-body); }
+/* Ein Platzhalter, der nicht ins Feld passt, endet mit „…“ statt mitten im Buchstaben („… Institutio“ am Handy;
+   Pruefung 30.11.2026, optik#5/bedienung#6 -- kuerzer machen kann ihn nur, wer den Text schreibt) */
+.field input { text-overflow: ellipsis; }
 .field input:focus,
 .field select:focus,
-.field textarea:focus { outline: none; border-color: var(--text); box-shadow: 0 0 0 3px var(--accent-dim); }
+.field textarea:focus { outline: 2px solid transparent; outline-offset: 2px; border-color: var(--text); box-shadow: 0 0 0 3px var(--accent-dim); }
 .field input::placeholder,
 .field textarea::placeholder { color: var(--muted); opacity: 0.7; }
 
@@ -2414,8 +2468,18 @@ a.fs-karte:focus-visible { outline: 1px solid var(--text); outline-offset: -4px;
 
 .partner {
   --bg: #101012; --panel: #17171a; --panel-2: #1c1c1f;
-  --border: #2a2a2e; --border-2: #5a5a60;
+  /* --border-2 ist der Rand der Felder: 3,2:1 gegen Feld und Kasten (WCAG 1.4.11; Pruefung
+     30.11.2026, bedienung#13: #5a5a60 = 2,6:1 -- ein leeres Feld erkennt man nur am Rand, die Flaeche ist die des Kastens) */
+  --border: #2a2a2e; --border-2: #68686e;
   --text: #f7f6f3; --muted: #b9b7b1; --accent: #f7f6f3;
+  /* var()-Ketten loesen am :root auf (wie bei html.ist-im-all): ohne diese Zeilen trugen Geisterknoepfe und Unterstriche
+     im Kasten die Linie der Seite -- im Dunkelmodus #46464a, 1,9:1 gegen den Kasten, im Hellmodus #a9a69e --, und der
+     Fokusschein der Felder den der Seite, im Hellmodus dunkel auf Schwarz und damit unsichtbar. So sieht der Kasten in
+     beiden Modi gleich aus: Linien aus seinen eigenen Tokens, Fokus- und Hover-Schatten mit den Werten des Dunkelmodus
+     (Nachbesserung 02.12.2026). */
+  --line: var(--border); --line-strong: var(--border-2);
+  --accent-dim: rgba(244, 242, 238, 0.1);
+  --shadow-2: 0 2px 6px rgba(0, 0, 0, 0.5), 0 20px 48px rgba(0, 0, 0, 0.5);
   --shadow-strong: rgba(255, 255, 255, 0.16);   /* Hover-Glanz statt Schatten: auf Schwarz waere ein Schatten unsichtbar */
   color-scheme: dark;                          /* Bildlaufleisten, Auswahllisten, Autofill folgen dem schwarzen Kasten */
   position: relative;
@@ -2461,7 +2525,9 @@ a.fs-karte:focus-visible { outline: 1px solid var(--text); outline-offset: -4px;
 .partner-form.partner-anfrage { max-width: 680px; }          /* nach .partner-form, sonst verliert es die Kaskade */
 .partner-aktionen { display: flex; flex-wrap: wrap; gap: 12px; }
 .partner-hinweis { color: var(--muted); font-size: var(--fs-small); max-width: 52ch; }
-.partner-hinweis.is-error { color: var(--text); }
+/* Fehlermeldungen tragen den Strich der Fehler in der Fragen-Blase (.helper-fehler) -- vorher unterschied sie nur die
+   hellere Schrift vom normalen Hinweis (Pruefung 30.11.2026, bedienung#3) */
+.partner-hinweis.is-error { color: var(--text); padding-left: 12px; border-left: 2px solid var(--text); }
 
 .partner-meldung:empty { display: none; }
 .partner-hinweis:focus { outline: none; }
@@ -2518,7 +2584,16 @@ a.fs-karte:focus-visible { outline: 1px solid var(--text); outline-offset: -4px;
 .field .partner-hinweis { font-size: var(--fs-caption); }
 .feld-fehler:empty { display: none; }
 .feld-fehler { font-size: var(--fs-caption); color: var(--text); }
-.field input[aria-invalid="true"] { border-color: var(--text); box-shadow: inset 0 0 0 1px var(--text); }
+/* Fehler am Feld (Passwortkarte, seit der Pruefung vom 30.11.2026 auch die Formulare des Partnerzugangs und der
+   Kontaktseite, js/main.js feldFehler): Rand in Textfarbe, 2 px. Hat ein markiertes Feld den Fokus, kommt der Fokusring
+   der Seite dazu -- sonst saehe es aus wie die anderen markierten Felder. */
+.field input[aria-invalid="true"], .field select[aria-invalid="true"], .field textarea[aria-invalid="true"] { border-color: var(--text); box-shadow: inset 0 0 0 1px var(--text); }
+/* Im Kontrastdesign (forced-colors) faellt der innere Schatten weg -- ein markiertes Feld saehe dort aus wie ein
+   unmarkiertes. Ein durchsichtiger Umriss am Rand zeichnet es aus: sonst unsichtbar, im Kontrastdesign in der
+   Systemfarbe, derselbe Kniff wie beim Fokus (.helper-eingabe:focus). Im Fokus gelten weiter Farbe, Breite und Versatz
+   des Fokusrings (.field input:focus ist spezifischer). Nachbesserung 02.12.2026. */
+.field [aria-invalid="true"] { outline: 2px solid transparent; outline-offset: 0; }
+.field [aria-invalid="true"]:focus { outline-color: var(--accent); }
 .field input[readonly] { color: var(--muted); }
 
 /* Partnerseite (partner.html): Karte mit den Daten, darunter der VIP-Kasten.
@@ -2651,6 +2726,12 @@ a.fs-karte:focus-visible { outline: 1px solid var(--text); outline-offset: -4px;
   .partner-daten dl { grid-template-columns: 1fr; gap: 2px 0; }
   .module { grid-template-columns: 1fr; }
   .partner-daten dd + dt { margin-top: 12px; }
+}
+/* Schmale Handys (Pruefung 30.11.2026, bedienung#5/optik#5): die dunklen Kaesten mit 16 px Seitenrand und 24 px oben und
+   unten statt 32/40 -- bei 375 px blieben 269 px fuer Felder und Knoepfe, „Einmalcode anfordern“ brach bis 375 px in
+   zwei Zeilen, bei 320 px auch „Anfrage einreichen“, und dort waren die Platzhalter der Adressfelder abgeschnitten */
+@media (max-width: 560px) {
+  .partner { padding: calc(var(--pad-card-sm) + 8px) var(--pad-card-sm); }
 }
 
 /* ---------- Simulation (Spiel gegen den JKHD-Algo) ----------
@@ -3062,7 +3143,7 @@ html:not(.js) .sp { display: none; }
   border: 1px solid var(--muted);   /* ein leeres Feld ist nur am Rand zu erkennen: 3:1 (WCAG 1.4.11) */
   border-radius: 0;
 }
-.sp-schutz-feld input:focus { position: relative; z-index: 1; outline: none; border-color: var(--text); box-shadow: 0 0 0 3px var(--accent-dim); }   /* Fokusring wie jedes Feld (Loop 2, 3.4) */
+.sp-schutz-feld input:focus { position: relative; z-index: 1; outline: 2px solid transparent; outline-offset: 2px; border-color: var(--text); box-shadow: 0 0 0 3px var(--accent-dim); }   /* Fokusring wie jedes Feld (Loop 2, 3.4) */
 .sp-schutz-info {
   flex-basis: 100%;
   min-height: 1.5em;
@@ -3410,7 +3491,7 @@ html:not(.js) .sp { display: none; }
   border: 1px solid var(--muted);
   border-radius: var(--r-sm);
 }
-.sp-besten-zeile input:focus { outline: none; border-color: var(--text); box-shadow: 0 0 0 3px var(--accent-dim); }
+.sp-besten-zeile input:focus { outline: 2px solid transparent; outline-offset: 2px; border-color: var(--text); box-shadow: 0 0 0 3px var(--accent-dim); }
 .sp-besten-meldung { min-height: 1.5em; margin-top: 8px; font-size: var(--fs-small); color: var(--muted); }
 .sp-besten-form.ist-fertig .sp-besten-label,
 .sp-besten-form.ist-fertig .sp-besten-zeile { display: none; }
@@ -3557,23 +3638,42 @@ html:not(.js) .sp { display: none; }
 /* Links druecken ueberall gleich: Deckkraft 0,7 in 0,08 s -- der Knopf in der Kopfzeile ist ein Knopf (Loop 2, 4.2) */
 .partner-textknopf:active, .footer-nav a:active, .footer-contact a:active, .footer-legal-nav a:active, .site-nav a:not(.btn):active,
 .prose a:active, .about-text a:active, .note a:active, .textlink:active, .step-row p a:active, .fs-inhalt a:active, .fs-oben a:active,
-.fs-absatz a:active, .helper-foot a:active, .page-head .kicker a:active { opacity: 0.7; transition-duration: 0.08s; }
+.fs-absatz a:active, .helper-foot a:active, .page-head .kicker a:active, .zert-meta a:active, .zert-bild:active { opacity: 0.7; transition-duration: 0.08s; }
 /* Menueknopf: Hover-Flaeche und Druck wie jeder Knopf */
 .nav-toggle:hover { background: var(--wash-2); }
 .nav-toggle:active { transform: scale(0.98); transition-duration: 0.08s; }
 
-/* Touch-Ziele (Loop 2, A7): auf Geraeten ohne feinen Zeiger mindestens 44 px hoch */
+/* Touch-Ziele (Loop 2, A7): auf Geraeten ohne feinen Zeiger mindestens 44 px hoch. Seit der Pruefung vom 30.11.2026
+   auch der Kontakt-Knopf im Menue (.site-nav a.btn schlug .btn: 40 px), „KI Fragen“, Senden, Hinweiszeile und
+   Mail-Links der Blase und die kurze Fusszeile der Rechtsseiten und der 404-Seite (.footer-links).
+   Nur, was im Grundmass darunter liegt (Nachbesserung 02.12.2026): .btn, .helper-btn und die Felder sind 48 px hoch --
+   in der Liste (spaeter, gleich spezifisch) hatte die Regel sie auf 44 px verkleinert (der Knopf der Fragen-Blase bei
+   768 x 1024 132 x 44 statt 48 px). Von den Knoepfen hebt sie deshalb nur .btn-sm (40 px). */
 @media (pointer: coarse) {
-  .btn, .nav-toggle, .helper-btn, .sp-knopf, .sp-segmente button, .sp-schutz-feld button, .sp-schutz-feld input,
+  .btn-sm, .nav-toggle, .sp-knopf, .sp-segmente button, .sp-schutz-feld button, .sp-schutz-feld input,
   .partner-textknopf, .footer-nav a, .footer-contact a, .footer-legal-nav a, .lang-switch a, .theme-switch button,
-  .field input, .field select, .helper-list button { min-height: 44px; }
-  .footer-nav a, .footer-contact a, .footer-legal-nav a { display: inline-flex; align-items: center; }
+  .helper-list button,
+  .site-nav a.btn, .nav-ki, .helper-senden, .helper-hinweis > summary, .helper-foot a, .footer-links a { min-height: 44px; }
+  .footer-nav a, .footer-contact a, .footer-legal-nav a, .footer-links a, .helper-foot a { display: inline-flex; align-items: center; }
   .nav-toggle { min-width: 44px; }
   .brand { min-height: 44px; display: inline-flex; align-items: center; }
+  /* Sprache und Darstellung: der Rahmen ist innen 44 px hoch (46 mit Rand) -- sonst standen die 44 px hohen Segmente
+     oben angeschlagen und unten abgeschnitten im 36-px-Inneren („EN“ 4 px tiefer als „DE“, Hell/Dunkel 3,7 px unter
+     der Mitte); jedes Segment mindestens 44 px breit */
+  .lang-switch, .theme-switch { height: 46px; }
+  .lang-switch > *, .theme-switch > * { min-width: 44px; }
+  /* Schliessen der Blase und Hinweiszeile: 44 px um dieselbe Mitte -- der negative Rand nimmt den Innenabstand
+     zurueck, der Kopf bleibt 56 px hoch, die Hinweiszeile waechst von 32 auf 44 px */
+  .helper-close { width: 44px; height: 44px; margin: -6px; }
+  .helper-hinweis > summary { margin: -6px 0; }
+  /* Mail-Links der Blase in 44 px hohen Zeilen, dafuer ohne eigenen Innenabstand oben und unten */
+  .helper-foot { padding-top: 0; padding-bottom: 0; row-gap: 0; }
 }
 
 /* Menueknopf: die kleine Knopfgroesse (Loop 2, A5) */
 .nav-toggle { width: 40px; height: 40px; }
+/* Offen zeigt er × statt ☰ (js/main.js, Pruefung 30.11.2026), in der Groesse von „Schliessen“ der Blase */
+.nav-toggle[aria-expanded="true"] { font-size: var(--fs-h3); }
 
 /* ---- Zertifikate (31.10.2026): Urkunden der Firmen, je eine Karte ---- */
 /* Hoechstens drei Spalten (28.11.2026, fuenf Urkunden): mit vier Spalten (ab 1528 px) stand eine Karte allein in
@@ -3581,14 +3681,40 @@ html:not(.js) .sp { display: none; }
    48px = zwei Spaltenabstaende; unter 1164 px Fensterbreite aendert sich nichts. */
 .zert-raster { display: grid; grid-template-columns: repeat(auto-fill, minmax(max(min(340px, 100%), calc((100% - 48px) / 3)), 1fr)); gap: 24px; }
 .zert { display: flex; flex-direction: column; background: var(--panel); border: 1px solid var(--border); border-radius: var(--r-md); overflow: hidden; }
-.zert img { display: block; width: 100%; height: auto; border-bottom: 1px solid var(--border); }
-.zert-text { padding: var(--pad-card); }
+/* Bildrahmen (30.11.2026): jede Urkunde steht in einem quadratischen Rahmen auf der zweiten Flaeche, ganz (kein
+   Beschnitt) und mit dem Innenabstand der Karte. So beginnen alle Titel einer Reihe auf gleicher Hoehe -- vorher
+   hatten quer liegende und quadratische Urkunden verschieden hohe Bilder, die Titel standen bis 144 px versetzt --,
+   und die linke Kante der Urkunde liegt auf der von Kicker und Titel. Der Rahmen ist ein Link auf die volle
+   Bilddatei (Name = Alt-Text): Zeiger zum Vergroessern, im Hover hebt sich die Urkunde 2 px mit weichem Schatten,
+   Druck wie jeder Link (Gruppe oben), Fokusring innen, weil die Karte mit overflow: hidden abschneidet. Die Linie
+   zum Text traegt der Textblock (border-top), damit der Rahmen genau quadratisch bleibt.
+   Das sizes der Bilder (HTML) rechnet mit diesen Massen: Bildbreite = Kartenbreite - 2 x 24 px - 2 x 1 px. */
+.zert-bild { display: flex; align-items: center; justify-content: center; aspect-ratio: 1 / 1; padding: var(--pad-card); background: var(--panel-2); cursor: zoom-in; }
+.zert-bild img { width: 100%; height: auto; transition: transform var(--t-kurz) var(--ease), box-shadow var(--t-kurz) var(--ease); }
+.zert-bild:hover img { transform: translateY(-2px); box-shadow: var(--shadow-1); }
+.zert-bild:focus-visible { outline-offset: -4px; }
+.zert-text { padding: var(--pad-card); border-top: 1px solid var(--border); }
 .zert-label { margin-bottom: 8px; }
-.zert-text h3 { font-size: var(--h3-sm); letter-spacing: var(--ls-h4); margin-bottom: 16px; }
+/* Kartentitel: bei den Urkunden h2 (Gliederung h1 -> h2 ohne Sprung, 30.11.2026), beim Auszug unter „Nachweise“ h3;
+   beide gesetzt wie zuvor die h3 (Grotesk 800, Groesse und Zeilenhoehe der h4-Stufe) */
+.zert-text h2, .zert-text h3 { font-family: var(--sans); font-weight: 800; font-size: var(--h3-sm); line-height: var(--lh-h4); letter-spacing: var(--ls-h4); margin-bottom: 16px; }
 .zert-meta { display: grid; grid-template-columns: auto 1fr; gap: 8px 16px; font-size: var(--fs-small); }
 .zert-meta dt { color: var(--muted); }
 .zert-meta dd { color: var(--text); }
-.zert-breit { grid-column: 1 / -1; max-width: 900px; }
+/* Auszug unter „Nachweise“ (1152 x 768 px): hoechstens 576 px breit gezeigt, die halbe Pixelbreite -- so ist er auch
+   bei doppelter Pixeldichte scharf (vorher bis 898 px, 1,56-fach hochgerechnet). Rahmen in der Form des Bilds, die
+   Karte so breit wie Bild, Innenabstand und Rand; nicht ueber zwei Spalten (dann waere das Bild unschaerfer). */
+.zert-breit { grid-column: 1 / -1; max-width: calc(576px + 2 * var(--pad-card) + 2px); }
+.zert-breit .zert-bild { aspect-ratio: auto; }
+/* Eine Spalte (Nachbesserung 02.12.2026): stehen die Karten untereinander, richtet der quadratische Rahmen nichts aus und
+   setzt nur leere Baender ueber und unter die Querformate (Lucid) -- dann der Rahmen in der Form der Urkunde wie beim
+   Auszug. Massgeblich ist die Breite des Rasters, nicht die des Fensters: eine Spalte unter 704 px (2 x 340 + 24), mit
+   klassischer Bildlaufleiste um deren Breite (15 bis 17 px) spaeter, als die Fensterbreite sagt -- daher die
+   Container-Abfrage. Bildbreite und sizes bleiben gleich; ein Browser ohne Container-Abfragen behaelt das Quadrat. */
+.zert-raster { container-type: inline-size; }
+@container (width < 704px) {
+  .zert-bild { aspect-ratio: auto; }
+}
 /* Kennung einer Urkunde (zweite Lucid-Urkunde, 09.11.2026) in der Mono-Schrift wie die Kicker. Bei Grundschrift
    in einer Zeile, auch in der schmalsten zweispaltigen Karte (340 px bei 800 und 1164 px Fensterbreite:
    Wertspalte 194,7 px, Kennung 182,8 px + Komma); bei groesserer Schrift bricht sie an einem Bindestrich um. */
@@ -3752,32 +3878,46 @@ html:not(.js) .sp { display: none; }
 }
 .felder + .note { margin-top: 48px; }
 
-.portal { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 28px; align-items: start; }
-.partner.portal-feld { grid-template-columns: minmax(0, 1fr); align-items: start; gap: 24px; margin-top: 0; }
+/* Laptop (Pruefung 30.11.2026, optik#6): beide Kaesten gleich hoch, die Notiz unten buendig -- vorher endeten sie
+   176 px versetzt (667 gegen 843 px bei 1366/1920). Kopf und Formular bleiben oben mit 24 px Abstand, nur die letzte
+   Zeile waechst (margin-top: auto allein verteilte den Platz auf alle Zeilen: 24 -> 83/141 px, Gegenpruefung). */
+.portal { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 28px; align-items: stretch; }
+.partner.portal-feld { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto 1fr; align-content: start; align-items: start; gap: 24px; margin-top: 0; }
 .portal-feld .partner-koerper { justify-content: flex-start; }
 .portal-feld .partner-form { max-width: none; }
 .portal-feld .partner-aktionen { display: grid; gap: 10px; }
-.portal-feld .partner-aktionen .btn { width: 100%; }
+/* volle Breite: das Seitenpolster wirkt nur, wenn die Schrift die Breite fast fuellt -- 12 statt 32 px, damit
+   „Einmalcode anfordern“ und „Request One-Time Code“ bis 320 px einzeilig bleiben (Pruefung 30.11.2026, bedienung#5) */
+.portal-feld .partner-aktionen .btn { width: 100%; padding: 0 var(--s-3); }
 .portal-feld h3 { margin: 8px 0 12px; font-family: var(--serif); font-weight: 500; font-size: var(--fs-h3); line-height: var(--lh-h3); letter-spacing: var(--ls-h3); }
-.portal-notiz { color: var(--muted); font-size: var(--fs-caption); line-height: var(--lh-small); max-width: 56ch; }
-.field-zusatz { color: var(--muted); font-weight: 400; }
+.portal-notiz { align-self: end; color: var(--muted); font-size: var(--fs-caption); line-height: var(--lh-small); max-width: 56ch; }
+/* Der Zusatz in Klammern bricht als Ganzes in die naechste Zeile (Pruefung 30.11.2026, optik#5): vorher trennte die
+   Beschriftung bei 360-414 px mitten im Zusatz, „PASSWORT (OPTIONAL BEI CODE-“ / „ANMELDUNG)“, EN bei 390 px „sign-“ /
+   „in)“ */
+.field-zusatz { display: inline-block; color: var(--muted); font-weight: 400; }
 .partner-schritt-teil { display: inline-block; }   /* „Schritt 2 von 2“ · „Code aus der E-Mail“ je ein Block (js/main.js) */
 .portal + .vorbehalt { margin-top: 64px; }
+/* Rechtlicher Vorbehalt (Pruefung 30.11.2026, optik#6): ueber die volle Breite des Portals, auf den aeusseren Kanten der
+   beiden Kaesten, die Schrift wie .note in 15 px, der Absatz in 58 Zeichenbreiten wie die Texte der Loop 4.1 -- vorher
+   endete der Kasten mit max-width 92ch auf keiner Kante (bei 1366 px bei x 778, die Kaesten bei 600 und 628) und
+   trug 91 Zeichen je Zeile in 13 px (EN 105) */
 .vorbehalt {
-  max-width: 92ch;
   padding: var(--pad-card) var(--pad-panel);
   border: 1px solid var(--border);
   border-radius: var(--r-md);
   background: var(--panel);
   color: var(--muted);
-  font-size: var(--fs-caption);
-  line-height: var(--lh-small);
+  font-size: var(--fs-small);
+  line-height: var(--lh-body);   /* 15/24 wie .note (Nachbesserung 02.12.2026; vorher 23,25 px -- A1: je Groesse eine Zeilenhoehe) */
 }
+.vorbehalt p { max-width: 58ch; }
 .vorbehalt b { color: var(--text); font-weight: 600; }
 
 @media (max-width: 940px) {
   .felder-3, .portal { grid-template-columns: 1fr; }
 }
+/* bis 560 px dieselben 16 px Seitenpolster wie die dunklen Kaesten darueber (Regel .partner): die Textkanten liegen
+   uebereinander (Nachbesserung 02.12.2026; vorher 24 px, Text bei x 45 statt 37) */
 @media (max-width: 560px) {
-  .vorbehalt { padding: var(--pad-card-sm) var(--pad-card); }
+  .vorbehalt { padding: var(--pad-card-sm); }
 }

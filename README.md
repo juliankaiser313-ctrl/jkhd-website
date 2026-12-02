@@ -32,7 +32,8 @@ mathematik.html    Verfahren und Formeln, je mit Nutzen und Fallstrick
 zertifikate.html   Seit 31.10.2026: Urkunden der Firmen (FundedNext Futures „Rising Trader“, Lucid Trading
                    „Lucid Funded Account“ vom 16.09. und „Funded Account“ vom 09.11.2026, GFT „Challenge Completed“
                    für die 100K Challenge vom 04.11. und die 25K Challenge vom 13.11.2026), je eine Karte mit Bild
-                   und Fakten; Bilder in assets/zertifikate.
+                   und Fakten; Bilder in assets/zertifikate (ein Klick auf das Bild öffnet die volle Datei; je
+                   Urkunde zusätzlich eine Fassung mit 800 px Breite, *-800.jpg, über srcset).
 unternehmen.html   Unternehmen (Julians Textfassung vom 31.10.2026, Wortlaut unverändert): Kopf, „Profil“ (vier
                    Labels: Gebaut aus eigenem Bedarf, Name, Regulatorische Abgrenzung, Fachlicher Austausch;
                    daneben „Auf einen Blick“), „Grundsätze“ (4 Karten), „Der Gründer“, Kontaktkasten
@@ -92,8 +93,13 @@ Datei. Wer einen Text ändert, ändert ihn in **beiden** Fassungen.
     als 264-px-Feld bündig unter ihm (dafür ist `.nav-wrap` dort
     `position: relative`, das Feld hängt mit `right: 48px` am Innenabstand des
     Rahmens).
+  Die Schwelle steht in em (`71.3125em`, bei 16 px Grundschrift 1141 px; in
+  `css/style.css` und `js/main.js`): mit größerer Browserschrift schaltet die
+  Kopfzeile früher auf den Menüknopf um, statt über den Rand zu laufen.
   Das Menü schließt per Escape und Klick daneben; ein Klick auf ein Segment
-  darin lässt es offen.
+  darin lässt es offen. Ab 1141 px schließt das Klappfeld auch, sobald der
+  Fokus es und den Knopf verlässt; bis 1140 px ist bei offenem Menü alles
+  außer der Kopfzeile `inert`. Offen zeigt der Knopf × statt ☰.
 - **Sprache und Darstellung** (`.nav-lang`, `.nav-theme`) stecken zusammen in
   `.nav-prefs` — nur dieser Behälter lässt sich auf breiten Schirmen aus der
   Menüzeile herauslösen. Jeweils Beschriftung links, Segmentpaar rechts:
@@ -120,7 +126,8 @@ Datei. Wer einen Text ändert, ändert ihn in **beiden** Fassungen.
   derselben Reihenfolge.
 - **Kommen neue Seitenlinks in die Kopfzeile**, wird sie ab 1141 px breiter —
   dann entweder einen Punkt ins Klappfeld verschieben oder die Schwelle im
-  Block `@media (min-width: 1141px)` anheben, sonst schiebt die Zeile die
+  Block `@media (min-width: 71.3125em)` anheben (mit dem Gegenstück
+  `not all and (min-width: …)` und `breit` in `js/main.js`), sonst schiebt die Zeile die
   Seite waagerecht hinaus. Stand 27.09.2026 (inkl. Simulation, gemessen im
   Browser mit Scrollleiste) bleiben bei 1141 px zwischen Marke und Leiste
   136 px (DE) bzw. 194 px (EN), davon 24 px fester Abstand; die Leiste bleibt
@@ -218,6 +225,94 @@ Eigene Seite `simulation.html` / `en/simulation.html`, im Menü nach
   Ergebnis (beim ersten Sieg seit dem Öffnen der Seite die Zahl der Partien)
   und – nach einem Sieg mit Eintrag – Spitzname, Spielzeit, Spielnummer und
   Tempo, wie auf `simulation.html` und in `datenschutz.html` beschrieben.
+- **Nachbesserung zu Formularen, dunklem Kasten, Zertifikaten und Tippzielen** (02.12.2026, Stempel 20261130d):
+  Bedienung und Gestaltung, kein neuer Text. Wer ein Formular absendet, während die Seite noch weich rollt (etwa mit
+  Tab auf „Senden“ und gleich danach Enter), sieht das markierte Feld samt Beschriftung und Meldung trotzdem im Bild:
+  Rollt die Seite noch – oder läuft ein schon angestoßenes Rollen erst danach an –, löst ein neues Rollen es ab und
+  bringt das Feld unter die Kopfzeile; sonst rollt sie wie bisher nur so weit wie nötig und bleibt stehen, wenn alles
+  im Bild ist (vorher schob das laufende Rollen das Feld hinaus, auf der Kontaktseite am Laptop bis 96 px über den
+  oberen Rand). Füllt man das Feld mit der Meldung aus,
+  während weiter unten noch Felder markiert sind, wandert die Meldung unter das nächste markierte Feld (derselbe
+  Hinweis, nicht neu angelegt). Im Kontrastdesign tragen markierte Felder einen Umriss in der Systemfarbe (vorher
+  sahen sie dort aus wie unmarkierte). Der Rechtliche Vorbehalt im Partnerzugang hat die Zeilenhöhe der Hinweise
+  (15/24 px) und bis 560 px dieselben 16 px Seitenpolster wie die dunklen Kästen darüber. Die dunklen Kästen sehen in
+  beiden Darstellungen gleich aus: Ränder der Geisterknöpfe und Unterstriche aus den Linien des Kastens (im
+  Dunkelmodus vorher 1,9:1 gegen den Kasten, jetzt wie die Feldränder 3,2:1), der Fokusschein der Felder auch im
+  Hellmodus sichtbar. Zertifikate in einer Spalte (unter 704 px Breite des Rasters) stehen in einem Rahmen in der
+  Form der Urkunde statt in einem Quadrat (keine leeren Bänder über und unter den Querformaten). Auf Touch-Geräten
+  sind Knöpfe, Felder und der Knopf der Fragen-Blase 48 px hoch wie mit der Maus (die Regel für 44-px-Tippziele
+  hatte sie auf 44 px verkleinert). Patch `JKHD-Pruefwerkzeuge/patch3_nachbesserung.py`, Messungen
+  `fotos/runde3/3_n_nachbesserung`.
+- **Formulare: Fehler am Feld, Passwortfeld, Kategorie, Zeichenzähler, Feldränder, Kästen am Handy und am Laptop**
+  (01.12.2026, Stempel 20261130d): Bedienung und Gestaltung, kein neuer Text. Fehlt beim Absenden eine Angabe oder
+  stimmt die Adresse nicht (Partnerzugang: Anmelden, Code, Zugang anfragen; Kontaktseite: Anmelden, Code, Anfrage),
+  tragen die betroffenen Felder `aria-invalid` und einen Rand in Textfarbe, die Meldung steht direkt unter dem ersten
+  davon und ist per `aria-describedby` mit ihnen verbunden, der Fokus geht dorthin, und das Feld rollt samt
+  Beschriftung ins Bild; wer ein markiertes Feld ausfüllt, nimmt dessen Markierung zurück. Vorher stand die Meldung
+  unter den Knöpfen — auf der Kontaktseite außerhalb des Bildes (am Handy bei 1271 px auf einem 812 px hohen Schirm,
+  am Laptop bei 980 px auf 768 px) — und kein Feld war markiert. Fehlermeldungen tragen den Strich der Fehler in der
+  Fragen-Blase. Das Passwortfeld des Partnerzugangs zeigt keine zwölf Punkte mehr als Platzhalter (sie sahen aus wie
+  ein gespeichertes Passwort). Die Partnerkategorie ist nicht mehr vorbelegt: erste Option „Bitte wählen“ wie im
+  Fragebogen der Kontaktseite, Pflicht (vorher ging eine Anfrage, deren Absender das Feld übersah, als „Externer
+  Kapitalbereitsteller“ hinaus). Unter den Nachrichtenfeldern steht ein Zähler wie im KI-Feld (`0 / 1400`,
+  `0 / 1500`, die letzten 50 Zeichen hervorgehoben); vorher kürzte die Grenze eingefügten Text still. Feldränder in
+  den dunklen Kästen `#68686e` statt `#5a5a60` (3,2:1 statt 2,6:1, WCAG 1.4.11). Bis 560 px haben die dunklen Kästen
+  16/24 px Innenabstand statt 32/40, Knöpfe über die volle Breite 12 px Seitenpolster, und der Zusatz einer
+  Beschriftung bricht als Ganzes um: „Einmalcode anfordern“ und „Anfrage einreichen“ bleiben bis 320 px einzeilig
+  (vorher zweizeilig bis 375 px), zu lange Platzhalter enden mit „…“. In Zeilen mit zwei Feldern stehen die Felder
+  unten bündig (vorher bei 600 px ein Auswahlfeld 57 statt 48 px hoch). Am Laptop sind beide Kästen des
+  Partnerzugangs gleich hoch, die Notiz steht unten bündig (vorher 667 gegen 843 px); der Rechtliche Vorbehalt
+  reicht über die volle Breite des Portals, in 15 px und höchstens 58 Zeichenbreiten je Zeile (vorher endete er auf
+  keiner Kante, 91 Zeichen je Zeile in 13 px). Patch `JKHD-Pruefwerkzeuge/patch3_3_formulare.py`, Messungen
+  `fotos/runde3/3_3_formulare`.
+- **Nachbesserung zu Menü und Fragen-Blase: Sprunglink, Fußzeile, Höhe der Blase, Leseposition** (01.12.2026,
+  Stempel 20261130c): Gestaltung und Bedienung, kein neuer Text. Der versteckte Sprunglink liegt 4 px über dem
+  oberen Rand (`translateY(calc(-100% - 4px))`): genau am Rand malte Chrome seine Unterkante als Haarlinie in die
+  oberste Pixelzeile jeder Seite (bei Pixeldichte 1 bis 3, hell und dunkel; bei einfacher Dichte Helligkeit 202
+  statt 245, dunkel am Handy 97 statt 11). In der kurzen Fußzeile der Rechtsseiten und der 404-Seite stehen
+  Copyright und Links auf einer Mitte (`align-items: center`; auf Touch-Geräten stand das Copyright 11,6 px über
+  der Mitte der 44 px hohen Links). Die Fragen-Blase ist mindestens 440 px hoch: Ist das Fenster zu niedrig, um
+  16 px unter der Kopfzeile zu enden (am Handy unter 606 px, sonst unter 614 px Höhe), reicht sie über die
+  Kopfzeile, aber höchstens so weit wie vor dem 30.11. (Oberkante 44 px am Handy, 56 px sonst). So bleiben bei
+  375 × 553 px (iPhone SE in Safari) 92 statt 47 px für den Verlauf, bei 1280 × 600 px 145 statt 131 px, und quer
+  am Handy steht der KI-Hinweis wieder ganz im Feld. Marke, Menüknopf und ab 1141 px die Seitenlinks der
+  klebenden Kopfzeile rollen die Seite nicht mehr, wenn sie den Fokus bekommen (`scroll-margin-top` als
+  Gegenstück zu `scroll-padding-top`; vorher sprang die Seite z. B. mit dem Klappfeld von 2000 auf 1608 und
+  1216 px); das Handy-Menü, das in sich rollt, ist ausgenommen. Patch
+  `JKHD-Pruefwerkzeuge/patch3_2_menue_blase_nachbesserung.py`, Messungen `fotos/runde3/3_2_nachbesserung`.
+- **Menü, Klappfeld und Fragen-Blase: Tastatur, Knopf, Lage, Tippziele, größere Schrift** (01.12.2026, Stempel
+  20261130c): Bedienung und Gestaltung, kein neuer Text. Bis 1140 px ist bei offenem Menü alles außer der
+  Kopfzeile `inert`: Tab bleibt in Kopfzeile und Menü (vorher lief der Fokus nach dem Menüknopf unsichtbar hinter
+  dem Menü weiter und rollte die Seite bis ans Ende), und die Seite bleibt an ihrer Stelle (`js/main.js` hält sie,
+  solange das Menü offen ist — ein Fokus in der klebenden Kopfzeile verschob sie sonst je Tab um bis zu 90 px).
+  Ab 1141 px führt Enter auf dem Menüknopf in das Klappfeld
+  (vorher auf „Startseite“), und Klappfeld wie Fragen-Blase schließen, sobald der Fokus sie verlässt (vorher lagen
+  z. B. „Impressum“/„Datenschutz“ unsichtbar unter der Blase). Offen zeigt der Menüknopf × statt ☰. Die Blase
+  endet 16 px unter der Kopfzeile (vorher am Handy 30 px, bei 768 px Fensterhöhe 18 px darüber). Im Handy-Menü
+  stehen „DE“/„EN“ und „Hell“/„Dunkel“ mittig in 46 px hohen Rahmen (vorher „EN“ 4 px tiefer als „DE“); auf
+  Touch-Geräten sind auch Kontakt im Menü, „KI Fragen“, Schließen, Hinweiszeile, Senden und Mail-Links der Blase
+  und die kurze Fußzeile der Rechtsseiten und der 404-Seite mindestens 44 px hoch. Die Schwelle der Kopfzeile
+  steht in em (`71.3125em` = 1141 px bei 16 px Grundschrift): bei größerer Browserschrift läuft die Kopfzeile
+  nicht mehr über den Rand (vorher bei 24 px Grundschrift und 1280 px 26 px), der Sprunglink liegt um seine
+  eigene Höhe über dem Rand. Die 404-Seite hat den Sprunglink der anderen Seiten (wegen `<base href="/">` mit
+  `404.html#main`, `js/main.js` setzt die aufgerufene Adresse ein). Felder zeigen den Fokus auch im
+  Kontrastdesign (durchsichtiger Umriss statt `outline: none`). Patch
+  `JKHD-Pruefwerkzeuge/patch3_2_menue_blase.py`, Fotos und Messungen `fotos/runde3/3_2_menue_blase`.
+- **Zertifikate: Bildrahmen, Großansicht, Gliederung, kleinere Bilder** (30.11.2026, Stempel 20261130b): Gestaltung
+  und Technik, kein neuer Text. Jede Urkunde steht in einem quadratischen Rahmen auf der zweiten Fläche (`.zert-bild`),
+  ganz und mit dem Innenabstand der Karte; so stehen die Titel einer Reihe auf einer Linie (vorher bei 1366 px bis
+  115 px, bei 1920 px bis 144 px versetzt), und die Urkunde beginnt an der Kante von Kicker und Titel. Der Rahmen ist
+  ein Link auf die volle Bilddatei (Linkname ist der Alt-Text, Zeiger zum Vergrößern). Der Auszug unter „Nachweise“
+  wird höchstens 576 px breit gezeigt, der halben Pixelbreite des Bilds (vorher 898 px, bei doppelter Pixeldichte
+  1,56-fach hochgerechnet); die Karte ist nur so breit wie Bild und Rahmen. Der PDF-Link der FundedNext-Karte ist
+  unterstrichen wie jeder Textlink. Die Titel der fünf Urkunden sind `h2` statt `h3` (Gliederung h1 → h2 ohne
+  Sprung), gesetzt wie zuvor. Je Urkunde eine Fassung mit 800 px Breite (`assets/zertifikate/*-800.jpg`, aus dem
+  bisherigen Bild verkleinert, JPEG 85 ohne Metadaten) über `srcset`/`sizes`, dazu `decoding="async"`; in der
+  kleinen Fassung wiegen die fünf Urkunden zusammen 369.594 statt 895.991 Byte, das Original lädt bei hoher
+  Pixeldichte und per Klick. `sizes` rechnet mit Raster, Seitenrand, Kartenrand und `--pad-card` — bei Änderungen
+  dort mitziehen.
+  Sitemap-Datum beider Seiten 30.11. Patch `JKHD-Pruefwerkzeuge/patch3_1_zertifikate.py`, Fotos und Messungen
+  `fotos/runde3/3_1_zertifikate`.
 - **Fragen an die KI: OVH-Angaben nach dem Vertrag vom 18.11.2026** (30.11.2026, Stempel 20261130a): OVH hat
   seinen Vertrag für AI Endpoints neu gefasst (Besondere Bedingungen Public Cloud, Stand 18.11.2026,
   Anhang 10). `datenschutz.html`/`en/privacy.html`: der Absatz zu OVHcloud ist jetzt in drei
