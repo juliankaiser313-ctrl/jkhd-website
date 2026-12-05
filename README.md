@@ -226,6 +226,12 @@ Eigene Seite `simulation.html` / `en/simulation.html`, im Menü nach
   Ergebnis (beim ersten Sieg seit dem Öffnen der Seite die Zahl der Partien)
   und – nach einem Sieg mit Eintrag – Spitzname, Spielzeit, Spielnummer und
   Tempo, wie auf `simulation.html` und in `datenschutz.html` beschrieben.
+- **Zertifikate: Link zum öffentlichen Tradesyncer-Profil** (05.12.2026, nur HTML, Stempel bleibt 20261202a): Julian
+  wollte den Link zu seiner Trader-Historie auf Tradesyncer auf der Website. Die Tradesyncer-Karte der Zertifikate-Seite
+  hat eine Zeile „Profil“ / „Profile“ mit dem Link `https://app.tradesyncer.com/p/juliankaiser` („Öffentliches Profil
+  auf Tradesyncer“ / „Public profile on Tradesyncer“) – ein gewöhnlicher Link wie der PDF-Link der FundedNext-Karte,
+  nichts von Tradesyncer wird in die Seite geladen. Öffentlich zeigt das Profil, was Julian dort anpinnt. `sitemap.xml`:
+  lastmod beider Seiten 2026-12-05. Patch `JKHD-Pruefwerkzeuge/patch_tradesyncer_profil.py`.
 - **Abnahme: Zeilenhöhe der Stand-Zeile** (02.12.2026, Stempel 20261202a): Gestaltung, kein neuer Text. Die Zeile
   „Stand: August 2026“ der beiden Formelsammlungen steht wieder in 13 px mit 20,8 px Zeilenhöhe wie jede
   13-px-Mono-Auszeichnung; die Lead-Zeilenhöhe des Seitenkopfs aus „Was wir machen, Druckansicht und Feinschliff“
