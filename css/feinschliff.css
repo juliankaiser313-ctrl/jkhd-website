@@ -1,0 +1,1313 @@
+/* ============================================================
+   JKHD -- Feinschliff
+   Die Schicht ueber css/style.css: Material und Licht, Zustaende, Bewegung und die
+   Bauteile, die jede Seite traegt. Bauteile einzelner Seiten liegen in eigenen Dateien
+   und werden nur dort geladen: css/bildlauf.css, css/schiene.css, css/rechenwerk.css,
+   css/vitrine.css, css/suchlauf.css.
+   ============================================================ */
+
+/* ============================================================
+   Feinschliff, Teil Grund: Material und Licht, Schrift, Druckmarken, Zustaende, Einblenden.
+   Die Schicht liegt hinter css/style.css und aendert nur, was dort steht: gleiche Selektoren,
+   spaeter in der Kaskade. Groessen, Abstaende und Radien bleiben die der Grundschicht.
+   ============================================================ */
+
+/* ---------- 1. Marken: Tinte, Flaechen, Licht ----------
+   Hell bleibt das Papier der Grundschicht. Dazu kommen eine zweite Tinte fuer Lesetext, ein Rand
+   fuer Felder mit 3:1 gegen das Papier und das Rezept fuer das Blatt (jede Karte der Seite).
+   Die Mono-Schrift nennt auch die Schriften der Apple- und Linux-Geraete; ohne sie fiele jede
+   Auszeichnung dort auf Courier zurueck. Fuer Windows stehen dessen Schriften vorn. */
+:root {
+  --mono: "Cascadia Code", "Cascadia Mono", Consolas, ui-monospace, "SF Mono", SFMono-Regular, Menlo,
+    "Roboto Mono", "DejaVu Sans Mono", "Liberation Mono", monospace;
+  --tinte-2: #3a3a3d;                 /* Lesetext und Einleitung: zwischen Tinte und Grau, 10,5:1 */
+  --rand-feld: #8a877f;               /* Rand von Feldern und Schaltern: 3,3:1 gegen das Papier, 3,5:1 gegen das Blatt */
+  --marke: #a9a69e;                   /* Druckmarken: Schnittmarken und Teilstriche */
+  --ziffer: #8a877f;                  /* grosse Kapitelziffer: 3,3:1 gegen das Papier (grosse Schrift) */
+  --blatt-oben: #fefdfc;              /* das Blatt: von oben beleuchtet, kaum merklich */
+  --blatt-unten: #fbfaf7;
+  --schatten-blatt: 0 1px 0 rgba(16, 16, 18, 0.03), 0 2px 6px rgba(16, 16, 18, 0.04);
+  --schatten-hebt: 0 2px 4px rgba(16, 16, 18, 0.05), 0 14px 32px rgba(16, 16, 18, 0.1);
+  --licht: rgba(16, 16, 18, 0.5);     /* Lichtkante: was der Zeiger auf der Haarlinie zeigt */
+  --korn: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='k' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.73' numOctaves='2' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .063  0 0 0 0 .063  0 0 0 0 .07  .058 0 0 0 -.0261'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23k)'/%3E%3C/svg%3E");
+  color-scheme: light;
+}
+
+/* Dunkel: dieselbe Seite bei Nacht. Flaechen trennen sich durch Licht, nicht durch Schatten, die
+   auf Schwarz niemand sieht: eine lesbare Leiter (Grund 3, Blatt 7 bis 10, zweite Ebene 11 in
+   Helligkeit), eine klare Oberkante, das Licht kommt wie am Tag von oben. Der Grund selbst
+   bleibt (ihn lesen die Leinwaende und die Browserleiste). */
+@media not print {
+  :root[data-theme="dark"] {
+    --panel: #161618;
+    --panel-2: #1d1d20;
+    --border: #29292c;
+    --border-2: #4a4a4f;
+    --tinte-2: #c6c4be;               /* 11,3:1 gegen den Grund */
+    --rand-feld: #6e6e74;             /* 3,9:1 gegen den Grund, 3,4:1 gegen das Blatt */
+    --marke: #4a4a4f;
+    --ziffer: #5e5e64;
+    --blatt-oben: #1b1b1e;
+    --blatt-unten: #151517;
+    --edge: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    --shadow-1: 0 1px 0 rgba(0, 0, 0, 0.5), 0 8px 24px rgba(0, 0, 0, 0.4);
+    --shadow-2: 0 2px 6px rgba(0, 0, 0, 0.55), 0 20px 48px rgba(0, 0, 0, 0.55);
+    --shadow-3: 0 4px 12px rgba(0, 0, 0, 0.6), 0 32px 80px rgba(0, 0, 0, 0.7);
+    --schatten-blatt: 0 1px 0 rgba(0, 0, 0, 0.5), 0 6px 16px rgba(0, 0, 0, 0.3);
+    --schatten-hebt: 0 2px 6px rgba(0, 0, 0, 0.55), 0 20px 48px rgba(0, 0, 0, 0.55);
+    --licht: rgba(244, 242, 238, 0.6);
+    --korn: none;                     /* kein Korn bei Nacht: auf Schwarz funkelte es, statt Papier zu sein */
+    color-scheme: dark;               /* Rollleisten, Auswahllisten und Autofill folgen der Nacht */
+  }
+}
+
+/* Der Hero der Startseite ist bis auf den Bildpunkt festgelegt, und js/universum.js liest seine
+   Farben fuer die Punktkopie: dort gelten im Dunkeln weiter die Linien der Grundschicht. */
+@media not print {
+  :root[data-theme="dark"] .hero-voll { --border: #242426; --border-2: #46464a; --line: #242426; --line-strong: #46464a; }
+}
+
+/* Die Nacht als Satz zum Mitnehmen. Ueber dem All und ueber dem Abspann der Startseite tragen
+   Kopfzeile und Fragen-Blase die Nacht, auch wenn die Seite hell ist; ebenso jeder Raum, der immer
+   nachts steht -- er traegt dafuer die Klasse .nachtfarben und erbt hier alle Nachtwerte (die der
+   Grundschicht und die dieser Schicht), statt eine eigene Abschrift zu fuehren. Die Werte sind die
+   des Dunkel-Blocks: aendert sich die Nacht, aendert sie sich hier und oben, an keinem dritten Ort.
+   var()-Ketten (--line, --line-strong) loesen am :root auf und stehen deshalb ausgeschrieben. */
+html.ist-im-all .site-header, html.ist-im-all .helper,
+html.ist-im-abspann-oben .site-header, html.ist-im-abspann-unten .helper, .nachtfarben {
+  --bg: #0b0b0c; --text: #f4f2ee; --muted: #9d9d99; --accent: #f4f2ee; --accent-dim: rgba(244, 242, 238, 0.1);
+  --header-bg: rgba(11, 11, 12, 0.72); --header-bg-scrolled: rgba(11, 11, 12, 0.9);
+  --wash-1: rgba(244, 242, 238, 0.03); --wash-2: rgba(244, 242, 238, 0.055); --wash-3: rgba(244, 242, 238, 0.08);
+  --panel: #161618; --panel-2: #1d1d20; --border: #29292c; --border-2: #4a4a4f;
+  --line: #29292c; --line-strong: #4a4a4f;
+  --tinte-2: #c6c4be; --rand-feld: #6e6e74; --marke: #4a4a4f; --ziffer: #5e5e64;
+  --blatt-oben: #1b1b1e; --blatt-unten: #151517;
+  --edge: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  --shadow-1: 0 1px 0 rgba(0, 0, 0, 0.5), 0 8px 24px rgba(0, 0, 0, 0.4);
+  --shadow-2: 0 2px 6px rgba(0, 0, 0, 0.55), 0 20px 48px rgba(0, 0, 0, 0.55);
+  --shadow-3: 0 4px 12px rgba(0, 0, 0, 0.6), 0 32px 80px rgba(0, 0, 0, 0.7);
+  --licht: rgba(244, 242, 238, 0.6);
+  --korn: none;
+  /* auch was der Browser selbst zeichnet (die Rollleiste im Verlauf der Blase, ihr Eingabefeld) */
+  scrollbar-color: #4a4a4f #161618;
+  color-scheme: dark;
+}
+/* Der schwarze Kasten hat seine eigene Farbkarte; die neuen Marken bekommen darin seine Werte
+   (der Feldrand ist dort schon auf 3,2:1 gestellt). */
+.partner {
+  --tinte-2: #d9d6d0;
+  --rand-feld: var(--border-2);
+  --marke: #68686e;
+  --licht: rgba(247, 246, 243, 0.6);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07);   /* dieselbe Oberkante wie jedes Blatt */
+}
+
+/* ---------- 2. Grund: Papier mit Korn ----------
+   Ein Rauschen von hoechstens zwei Hundertsteln Deckkraft, als Bild im Grund der Seite (keine
+   eigene Ebene, nichts, was beim Rollen neu gerechnet wird). Gemessen bei 100 %: im Mittel unter
+   einer Stufe von 255 unter dem Papierton, Streuung unter einer Stufe, kein Bildpunkt mehr als
+   fuenf Stufen daneben -- man sieht es nicht, man spuert, dass es Papier ist. Die Kopfzeile zeichnet
+   den Grund hinter sich weich und waere sonst ein glatterer Streifen: sie traegt dasselbe Korn auf
+   ihrer Flaeche (auch gerollt, wo die Grundschicht den Grund neu setzt). Nur am Tag; die
+   Leinwand-Buehnen und die Karten liegen deckend darueber und bleiben glatt. */
+body { background-image: var(--korn); background-size: 240px 240px; }
+.site-header, .site-header.scrolled { background-image: var(--korn); background-size: 240px 240px; }
+/* Die Startseite liegt unter einem glatten, deckenden Hero (und danach im All): dort ist der Grund
+   ohne Korn, also auch die Kopfzeile. */
+html:has(.hero-voll) .site-header { background-image: none; }
+/* Rollleisten in den Toenen der Seite (auch die im Menue, in der Fragen-Blase und in Feldern);
+   ueber dem All und ueber dem Abspann die der Nacht, wie Kopfzeile und Blase. */
+html { scrollbar-color: var(--marke) var(--bg); }
+html.ist-im-all, html.ist-im-abspann-oben { scrollbar-color: #4a4a4f #000; }
+.partner { scrollbar-color: var(--marke) var(--bg); }
+
+/* ---------- 3. Schrift ----------
+   Groessen, Schnitte und Zeilenhoehen bleiben die der Skala. Feiner wird: der Ton (drei Stufen
+   Tinte statt zwei) und die Ziffern der Serife (Versalziffern statt der Mediaevalziffern, die in
+   Titeln tanzen). Tabellenziffern setzt die Grundschicht schon, wo Zahlen untereinander stehen;
+   Zaehler und Nummern stehen in der Mono-Schrift. */
+html { font-kerning: normal; }
+h1, h2, .statement-lead, .about-lead, .risiko-satz, .prose p, .statement-more p { hanging-punctuation: first; }
+h1, h2, .statement-lead, .statement-satz, .about-lead, .risiko-satz, .kachel .kachel-label, .vip-wert,
+.cta-panel h3, .portal-feld h3 { font-variant-numeric: lining-nums; }
+/* Mono-Auszeichnungen ohne Schmuckligaturen: der Doppelstrich sieht in jeder Schrift gleich aus */
+.kicker, .feld-nr, .step-num, .kapitel-index-nr, .fs-nr, .zert-code, .helper-system, .helper-schreibt { font-variant-ligatures: none; }
+
+/* Einleitung und Lesetext in der zweiten Tinte: Titel, Lesetext, Beiwerk sind drei Toene.
+   Das Grau bleibt, was es sein soll: Beschriftung, Kartentext, Meta. */
+.page-head p:not(.kicker), .section-head p:not(.kicker), .kapitel-text p, .risiko-text,
+.statement-more, .prose p, .about-text p, .about-text ul, .founder-card p { color: var(--tinte-2); }
+.page-head p.fs-stand { color: var(--muted); }
+
+/* Die Serife nur dort, wo sie Kraft hat: bei 19 bis 21 px (Modul- und Dateinamen der Partnerseite)
+   wird sie duenn -- dort der Kartentitel der Seite. */
+.modul-name, .datei-name { font-family: var(--sans); font-weight: 800; line-height: var(--lh-h4); }
+
+/* ---------- 4. Das Blatt: ein Rezept fuer jede Karte ----------
+   Flaeche mit Licht von oben, Haarlinie, eine klare Oberkante, der leichteste Schatten, der ein
+   Blatt noch vom Papier hebt. Ruhe, Zeiger, Fokus im Innern und Druck sind dieselben fuer alle;
+   nur wer ein Link ist, hebt sich. */
+.kachel, .feld, .zert, .founder-card, .cta-panel, .partner-karte, .about-facts, .note, .vorbehalt,
+.fs-box, .fs-inhalt, .modul, .datei {
+  background: linear-gradient(180deg, var(--blatt-oben), var(--blatt-unten));
+  border-color: var(--line);
+  border-radius: var(--r-sm);
+  box-shadow: var(--schatten-blatt), var(--edge);
+}
+.note { border-left-color: var(--accent); border-radius: 0 var(--r-sm) var(--r-sm) 0; }
+.modul.is-frei { border-color: var(--text); }
+
+/* ---------- 5. Druckmarken: der einzige Schmuck ----------
+   Schnittmarken an den Ecken der wichtigen Boegen und ein Massstrich mit Teilung, wo ein Bogen
+   endet -- nichts in der Mitte der Seite, nichts, was wie ein Fadenkreuz ueber dem Inhalt liegt.
+   Alles aus Verlaeufen mit harten Kanten in ganzen
+   Bildpunkten; jede Marke ist eine eigene Lage, damit der Browser sie auch bei 125 und 150 %
+   Skalierung auf das Geraeteraster legt. Die Teilung wiederholt sich in 8-px-Schritten (ein
+   ganzes Vielfaches bei jeder ueblichen Skalierung) und bleibt deshalb gleichmaessig.
+   Nicht auf der Startseite und nicht auf den Buehnen.
+   Regeln mit :has() stehen fuer sich: ein Browser, der es nicht kennt, verwirft sonst die ganze
+   Liste und mit ihr den Seitenkopf. */
+.page-head {
+  position: relative;
+  --kante: max(48px, calc(50% - 792px));   /* die Kante des Satzspiegels (.container: 1680 px, 48 px Rand) */
+  --arm: 12px;                              /* Laenge einer Schnittmarke */
+  --luft: 6px;                              /* ihr Abstand zur Ecke */
+  --marken-y: 48px;                         /* Oberkante des Bogens: die Mitte des oberen Innenabstands */
+}
+.section:has(> .container > .statement) {
+  position: relative;
+  --kante: max(48px, calc(50% - 792px));
+  --arm: 12px;
+  --luft: 6px;
+  --marken-y: 48px;
+}
+.page-head { border-bottom-color: transparent; }
+/* Formelsammlungen und Grundlagen stehen in einer schmalen Spalte (880 px): der Bogen ist dort die Spalte */
+.page-head:has(> .fs-spalte) { --kante: max(48px, calc(50% - 392px)); }
+/* Der Kopf der Mathematik-Seite traegt schon die Formeln im Grund und rechts das Rechenwerk, das
+   auf seiner eigenen Grundlinie steht: dort keine Schnittmarken (sie laegen auf den Formeln) und
+   kein Massstrich (zwei Linien stuenden dicht uebereinander). Den Kopf schliesst die Grundlinie
+   des Rechenwerks. */
+.page-head.fs-buehne::before, .page-head.fs-buehne::after { content: none; }
+.page-head::before {
+  content: "";
+  position: absolute;
+  left: calc(var(--kante) - var(--arm) - var(--luft));
+  right: calc(var(--kante) - var(--arm) - var(--luft));
+  top: calc(var(--marken-y) - var(--arm) - var(--luft));
+  height: calc(var(--arm) + var(--luft) + 1px);
+  pointer-events: none;
+  background:
+    /* Ecke links: waagerecht nach aussen, senkrecht nach oben */
+    linear-gradient(var(--marke), var(--marke)) 0 calc(var(--arm) + var(--luft)) / var(--arm) 1px no-repeat,
+    linear-gradient(var(--marke), var(--marke)) calc(var(--arm) + var(--luft)) 0 / 1px var(--arm) no-repeat,
+    /* Ecke rechts */
+    linear-gradient(var(--marke), var(--marke)) 100% calc(var(--arm) + var(--luft)) / var(--arm) 1px no-repeat,
+    linear-gradient(var(--marke), var(--marke)) right calc(var(--arm) + var(--luft)) top 0 / 1px var(--arm) no-repeat;
+}
+.section:has(> .container > .statement)::before {
+  content: "";
+  position: absolute;
+  left: calc(var(--kante) - var(--arm) - var(--luft));
+  right: calc(var(--kante) - var(--arm) - var(--luft));
+  top: calc(var(--marken-y) - var(--arm) - var(--luft));
+  height: calc(var(--arm) + var(--luft) + 1px);
+  pointer-events: none;
+  background:
+    linear-gradient(var(--marke), var(--marke)) 0 calc(var(--arm) + var(--luft)) / var(--arm) 1px no-repeat,
+    linear-gradient(var(--marke), var(--marke)) calc(var(--arm) + var(--luft)) 0 / 1px var(--arm) no-repeat,
+    linear-gradient(var(--marke), var(--marke)) 100% calc(var(--arm) + var(--luft)) / var(--arm) 1px no-repeat,
+    linear-gradient(var(--marke), var(--marke)) right calc(var(--arm) + var(--luft)) top 0 / 1px var(--arm) no-repeat;
+}
+/* Der Massstrich am Fuss des Seitenkopfs. An der linken Kante des Satzspiegels beginnend (dort, wo
+   jede Zeile der Seite beginnt) steht die Teilung: alle 8 px ein kurzer Strich, alle 40 px ein
+   langer, am Anfang und am Ende ein hoher. Der Massstab ist ein ganzes Vielfaches von 40 px und
+   endet mit seinem Endstrich -- auch die Grundlinie: eine Linie, die ueber den Endstrich hinaus
+   weiterliefe, liesse ihn abgebrochen aussehen. Was bis zur rechten Kante fehlt (weniger als 40 px),
+   bleibt frei. Gerechnet wird das als Innenabstand rechts; alle Lagen fuellen nur den
+   Inhaltskasten. Wer round() nicht rechnet, verwirft den Innenabstand und teilt bis zur Kante. */
+.page-head::after {
+  content: "";
+  position: absolute;
+  left: var(--kante);
+  right: var(--kante);
+  bottom: -1px;
+  height: 9px;
+  padding-right: calc(100% - 2 * var(--kante) - 1px - round(down, 100% - 2 * var(--kante) - 1px, 40px));
+  pointer-events: none;
+  background:
+    linear-gradient(var(--marke), var(--marke)) 0 100% / 1px 9px no-repeat content-box,
+    linear-gradient(var(--marke), var(--marke)) 100% 100% / 1px 9px no-repeat content-box,
+    linear-gradient(90deg, var(--marke) 0 1px, transparent 1px) 0 100% / 40px 6px repeat-x content-box,
+    linear-gradient(90deg, var(--line) 0 1px, transparent 1px) 0 100% / 8px 3px repeat-x content-box,
+    linear-gradient(var(--line), var(--line)) 0 100% / 100% 1px no-repeat content-box;
+}
+/* Schmal (Telefon) bleibt nur der Massstrich: die Schnittmarken staenden 8 px vor der Kante des
+   Glases und saehen abgeschnitten aus, und auf den Seiten mit Kapitelschiene laege 45 px darueber
+   schon deren Teilung auf der Kante der Kopfzeile -- zwei Reihen Marken auf einem Bildschirm. */
+@media (max-width: 560px) {
+  .page-head { --kante: 20px; }
+  .page-head:has(> .fs-spalte) { --kante: 20px; }
+  .page-head::before { content: none; }
+}
+@media (max-width: 560px) {
+  .section:has(> .container > .statement)::before { content: none; }
+}
+
+/* Der Kontaktkasten ist ein Bogen: Schnittmarken an allen vier Ecken, in der Verlaengerung seiner
+   Kanten. Der Lichtfleck der Grundschicht entfaellt (kein Verlauf als Schmuck). */
+.cta-panel { overflow: visible; --arm: 12px; --luft: 6px; }
+.cta-panel::before {
+  content: "";
+  position: absolute;
+  inset: calc(-1px - var(--arm) - var(--luft));
+  pointer-events: none;
+  background:
+    linear-gradient(var(--marke), var(--marke)) left 0 top calc(var(--arm) + var(--luft)) / var(--arm) 1px no-repeat,
+    linear-gradient(var(--marke), var(--marke)) left calc(var(--arm) + var(--luft)) top 0 / 1px var(--arm) no-repeat,
+    linear-gradient(var(--marke), var(--marke)) right 0 top calc(var(--arm) + var(--luft)) / var(--arm) 1px no-repeat,
+    linear-gradient(var(--marke), var(--marke)) right calc(var(--arm) + var(--luft)) top 0 / 1px var(--arm) no-repeat,
+    linear-gradient(var(--marke), var(--marke)) left 0 bottom calc(var(--arm) + var(--luft)) / var(--arm) 1px no-repeat,
+    linear-gradient(var(--marke), var(--marke)) left calc(var(--arm) + var(--luft)) bottom 0 / 1px var(--arm) no-repeat,
+    linear-gradient(var(--marke), var(--marke)) right 0 bottom calc(var(--arm) + var(--luft)) / var(--arm) 1px no-repeat,
+    linear-gradient(var(--marke), var(--marke)) right calc(var(--arm) + var(--luft)) bottom 0 / 1px var(--arm) no-repeat;
+}
+@media (max-width: 560px) { .cta-panel { --arm: 8px; --luft: 4px; } }
+
+/* Kapitelkopf: die Trennlinie als Masslinie -- eine Haarlinie mit Endstrichen auf den Kanten des
+   Satzspiegels. Dazwischen steht nichts: ein Strich, der auf keine Kante des Kapitels zeigt, waere
+   Schmuck ohne Mass. */
+.kapitel-kopf { position: relative; border-top-color: transparent; }
+.kapitel-kopf::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -1px;
+  height: 9px;
+  pointer-events: none;
+  background:
+    linear-gradient(var(--marke), var(--marke)) 0 0 / 1px 9px no-repeat,
+    linear-gradient(var(--marke), var(--marke)) 100% 0 / 1px 9px no-repeat,
+    linear-gradient(var(--line), var(--line)) 0 0 / 100% 1px no-repeat;
+}
+
+/* Fusszeile: die Seite endet, wie sie begann -- mit dem Massstrich, hier haengt die Teilung nach
+   unten. Er beginnt wie im Seitenkopf an der linken Kante des Satzspiegels und endet wie dort mit
+   seinem Endstrich auf einem ganzen Schritt. */
+.site-footer { position: relative; border-top-color: transparent; --kante: max(48px, calc(50% - 882px)); }
+.site-footer::before {
+  content: "";
+  position: absolute;
+  left: var(--kante);
+  right: var(--kante);
+  top: -1px;
+  height: 9px;
+  padding-right: calc(100% - 2 * var(--kante) - 1px - round(down, 100% - 2 * var(--kante) - 1px, 40px));
+  pointer-events: none;
+  background:
+    linear-gradient(var(--marke), var(--marke)) 0 0 / 1px 9px no-repeat content-box,
+    linear-gradient(var(--marke), var(--marke)) 100% 0 / 1px 9px no-repeat content-box,
+    linear-gradient(90deg, var(--marke) 0 1px, transparent 1px) 0 0 / 40px 6px repeat-x content-box,
+    linear-gradient(90deg, var(--line) 0 1px, transparent 1px) 0 0 / 8px 3px repeat-x content-box,
+    linear-gradient(var(--line), var(--line)) 0 0 / 100% 1px no-repeat content-box;
+}
+@media (max-width: 560px) { .site-footer { --kante: 20px; } }
+
+/* Kapitelziffer: eine Ziffer mit Gewicht statt eines grauen Schattens -- die Serife in
+   Versalziffern, in der Farbe der Druckmarken. */
+.kapitel-nr { font-family: var(--serif); font-weight: 500; font-variant-numeric: lining-nums; letter-spacing: -0.02em; color: var(--ziffer); }
+/* ... ebenso die Ziffern der Grundsaetze; im Zeiger der Zelle
+   wird die Ziffer zur Beschriftung. In den Kapiteln von "Was wir machen" bleiben die kleinen Mono-Ziffern. */
+.creed-mark { font-family: var(--serif); font-weight: 500; font-variant-numeric: lining-nums; letter-spacing: -0.02em; color: var(--ziffer); }
+.creed-cell:hover .creed-mark { color: var(--muted); }
+.kapitel .creed-mark, .kapitel .creed-cell:hover .creed-mark { font-family: var(--mono); font-variant-numeric: normal; }
+
+/* ---------- 6. Zustaende: Links ----------
+   Textlinks im Lesetext behalten ihren ruhigen Unterstrich, der im Zeiger zu Tinte wird. Links, die
+   fuer sich stehen (Kopfzeile, Fusszeile), bekommen einen Strich, der sich von links zieht; die
+   aktuelle Seite traegt ihn fest. Zeilen (Menue, Kapiteluebersicht) ziehen ihre Haarlinie in Tinte nach. */
+.footer-nav a, .footer-contact a, .footer-legal-nav a, .footer-links a {
+  align-self: flex-start;   /* so breit wie das Wort: der Strich endet mit ihm */
+  background: linear-gradient(currentColor, currentColor) 0 calc(100% - 4px) / 0 1px no-repeat;
+  transition: color var(--t-kurz) var(--ease), opacity var(--t-kurz) var(--ease), background-size var(--t-mittel) var(--ease-out);
+}
+.footer-nav a:hover, .footer-contact a:hover, .footer-legal-nav a:hover, .footer-links a:hover,
+.footer-nav a:focus-visible, .footer-contact a:focus-visible, .footer-legal-nav a:focus-visible, .footer-links a:focus-visible { background-size: 100% 1px; }
+@media (pointer: coarse) {
+  .footer-nav a, .footer-contact a, .footer-legal-nav a, .footer-links a { background-position: 0 calc(100% - 10px); }
+}
+
+@media (min-width: 71.3125em) {
+  /* Leiste: der Strich sitzt, wo die Grundschicht die aktuelle Seite unterstreicht (7 px unter der Grundlinie) */
+  .site-nav > a:not(.btn) {
+    padding: 8px 0;
+    margin: -8px 0;
+    background: linear-gradient(currentColor, currentColor) 0 calc(100% - 2px) / 0 1px no-repeat;
+    transition: color var(--t-kurz) var(--ease), opacity var(--t-kurz) var(--ease), background-size var(--t-mittel) var(--ease-out);
+  }
+  .site-nav > a:not(.btn):hover, .site-nav > a:not(.btn):focus-visible, .site-nav > a[aria-current="page"]:not(.btn) { background-size: 100% 1px; }
+  .site-nav > a[aria-current="page"] { text-decoration: none; }
+  /* Zeilen des Klappfelds: die Haarlinie darunter zieht sich in Tinte nach. Ein Rand laege ueber
+     dem Grund der Zeile -- deshalb sind Haarlinie und Tintenstrich beide Lagen des Grunds, der Rand
+     selbst ist durchsichtig (im Kontrastdesign zeigt ihn der Browser wieder). */
+  .js .nav-prefs > a {
+    border-bottom-color: transparent;
+    background:
+      linear-gradient(var(--text), var(--text)) 0 100% / 0 1px no-repeat border-box,
+      linear-gradient(var(--border), var(--border)) 0 100% / 100% 1px no-repeat border-box;
+    transition: color var(--t-kurz) var(--ease), opacity var(--t-kurz) var(--ease), background-size var(--t-mittel) var(--ease-out);
+  }
+  .js .nav-prefs > a:hover, .js .nav-prefs > a:focus-visible { background-size: 100% 1px, 100% 1px; }
+}
+@media not all and (min-width: 71.3125em) {
+  /* Handy-Menue: jede Zeile zieht ihre Haarlinie nach */
+  .js .site-nav a:not(.btn):not([hreflang]), .js .nav-ki {
+    border-bottom-color: transparent;
+    background:
+      linear-gradient(var(--text), var(--text)) 0 100% / 0 1px no-repeat border-box,
+      linear-gradient(var(--border), var(--border)) 0 100% / 100% 1px no-repeat border-box;
+    transition: color var(--t-kurz) var(--ease), opacity var(--t-kurz) var(--ease), background-size var(--t-mittel) var(--ease-out);
+  }
+  .js .site-nav a:not(.btn):not([hreflang]):hover, .js .site-nav a:not(.btn):not([hreflang]):focus-visible,
+  .js .nav-ki:hover, .js .nav-ki:focus-visible { background-size: 100% 1px, 100% 1px; }
+}
+
+/* Kapiteluebersicht: Ziffer und Zeile antworten -- die Ziffer wird Tinte, die Haarlinie zieht sich nach.
+   Der Unterstrich der Grundschicht (ohne Uebergang) entfaellt. */
+.kapitel-index a {
+  border-bottom-color: transparent;
+  background:
+    linear-gradient(var(--text), var(--text)) 0 100% / 0 1px no-repeat border-box,
+    linear-gradient(var(--border), var(--border)) 0 100% / 100% 1px no-repeat border-box;
+  transition: color var(--t-kurz) var(--ease), opacity var(--t-kurz) var(--ease), background-size var(--t-mittel) var(--ease-out);
+}
+.kapitel-index a:hover, .kapitel-index a:focus-visible { text-decoration: none; background-size: 100% 1px, 100% 1px; }
+.kapitel-index-nr { transition: color var(--t-kurz) var(--ease); }
+.kapitel-index a:hover .kapitel-index-nr, .kapitel-index a:focus-visible .kapitel-index-nr { color: var(--text); }
+.kapitel-index a:active { opacity: 0.7; transition-duration: 0.08s; }
+
+/* Die drei Eingaenge der Mathematik-Seite: der Verweis am Fuss der Zelle zieht seinen Strich */
+.fs-karte-los {
+  align-self: flex-start;
+  background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat;
+  transition: background-size var(--t-mittel) var(--ease-out);
+}
+a.fs-karte:hover .fs-karte-los, a.fs-karte:focus-visible .fs-karte-los { background-size: 100% 1px; }
+
+/* ---------- 7. Zustaende: das Blatt ----------
+   Ruhe: Haarlinie und Kontaktschatten. Zeiger auf einem Blatt, das ein Link ist: 2 px heben, die
+   Linie wird stark, der Schatten weit. Fokus im Innern: die Linie wird stark. Druck: wie jeder Knopf.
+   Blaetter, die eingeblendet werden, fuehren beide Uebergaenge zusammen (sonst ersetzt der eine den
+   anderen und nichts blendet ein); --t-auf ist die Dauer des Einblendens (Abschnitt 11). */
+.feld, .zert, .founder-card, .cta-panel, .partner-karte, .about-facts, .note, .vorbehalt, .fs-box, .fs-inhalt, .modul, .datei {
+  transition: border-color var(--t-mittel) var(--ease), box-shadow var(--t-mittel) var(--ease);
+}
+.feld:focus-within, .zert:focus-within, .founder-card:focus-within, .cta-panel:focus-within, .partner-karte:focus-within,
+.about-facts:focus-within, .vorbehalt:focus-within, .fs-inhalt:focus-within, .modul:focus-within, .datei:focus-within { border-color: var(--line-strong); }
+.kachel:hover { box-shadow: var(--schatten-hebt), var(--edge); }
+.kachel:focus-visible { border-color: var(--text); }
+.kachel:active, .kachel.reveal.in:active, .kachel.settled:active { box-shadow: var(--schatten-blatt), var(--edge); }
+.kachel-mail { transition: color var(--t-kurz) var(--ease); }
+
+/* ---------- 8. Zustaende: Felder ----------
+   Der Rand hat 3:1 gegen das Papier. Zeiger: der Rand wird dunkler. Fokus: Tinte am Rand, ein
+   2-px-Strich an der Unterkante, die Beschriftung darueber wird Tinte. */
+.field input, .field select, .field textarea, .helper-eingabe {
+  border-color: var(--rand-feld);
+  transition: border-color var(--t-kurz) var(--ease), box-shadow var(--t-kurz) var(--ease);
+}
+.field input:hover, .field select:hover, .field textarea:hover, .helper-eingabe:hover { border-color: var(--muted); }
+.field input:focus, .field select:focus, .field textarea:focus, .helper-eingabe:focus {
+  border-color: var(--text);
+  box-shadow: inset 0 -2px 0 var(--text), 0 0 0 3px var(--accent-dim);
+}
+.field input[aria-invalid="true"], .field select[aria-invalid="true"], .field textarea[aria-invalid="true"] { border-color: var(--text); }
+.field input[aria-invalid="true"]:focus, .field select[aria-invalid="true"]:focus, .field textarea[aria-invalid="true"]:focus {
+  box-shadow: inset 0 0 0 1px var(--text), inset 0 -2px 0 var(--text), 0 0 0 3px var(--accent-dim);
+}
+.field label { transition: color var(--t-kurz) var(--ease); }
+.field:focus-within > label { color: var(--text); }
+.pw-zeigen { transition: color var(--t-kurz) var(--ease), opacity var(--t-kurz) var(--ease); }
+.pw-zeigen:active { opacity: 0.7; transition-duration: 0.08s; }
+
+/* ---------- 9. Zustaende: Sprache und Darstellung ----------
+   Der Rahmen mit 3:1; der Fokusring liegt im Segment (der Rahmen schneidet ab, was darueber ragt). */
+.lang-switch, .theme-switch { border-color: var(--rand-feld); }
+.lang-switch a:focus-visible, .theme-opt:focus-visible { outline-offset: -4px; }
+.lang-switch .lang-current:focus-visible, .theme-opt.is-on:focus-visible { outline-color: var(--bg); }
+.lang-switch a:active, .theme-opt:not(.is-on):active { background: var(--wash-3); transition-duration: 0.08s; }
+
+/* ---------- 10. Fragen-Blase ----------
+   Das Feld oeffnet ruhiger (8 px Weg, kein Zoomen), der Rahmen ist die Haarlinie der Blaetter mit
+   3:1. Eine neue Zeile im Verlauf kommt an, statt dazustehen. */
+.helper-panel {
+  border-color: var(--rand-feld);
+  background: linear-gradient(180deg, var(--blatt-oben), var(--blatt-unten));
+  transform: translateY(8px);
+  transition: opacity var(--t-kurz) var(--ease-in), transform var(--t-kurz) var(--ease-in);
+}
+.helper.is-open .helper-panel { transition: opacity var(--t-mittel) var(--ease-out), transform var(--t-mittel) var(--ease-out); }
+.helper-nachricht.is-antwort { background: var(--panel); }
+@media (prefers-reduced-motion: no-preference) {
+  .helper-log > :last-child, .helper-meldung > .helper-fehler { animation: zeile-kommt var(--t-mittel) var(--ease-out) both; }
+}
+@keyframes zeile-kommt { from { opacity: 0; transform: translateY(8px); } }
+.helper-list button { transition: background var(--t-kurz) var(--ease), transform var(--t-kurz) var(--ease); }
+.helper-back { transition: color var(--t-kurz) var(--ease), opacity var(--t-kurz) var(--ease); }
+.helper-back:active, .helper-link:active, .helper-mail:active { opacity: 0.7; transition-duration: 0.08s; }
+.helper-close:active { transform: scale(0.98); transition-duration: 0.08s; }
+/* der Druck der Menuezeilen bleibt bei 0,08 s (die Regeln oben sind spezifischer als die der Grundschicht) */
+.js .site-nav a:not(.btn):not([hreflang]):active, .js .nav-ki:active, .js .nav-prefs > a:active { transition-duration: 0.08s; }
+
+/* ---------- 11. Einblenden: je Bauteil eine Geste ----------
+   Der Mechanismus bleibt der von js/main.js (.reveal, dann .in, dann .settled; 16 px Versatz).
+   Hier steht, was dabei geschieht:
+   - Seitenkopf: der Titel fuehrt und steigt hinter einer Kante hervor, Kicker und Einleitung folgen
+     70 ms spaeter (die Mitte fuehrt, wie in jeder Bewegung des Zeichens); Marken und Massstrich
+     ziehen sich dazu. Nach 0,47 s steht der Kopf.
+     Er laeuft als Animation mit dem ersten Bild der Seite, nicht erst, wenn das Skript die Klassen
+     setzt: so beginnt er zusammen mit den Blenden des Seitenwechsels, und kommt das Skript spaeter
+     als das erste Bild, zuckt nichts.
+   - Blaetter und Zeilen: die Haarlinie wird in Tinte gezogen und trocknet zum Grau, sobald das
+     Blatt steht.
+   - Was beim Laden sonst schon im Bild steht, blendet kurz ein: js/zeichen.js setzt fuer den
+     Augenblick nach dem Laden html.kommt-an, solange gilt die kurze Dauer.
+   - Was schon zu sehen war, bevor das Skript die Klasse .reveal setzt, blendet nicht erst aus und
+     wieder ein: das Ausblenden wartet 0,16 s, und kommt bis dahin .in, bleibt alles stehen. */
+:root { --t-auf: var(--t-lang); }
+html.kommt-an { --t-auf: var(--t-mittel); }
+
+.kachel, .feld, .founder-card, .partner-karte, .note, .vorbehalt, .fs-box, .fs-inhalt, .modul, .datei, .step-row { position: relative; }
+/* der Kasten der Eckdaten klebt breit unter der Kopfzeile; schmal steht er im Fluss und braucht
+   denselben Bezug fuer das, was auf seinem Rand liegt */
+@media (max-width: 940px) { .about-facts { position: relative; } }
+
+/* Blaetter mit eigenem Uebergang fuehren ihn mit dem des Einblendens zusammen */
+.kachel.reveal, .kachel.reveal.in, .feld.reveal, .feld.reveal.in, .founder-card.reveal, .founder-card.reveal.in,
+.cta-panel.reveal, .cta-panel.reveal.in {
+  transition: opacity var(--t-auf) var(--ease-out), transform var(--t-auf) var(--ease-out),
+    border-color var(--t-mittel) var(--ease), box-shadow var(--t-mittel) var(--ease);
+}
+/* Steht die Kachel, hebt sie sich im Tempo jedes Blatts (die Regel der Grundschicht dafuer
+   verliert gegen die des Einblendens: ohne diese Regel dauerte das Heben 0,7 s). Die Deckkraft
+   bleibt in der Liste, damit ein Einblenden, das noch laeuft, nicht abbricht. */
+.kachel.reveal.in.settled {
+  transition: opacity var(--t-lang) var(--ease-out), transform var(--t-mittel) var(--ease),
+    border-color var(--t-mittel) var(--ease), box-shadow var(--t-mittel) var(--ease);
+}
+.kachel.reveal.in.settled:active { transition-duration: 0.08s; }
+
+@keyframes blendet-ein { from { opacity: 0; } }
+@keyframes kopf-kommt { from { opacity: 0; transform: translateY(16px); } }
+@keyframes titel-steigt {
+  from { transform: translateY(0.5em); clip-path: inset(-0.2em -0.1em 0.5em -0.1em); }
+  to { transform: none; clip-path: inset(-0.2em -0.1em -0.4em -0.1em); }
+}
+@keyframes strich-zieht { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+
+@media (prefers-reduced-motion: no-preference) {
+  .reveal { transition: opacity var(--t-auf) var(--ease-out), transform var(--t-auf) var(--ease-out); }
+
+  /* Seitenkopf und Kopf mit Satz: Animation mit dem ersten Bild; die Klassen des Skripts aendern
+     hier nichts (sonst hielte die Grundschicht die Teile bis .in unsichtbar) */
+  .page-head.reveal > .container > :nth-child(n), .statement.reveal > :nth-child(n) { opacity: 1; transform: none; transition: none; }
+  .page-head > .container > *, .statement > * { animation: kopf-kommt var(--t-feld) var(--ease-out) 70ms backwards; }
+  .page-head > .container > h1, .statement > h1 {
+    animation: titel-steigt var(--t-feld) var(--ease-out) backwards, blendet-ein var(--t-mittel) var(--ease-out) backwards;
+  }
+  .page-head > .container > :nth-child(n + 4), .statement > :nth-child(n + 4) { animation-delay: 140ms; }
+  .page-head::before { animation: blendet-ein var(--t-feld) var(--ease-out) 70ms backwards; }
+  .section:has(> .container > .statement)::before { animation: blendet-ein var(--t-feld) var(--ease-out) 70ms backwards; }
+  .page-head::after { animation: strich-zieht var(--t-feld) var(--ease-out) backwards; }
+
+  /* Kommt die Seite hinter den drei Blenden hervor (Teil Zeichen, Abschnitt 3), sind die Blenden ihr
+     Auftritt: der Kopf steht dann schon, statt in den Blenden noch einmal fuer sich anzukommen.
+     Solange der Uebergang laeuft, sagt das der Browser selbst; js/zeichen.js haelt es mit
+     html.steht-schon fuer den Rest der Seite fest (ohne die Klasse begaenne der Auftritt, sobald
+     die Blenden unten sind). */
+  html.steht-schon .page-head > .container > *, html.steht-schon .statement > *,
+  html.steht-schon .page-head::before, html.steht-schon .page-head::after { animation: none; }
+  html.steht-schon .section:has(> .container > .statement)::before { animation: none; }
+  html:active-view-transition-type(seite) .page-head > .container > *,
+  html:active-view-transition-type(seite) .statement > *,
+  html:active-view-transition-type(seite) .page-head::before,
+  html:active-view-transition-type(seite) .page-head::after,
+  html:active-view-transition-type(seite) .section:has(> .container > .statement)::before { animation: none; }
+
+  /* Abschnittskopf und Kapitelkopf: der Block steht, seine Teile kommen -- Titel zuerst und hinter
+     der Kante hervor. Der Block selbst verschiebt sich nicht, also braucht ein Sprung dorthin auch
+     keinen vorweggenommenen Versatz (die Regel der Grundschicht fuer Sprungziele). */
+  .section-head.reveal, .kapitel-kopf.reveal { opacity: 1; transform: none; }
+  .section-head.reveal:not(.in):not(.page-head):not(.statement), .kapitel-kopf.reveal:not(.in):not(.page-head):not(.statement) { scroll-margin-top: 0; }
+  .section-head.reveal > *, .kapitel-kopf.reveal > * {
+    opacity: 0;
+    transform: translateY(16px);
+    transition: opacity var(--t-auf) var(--ease-out), transform var(--t-auf) var(--ease-out);
+    transition-delay: 70ms;
+  }
+  .section-head.reveal.in > *, .kapitel-kopf.reveal.in > * { opacity: 1; transform: none; }
+  .section-head.reveal > h2 {
+    transform: translateY(0.5em);
+    clip-path: inset(-0.2em -0.1em 0.5em -0.1em);
+    transition: opacity var(--t-mittel) var(--ease-out), transform var(--t-auf) var(--ease-out), clip-path var(--t-auf) var(--ease-out);
+    transition-delay: 0s;
+  }
+  /* der Ausschnitt bleibt offen stehen (mit Luft fuer Unterlaengen), statt wegzufallen: so endet der Uebergang weich */
+  .section-head.reveal.in > h2 { transform: none; clip-path: inset(-0.2em -0.1em -0.4em -0.1em); }
+  .kapitel-kopf.reveal > .kapitel-nr { transition-delay: 0s; }
+  .kapitel-kopf.reveal::before { clip-path: inset(0 0 0 0); transition: clip-path var(--t-auf) var(--ease-out); }
+  .kapitel-kopf.reveal:not(.in)::before { clip-path: inset(0 100% 0 0); }
+
+  /* Blaetter und Zeilen: die Linie in Tinte. Sie folgt der Staffel ihres Blatts (die Verzoegerung
+     setzt js/main.js am Blatt) und trocknet, sobald das Blatt steht (.settled). */
+  .kachel.reveal::before, .feld.reveal::before, .founder-card.reveal::before, .step-row.reveal::before {
+    content: "";
+    position: absolute;
+    left: -1px;
+    right: -1px;
+    top: -1px;
+    height: 1px;
+    background: var(--text);
+    pointer-events: none;
+    transform: scaleX(0);
+    transform-origin: 0 50%;
+    transition: transform var(--t-auf) var(--ease-out), opacity var(--t-feld) var(--ease);
+    transition-delay: inherit;
+  }
+  .step-row.reveal::before { left: 0; right: 0; top: auto; bottom: -1px; }
+  .kachel.reveal.in::before, .feld.reveal.in::before, .founder-card.reveal.in::before, .step-row.reveal.in::before { transform: none; }
+  .kachel.reveal.in.settled::before, .feld.reveal.in.settled::before, .founder-card.reveal.in.settled::before, .step-row.reveal.in.settled::before { opacity: 0; }
+
+  /* Ablauf: die Linie zum naechsten Schritt waechst nach unten */
+  .ablauf > li.reveal:not(:last-child)::after { transform: scaleY(0); transform-origin: 50% 0; transition: transform var(--t-lang) var(--ease-out); transition-delay: inherit; }
+  .ablauf > li.reveal.in:not(:last-child)::after { transform: none; }
+
+  /* Das Ausblenden wartet: was schon im Bild stand, als die Klasse kam, bleibt stehen, wenn .in gleich folgt */
+  .reveal:not(.in), .kachel.reveal:not(.in), .feld.reveal:not(.in), .founder-card.reveal:not(.in), .cta-panel.reveal:not(.in),
+  .section-head.reveal:not(.in) > *, .section-head.reveal:not(.in) > h2, .kapitel-kopf.reveal:not(.in) > *,
+  .kapitel-kopf.reveal:not(.in) > .kapitel-nr, .kapitel-kopf.reveal:not(.in)::before { transition-delay: var(--t-kurz); }
+}
+
+/* Ohne JavaScript setzt niemand .in: was die Klasse .reveal schon im Markup traegt, bliebe unsichtbar. */
+html:not(.js) .reveal { opacity: 1; transform: none; }
+
+/* ---------- 12. Druck und Kontrastdesign ----------
+   Gedruckt wird ohne Korn und ohne Marken, die Haarlinien wieder als Linien. */
+@media print {
+  body, .site-header, .site-header.scrolled { background-image: none; }
+  .page-head::before, .page-head::after, .cta-panel::before,
+  .kapitel-kopf::before, .site-footer::before, .kachel::before, .feld::before, .founder-card::before, .step-row::before { display: none; }
+  .section:has(> .container > .statement)::before { display: none; }
+  .page-head { border-bottom-color: var(--border); }
+  .kapitel-kopf { border-top-color: var(--border); }
+  .kapitel-index a { border-bottom-color: var(--border); background: none; }
+  /* Teile, die hier einzeln einblenden, stehen (die Grundschicht stellt nur die Bloecke selbst) */
+  .section-head.reveal > *, .kapitel-kopf.reveal > * { opacity: 1; transform: none; clip-path: none; }
+  .ablauf > li.reveal:not(:last-child)::after { transform: none; }
+}
+@media (forced-colors: active), (prefers-contrast: more) {
+  body, .site-header, .site-header.scrolled { background-image: none; }
+}
+
+/* ============================================================
+   Feinschliff, Teil Zeichen: was die drei Balken tun.
+   Das Zeichen ist 56 : 84 : 56 hoch, also 2 : 3 : 2. Daraus kommt eine Grammatik fuer alles, was
+   sich hier bewegt: drei Teile im Verhaeltnis 2 : 3 : 2, die Mitte fuehrt, die aeusseren folgen
+   70 ms spaeter; Dauern und Kurven sind die der Grundschicht.
+   - Blenden: drei senkrechte Blenden decken auf (Seitenwechsel, Darstellung, Menue, Knoepfe)
+   - Takt: drei Balken schlagen (Menueknopf, Warten)
+   - Messen: der Lesestand unter der Kopfzeile, das Licht des Zeigers auf den Haarlinien
+   ============================================================ */
+
+/* Zwei Laengen, die sich einzeln uebergehen lassen: der Stand der mittleren und der der aeusseren
+   Blenden. Ein Browser, der @property nicht kennt, schaltet ohne Uebergang um -- der Endzustand
+   stimmt. */
+@property --blende-m { syntax: "<length-percentage>"; inherits: false; initial-value: 0px; }
+@property --blende-a { syntax: "<length-percentage>"; inherits: false; initial-value: 0px; }
+/* Ort und Staerke der Lichtkante (Abschnitt 7): nicht vererbt, damit beim Bewegen des Zeigers nur
+   das Blatt selbst neu rechnet und nicht alles, was in ihm steht. */
+@property --lx { syntax: "<length>"; inherits: false; initial-value: -999px; }
+@property --ly { syntax: "<length>"; inherits: false; initial-value: -999px; }
+@property --lo { syntax: "<number>"; inherits: false; initial-value: 0; }
+/* Der Lesestand (Abschnitt 6) wird bei jedem gerollten Bild an der Kopfzeile gesetzt: ebenfalls nicht
+   vererbt, sonst rechnete jedes Mal alles neu, was in der Kopfzeile steht. */
+@property --lesestand { syntax: "<number>"; inherits: false; initial-value: 0; }
+
+/* ---------- 1. Blenden: Knoepfe ----------
+   Statt sich nur zu heben, kehrt der Knopf sich um: die Gegenfarbe steigt in drei Blenden von der
+   Unterkante auf -- der Geisterknopf laeuft voll Tinte, der gefuellte gibt sie ab. Die Ruhe bleibt
+   die der Grundschicht (auch auf der Startseite). Druck: 0,98. */
+.btn-primary, .btn-ghost, .helper-btn, .helper-senden { position: relative; isolation: isolate; }
+.btn-primary::before, .btn-ghost::before, .helper-btn::before, .helper-senden::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: var(--deck);
+  --blende-m: 0%;
+  --blende-a: 0%;
+  clip-path: polygon(0 100%, 0 calc(100% - var(--blende-a)), 28.5714% calc(100% - var(--blende-a)),
+    28.5714% calc(100% - var(--blende-m)), 71.4286% calc(100% - var(--blende-m)),
+    71.4286% calc(100% - var(--blende-a)), 100% calc(100% - var(--blende-a)), 100% 100%);
+  transition: --blende-m var(--t-kurz) var(--ease-in), --blende-a var(--t-kurz) var(--ease-in) 70ms;
+}
+.btn-primary, .helper-btn, .helper-senden { --deck: var(--bg); }
+.btn-ghost { --deck: var(--text); }
+.vip .btn-ghost { --deck: var(--vip); }
+/* das Heben der Grundschicht entfaellt (auch dort, wo ein Tipp den Zeigerzustand stehen laesst) */
+.btn-primary:hover, .btn-ghost:hover, .helper-senden:hover:not(:disabled) { transform: none; box-shadow: none; }
+.helper-btn:hover { transform: none; }
+.helper-btn:active { transform: scale(0.98); }
+.helper-senden:active:not(:disabled) { transform: scale(0.98); }
+/* Die Schrift hat eine Farbe, der Grund wechselt in drei Blenden: wechselte die Schrift fuer sich,
+   stuenden die aeusseren Buchstaben einen Augenblick in der Farbe ihres Grunds (unsichtbar), bis
+   die aeusseren Blenden nachkommen. Deshalb geht die Schriftfarbe in zwei Schritten: wenn die
+   mittlere Blende die Zeile kreuzt, auf den Ton zwischen beiden Farben (er ist auf Tinte wie auf
+   Papier lesbar), und wenn die aeusseren sie gekreuzt haben, auf die neue Farbe. Die Stuetzstellen
+   sind die Zeitpunkte, zu denen die Blenden die Zeilenmitte erreichen (hin: Ankunftskurve, 0,24 s;
+   zurueck: Abgangskurve, 0,16 s; die aeusseren je 70 ms spaeter). Wer linear() nicht kennt, blendet
+   die Schrift in einem Zug in der kurzen Dauer um. */
+.btn-primary, .btn-ghost, .helper-btn, .helper-senden { --farb-takt: var(--t-kurz) var(--ease); }
+@supports (transition-timing-function: linear(0, 1)) {
+  .btn-primary, .btn-ghost, .helper-btn, .helper-senden {
+    --farb-takt: calc(var(--t-kurz) + 70ms) linear(0, 0 55%, 0.5 61%, 0.5 91%, 1);
+  }
+  @media (hover: hover) {
+    .btn-primary:not(:disabled):hover, .btn-ghost:not(:disabled):hover, .helper-btn:hover, .helper-senden:not(:disabled):hover {
+      --farb-takt: calc(var(--t-mittel) + 70ms) linear(0, 0 3%, 0.5 10%, 0.5 29%, 1 36%, 1);
+    }
+  }
+}
+.btn-primary, .btn-ghost {
+  transition: background var(--t-kurz) var(--ease), color var(--farb-takt), border-color var(--t-kurz) var(--ease),
+    transform var(--t-kurz) var(--ease), box-shadow var(--t-kurz) var(--ease);
+}
+.helper-btn {
+  transition: transform var(--t-kurz) var(--ease), box-shadow var(--t-kurz) var(--ease), background var(--t-mittel) var(--ease),
+    color var(--farb-takt), border-color var(--t-mittel) var(--ease);
+}
+/* der Senden-Knopf wechselt auch die Schriftfarbe */
+.helper-senden { transition: transform var(--t-kurz) var(--ease), box-shadow var(--t-kurz) var(--ease), opacity var(--t-kurz) var(--ease), color var(--farb-takt); }
+.helper-senden:active:not(:disabled) { transition-duration: 0.08s; }
+.btn-ghost:focus-visible { border-color: var(--text); }
+@media (hover: hover) {
+  .btn-primary:not(:disabled):hover::before, .btn-ghost:not(:disabled):hover::before, .helper-btn:hover::before,
+  .helper-senden:not(:disabled):hover::before {
+    --blende-m: 100%;
+    --blende-a: 100%;
+    transition: --blende-m var(--t-mittel) var(--ease-out), --blende-a var(--t-mittel) var(--ease-out) 70ms;
+  }
+  .btn-primary:not(:disabled):hover, .site-nav a.btn-primary:hover, .helper-btn:hover, .helper-senden:not(:disabled):hover { color: var(--text); }
+  .btn-ghost:not(:disabled):hover { color: var(--bg); border-color: var(--text); }
+  .vip .btn-ghost:hover { background: transparent; border-color: var(--vip); }
+}
+
+/* ---------- 2. Blenden: Menue und Klappfeld ----------
+   Das Feld faellt in drei Blenden aus der Kopfzeile, statt als Block herabzugleiten; zu geht es
+   kurz und ohne Geste. Der Ausschnitt reicht 100 px ueber das Feld hinaus, damit sein Schatten
+   mitkommt. Ohne JavaScript steht die Navigation offen da (Grundschicht) -- dort kein Ausschnitt. */
+@media not all and (min-width: 71.3125em) {
+  .js .site-nav {
+    transform: none;
+    --blende-m: 0px;
+    --blende-a: 0px;
+    clip-path: polygon(-100px 0, calc(100% + 100px) 0, calc(100% + 100px) var(--blende-a), 71.4286% var(--blende-a),
+      71.4286% var(--blende-m), 28.5714% var(--blende-m), 28.5714% var(--blende-a), -100px var(--blende-a));
+    transition: opacity var(--t-kurz) var(--ease-in), visibility 0s linear var(--t-kurz),
+      --blende-m 0s linear var(--t-kurz), --blende-a 0s linear var(--t-kurz);
+  }
+  .js .site-nav.open {
+    --blende-m: calc(100% + 100px);
+    --blende-a: calc(100% + 100px);
+    transition: opacity var(--t-kurz) var(--ease-out), visibility 0s,
+      --blende-m var(--t-feld) var(--ease-out), --blende-a var(--t-feld) var(--ease-out) 70ms;
+  }
+}
+@media (min-width: 71.3125em) {
+  .js .nav-prefs {
+    transform: none;
+    --blende-m: 0px;
+    --blende-a: 0px;
+    clip-path: polygon(-100px 0, calc(100% + 100px) 0, calc(100% + 100px) var(--blende-a), 71.4286% var(--blende-a),
+      71.4286% var(--blende-m), 28.5714% var(--blende-m), 28.5714% var(--blende-a), -100px var(--blende-a));
+    transition: opacity var(--t-kurz) var(--ease-in), visibility 0s linear var(--t-kurz),
+      --blende-m 0s linear var(--t-kurz), --blende-a 0s linear var(--t-kurz);
+  }
+  .js .site-nav.open .nav-prefs {
+    --blende-m: calc(100% + 100px);
+    --blende-a: calc(100% + 100px);
+    transition: opacity var(--t-kurz) var(--ease-out), visibility 0s,
+      --blende-m var(--t-feld) var(--ease-out), --blende-a var(--t-feld) var(--ease-out) 70ms;
+  }
+}
+
+/* Seitenwechsel aus dem offenen Menue: js/main.js schliesst das Menue mit dem Klick, es blendet
+   0,16 s aus -- kommt die neue Seite in dieser Zeit, hielte der Browser ein halb ausgeblendetes Menue
+   als Bild der alten Seite fest und liesse es ueber dem ganzen Wechsel stehen. js/zeichen.js setzt
+   deshalb fuer den Klick auf einen Verweis, der die Seite verlaesst, html.menue-geht: solange steht
+   das Menue unveraendert offen da (Feld, Kreuz im Knopf, Seite dahinter still, Blase weg), ohne
+   Uebergang -- das Bild der alten Seite zeigt ein ganzes Menue, und die Blenden wischen es weg.
+   Kommt die neue Seite nicht gleich, faellt die Klasse nach 0,4 s, und das Menue schliesst wie sonst. */
+@media not all and (min-width: 71.3125em) {
+  html.menue-geht { overflow: hidden; touch-action: none; padding-right: var(--menue-rand, 0px); }
+  html.js.menue-geht .site-nav {
+    visibility: visible;
+    opacity: 1;
+    --blende-m: calc(100% + 100px);
+    --blende-a: calc(100% + 100px);
+    transition: none;
+  }
+  html.menue-geht .helper { opacity: 0; visibility: hidden; transition: none; }
+}
+@media (min-width: 71.3125em) {
+  html.js.menue-geht .site-nav .nav-prefs {
+    visibility: visible;
+    opacity: 1;
+    --blende-m: calc(100% + 100px);
+    --blende-a: calc(100% + 100px);
+    transition: none;
+  }
+}
+/* Der angetippte Eintrag antwortet sofort und bleibt so, solange das Menue stehen bleibt: Schrift
+   und Haarlinie ganz in Tinte, die staerkste Zeile des Menues (js/zeichen.js setzt dafuer am Verweis
+   .ist-gewaehlt). Kein Abdunkeln wie beim kurzen Druck: der Eintrag ist gewaehlt, nicht gesperrt.
+   Ohne Uebergang -- so zeigt auch das Bild der alten Seite ihn fertig, und braucht das Netz
+   laenger, sieht man trotzdem, dass der Tipp angekommen ist. */
+html.js.menue-geht .site-nav a.ist-gewaehlt { opacity: 1; transition: none; }
+html.js.menue-geht .site-nav a.ist-gewaehlt:not(.btn) { color: var(--text); background-size: 100% 1px, 100% 1px; }
+
+/* Haelt der Browser das Bild der alten Seite fest, waehrend sonst noch etwas an Menue oder Blase
+   uebergeht (das Menue schliesst gerade, die Blase geht zu), steht sofort der Endzustand:
+   js/zeichen.js setzt dafuer html.menue-still. */
+html.menue-still .site-nav, html.menue-still .nav-prefs, html.menue-still .nav-toggle,
+html.menue-still .nav-toggle::before, html.menue-still .nav-toggle::after,
+html.menue-still .helper, html.menue-still .helper-panel { transition: none; }
+
+/* ---------- 3. Blenden: Seitenwechsel und Darstellung ----------
+   Wer zu einer anderen Seite geht, sieht keinen Schnitt: die Kopfzeile bleibt stehen, die neue
+   Seite kommt hinter drei Blenden hervor, die aus der Kopfzeile fallen -- 0,47 s, die alte Seite
+   steht darunter still. Das sind Ansichtsuebergaenge des Browsers zwischen zwei echten Seiten:
+   nichts wird vorab geladen, nichts gemerkt; wer sie nicht kennt, wechselt mit einem Schnitt. Bei
+   reduzierter Bewegung gibt es sie nicht. Der Wechsel Hell/Dunkel wird genauso gezogen
+   (js/zeichen.js setzt dafuer html.blendet-um); andere Uebergaenge auf einer Seite bleiben unberuehrt.
+   Die Erlaubnis dafuer (@view-transition) muss auf der alten und auf der neuen Seite gelten, sobald
+   deren erstes Bild steht; verwirft der Browser den Uebergang (Seite zu langsam, Fenster verdeckt),
+   wechselt die Seite mit einem Schnitt, ohne Blenden. */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; types: seite; }
+  .site-header { view-transition-name: kopf; }
+  /* Ist das Menue offen oder schliesst es gerade (js/zeichen.js setzt html.menue-geht fuer den
+     Klick auf einen Menuepunkt), gehoert die Kopfzeile samt Menue zum Bild der alten Seite: die
+     Blenden wischen das Menue weg, statt dass es als Schleier ueber dem Wechsel ausblendet. */
+  html.blendet-um .site-header, html.menue-offen .site-header, html.menue-geht .site-header { view-transition-name: none; }
+}
+/* Die Blenden laufen ein Stueck ueber die Unterkante hinaus: der lange Auslauf der Kurve liegt
+   so ausserhalb des Bilds, und es bleibt kein Streifen der alten Seite am Rand stehen. */
+@keyframes blende-m { from { --blende-m: 0%; } to { --blende-m: 106%; } }
+@keyframes blende-a { from { --blende-a: 0%; } to { --blende-a: 106%; } }
+/* Jede Blende hat eine Kante: zwischen der neuen Seite (in den Blenden) und der alten (darunter und
+   daneben) bleibt ein Bildpunkt frei, durch den die Tinte des Grunds scheint -- der Umriss dreier
+   Balken, der mittlere voraus. Ohne ihn stiessen zwei Seiten auf demselben Papier ohne Grenze
+   aneinander, und ein Schnitt mitten durch zwei Texte liest sich als Fehler statt als Blende. Die
+   alte Seite steht still und wird nur beschnitten: dieselben zwei Laengen, derselbe Takt, einen
+   Bildpunkt versetzt. Die senkrechten Kanten liegen auf ganzen Bildpunkten (round, weiter unten);
+   wer das nicht rechnen kann, behaelt die Anteile, wie sie hier stehen. */
+html:active-view-transition-type(seite)::view-transition-group(root) { background: var(--text); }
+html:active-view-transition-type(seite)::view-transition-old(root) {
+  mix-blend-mode: normal;
+  --bl: 28.5714%;
+  --br: 71.4286%;
+  clip-path: polygon(0 calc(var(--blende-a) + 1px), calc(var(--bl) - 1px) calc(var(--blende-a) + 1px),
+    calc(var(--bl) - 1px) calc(var(--blende-m) + 1px), calc(var(--br) + 1px) calc(var(--blende-m) + 1px),
+    calc(var(--br) + 1px) calc(var(--blende-a) + 1px), 100% calc(var(--blende-a) + 1px), 100% 200%, 0 200%);
+  animation: blende-m var(--t-feld) var(--ease-out) both, blende-a var(--t-feld) var(--ease-out) 70ms both;
+}
+html:active-view-transition-type(seite)::view-transition-new(root) {
+  mix-blend-mode: normal;
+  --bl: 28.5714%;
+  --br: 71.4286%;
+  clip-path: polygon(0 0, 100% 0, 100% var(--blende-a), var(--br) var(--blende-a), var(--br) var(--blende-m),
+    var(--bl) var(--blende-m), var(--bl) var(--blende-a), 0 var(--blende-a));
+  animation: blende-m var(--t-feld) var(--ease-out) both, blende-a var(--t-feld) var(--ease-out) 70ms both;
+}
+@supports (width: round(28.5714%, 1px)) {
+  html:active-view-transition-type(seite)::view-transition-old(root),
+  html:active-view-transition-type(seite)::view-transition-new(root) { --bl: round(28.5714%, 1px); --br: round(71.4286%, 1px); }
+}
+html:active-view-transition-type(seite)::view-transition-group(kopf) { animation-duration: var(--t-mittel); }
+html:active-view-transition-type(seite)::view-transition-old(kopf),
+html:active-view-transition-type(seite)::view-transition-new(kopf) { animation-duration: var(--t-mittel); }
+/* ... und die Kopfzeile der neuen Seite steht dann sofort da (sie hat kein altes Bild, aus dem sie
+   ueberblenden koennte; ein Einblenden liesse die Marke kurz verschwinden) */
+html:active-view-transition-type(seite)::view-transition-new(kopf):only-child { animation: none; }
+html.blendet-um::view-transition-old(root) { animation: none; mix-blend-mode: normal; }
+html.blendet-um::view-transition-new(root) {
+  mix-blend-mode: normal;
+  clip-path: polygon(0 0, 100% 0, 100% var(--blende-a), 71.4286% var(--blende-a), 71.4286% var(--blende-m),
+    28.5714% var(--blende-m), 28.5714% var(--blende-a), 0 var(--blende-a));
+  animation: blende-m var(--t-feld) var(--ease-out) both, blende-a var(--t-feld) var(--ease-out) 70ms both;
+}
+
+/* ---------- 4. Takt: der Menueknopf ----------
+   Das Zeichen auf der Seite liegend, 12 : 18 : 12 px. Im Zeiger strecken sich die aeusseren Balken
+   auf die Laenge des mittleren; offen zieht sich der mittlere zurueck, die aeusseren kreuzen sich.
+   Das Schriftzeichen, das js/main.js setzt, bleibt im Knopf und behaelt Schrift und Farbe; es ist
+   nur aus dem Bild gerueckt. Im Kontrastdesign (dort fallen gemalte Flaechen weg) steht es wieder
+   da, die Balken entfallen. Der Knopf steht ohne Rahmen; seine Balken enden auf der rechten Kante
+   des Satzspiegels. */
+.js .nav-toggle {
+  position: relative;
+  margin-right: -11px;
+  border-color: transparent;
+  overflow: hidden;
+  text-indent: -9999px;
+  white-space: nowrap;
+  background: linear-gradient(currentColor, currentColor) center / 18px 2px no-repeat;
+  transition: background-size var(--t-kurz) var(--ease), transform var(--t-kurz) var(--ease);
+}
+.js .nav-toggle:active { transition-duration: 0.08s; }
+.js .nav-toggle::before, .js .nav-toggle::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 18px;
+  height: 2px;
+  margin: -1px 0 0 -9px;
+  background: currentColor;
+  transform: translateY(-6px) rotate(0deg) scaleX(0.6667);
+  transition: transform var(--t-mittel) var(--ease) 70ms;
+}
+.js .nav-toggle::after { transform: translateY(6px) rotate(0deg) scaleX(0.6667); }
+@media (hover: hover) {
+  .js .nav-toggle:hover::before { transform: translateY(-6px) rotate(0deg) scaleX(1); }
+  .js .nav-toggle:hover::after { transform: translateY(6px) rotate(0deg) scaleX(1); }
+}
+.js .nav-toggle[aria-expanded="true"] { background-size: 0 2px; }
+.js .nav-toggle[aria-expanded="true"]::before { transform: translateY(0) rotate(45deg) scaleX(1); }
+.js .nav-toggle[aria-expanded="true"]::after { transform: translateY(0) rotate(-45deg) scaleX(1); }
+/* ... und bleibt das Kreuz, solange das Menue fuer den Seitenwechsel offen gehalten wird (Abschnitt 2) */
+html.js.menue-geht .nav-toggle { background-size: 0 2px; transition: none; }
+html.js.menue-geht .nav-toggle::before { transform: translateY(0) rotate(45deg) scaleX(1); transition: none; }
+html.js.menue-geht .nav-toggle::after { transform: translateY(0) rotate(-45deg) scaleX(1); transition: none; }
+@media (pointer: coarse) { .js .nav-toggle { margin-right: -13px; } }
+
+/* Schliessen-Knopf der Fragen-Blase: dasselbe Kreuz aus zwei Balken, das Schriftzeichen ebenso aus
+   dem Bild gerueckt */
+.helper-close {
+  position: relative;
+  overflow: hidden;
+  text-indent: -9999px;
+  white-space: nowrap;
+  transition: color var(--t-kurz) var(--ease), background var(--t-kurz) var(--ease), transform var(--t-kurz) var(--ease);
+}
+.helper-close::before, .helper-close::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 16px;
+  height: 2px;
+  margin: -1px 0 0 -8px;
+  background: currentColor;
+  transform: rotate(45deg);
+}
+.helper-close::after { transform: rotate(-45deg); }
+
+/* ---------- 5. Takt: Warten ----------
+   Wo die Seite wartet, schlagen drei Balken in fester Phase (die Mitte zuerst) vor dem Satz, der
+   schon dasteht -- statt dass der Satz selbst blinkt. Ein Schlag dauert zweimal die lange Dauer.
+   Bei reduzierter Bewegung steht das Zeichen still. */
+@keyframes takt { 50% { transform: scaleY(0.4); } }
+.helper-schreibt, .partner-seite > .partner-hinweis:only-child:not(.is-error), .partner-hinweis.wartet {
+  position: relative;
+  padding-left: 20px;
+  animation: none;
+}
+.helper-schreibt::before, .partner-seite > .partner-hinweis:only-child:not(.is-error)::before, .partner-hinweis.wartet::before,
+.helper-schreibt::after, .partner-seite > .partner-hinweis:only-child:not(.is-error)::after, .partner-hinweis.wartet::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 6px;
+  top: calc(0.5lh - 4px);
+  width: 11px;
+  height: 8px;
+  background:
+    linear-gradient(currentColor, currentColor) 0 0 / 3px 100% no-repeat,
+    linear-gradient(currentColor, currentColor) 100% 0 / 3px 100% no-repeat;
+  animation: takt calc(var(--t-lang) * 2) ease-in-out 70ms infinite;
+}
+.helper-schreibt::after, .partner-seite > .partner-hinweis:only-child:not(.is-error)::after, .partner-hinweis.wartet::after {
+  left: 4px;
+  top: 4px;
+  top: calc(0.5lh - 6px);
+  width: 3px;
+  height: 12px;
+  background: currentColor;
+  animation-delay: 0s;
+}
+
+/* Das Zeichen als Bauteil (js/zeichen.js, JKHDZeichen.balken): drei Balken in der Schriftgroesse
+   ihres Ortes, als Raender gezeichnet, damit das Kontrastdesign sie behaelt. */
+.zb { display: inline-flex; align-items: center; gap: 0.0833em; height: 1em; vertical-align: -0.125em; }
+.zb > i { display: block; width: 0; height: 0.6667em; border-left: 0.25em solid currentColor; }
+.zb > i:nth-child(2) { height: 1em; }
+.zb-liegend { transform: rotate(90deg); }
+.zb-takt > i { animation: takt calc(var(--t-lang) * 2) ease-in-out 70ms infinite; }
+.zb-takt > i:nth-child(2) { animation-delay: 0s; }
+
+/* ---------- 6. Messen: der Lesestand ----------
+   Eine Haarlinie in Tinte auf der Unterkante der Kopfzeile, so lang, wie die Seite gelesen ist
+   (js/zeichen.js setzt --lesestand beim Rollen). Der Stand wird je Bild genau einmal gezeigt: wo
+   die Kapitelschiene steht (css/schiene.css -- am Seitenrand oder, schmal, als Teilung auf
+   derselben Kante der Kopfzeile), zeigt sie ihn, und die Haarlinie entfaellt. */
+.site-header::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 1px;
+  background: var(--text);
+  --lesestand: inherit;   /* steht an der Kopfzeile und vererbt sich nicht von selbst */
+  transform: scaleX(var(--lesestand, 0));
+  transform-origin: 0 50%;
+  pointer-events: none;
+}
+html:not(.js) .site-header::after { display: none; }
+.site-header:has(.schiene-leiste:not([hidden]))::after { display: none; }
+html:has(.schiene:not([hidden])) .site-header::after { display: none; }
+
+/* ---------- 7. Messen: die Lichtkante ----------
+   Mit feinem Zeiger: wo er steht, werden die Haarlinien der Blaetter zu Tinte (im Dunkeln hell),
+   ueber die Grenzen der Blaetter hinweg -- wie eine Lampe ueber Papier. Der Zeiger bleibt der des
+   Systems, nichts bewegt sich. js/zeichen.js setzt --lx, --ly (Ort des Zeigers im Blatt) und --lo. */
+@media (hover: hover) and (pointer: fine) {
+  .kachel::after, .feld::after, .founder-card::after, .cta-panel::after, .partner-karte::after, .about-facts::after,
+  .vorbehalt::after, .fs-box::after, .fs-inhalt::after, .modul::after, .datei::after {
+    content: "";
+    position: absolute;
+    inset: -1px;
+    padding: 1px;
+    border-radius: inherit;
+    pointer-events: none;
+    /* die drei Werte stehen am Blatt und vererben sich nicht von selbst: hier ausdruecklich holen */
+    --lx: inherit;
+    --ly: inherit;
+    --lo: inherit;
+    background: radial-gradient(260px circle at var(--lx, -999px) var(--ly, -999px), var(--licht), transparent 68%);
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+    opacity: var(--lo, 0);
+    transition: opacity var(--t-mittel) var(--ease);
+  }
+}
+
+/* ---------- 8. Druck und Kontrastdesign ---------- */
+@media print {
+  .kachel::after, .feld::after, .founder-card::after, .cta-panel::after, .partner-karte::after, .about-facts::after,
+  .vorbehalt::after, .fs-box::after, .fs-inhalt::after, .modul::after, .datei::after,
+  .btn-primary::before, .btn-ghost::before, .helper-btn::before, .helper-senden::before,
+  .partner-hinweis.wartet::before, .partner-hinweis.wartet::after,
+  .partner-seite > .partner-hinweis:only-child::before, .partner-seite > .partner-hinweis:only-child::after,
+  .helper-schreibt::before, .helper-schreibt::after { display: none; }
+  .helper-schreibt, .partner-seite > .partner-hinweis:only-child, .partner-hinweis.wartet { padding-left: 0; }
+}
+@media (forced-colors: active) {
+  .js .nav-toggle { margin-right: 0; border-color: ButtonBorder; text-indent: 0; background: none; }
+  .helper-close { text-indent: 0; }
+  .js .nav-toggle::before, .js .nav-toggle::after, .helper-close::before, .helper-close::after,
+  .btn-primary::before, .btn-ghost::before, .helper-btn::before, .helper-senden::before { display: none; }
+}
+
+/* ============================================================
+   Feinschliff, Teil Abspann: das Ende der Startseite und die Zeile am Ende der Inhaltsseiten.
+   Beides zeigt nur Saetze, die auf den Zielseiten stehen; das HTML dazu wird aus den Seiten
+   erzeugt und steht zwischen den Marken REGISTER:ABSPANN und REGISTER:WEITER.
+   ============================================================ */
+
+/* ---------- 1. Der Abspann ----------
+   Nach dem Schlussbild des Universums laeuft die Startseite weiter wie der Abspann eines Films:
+   auf demselben Schwarz, in beiden Farbmodi -- es ist die Nacht der Buehne, erst die Fusszeile
+   kehrt zum Papier zurueck. Darum eine eigene Farbkarte (wie der schwarze Partner-Kasten): die
+   Werte der Nacht, fest gesetzt, damit Links, Fokusring und Auswahl darin stimmen.
+   Der Satz ist der eines Abspanns: die Rolle (Kicker) rechtsbuendig an einer Achse, der Name
+   (Titel) linksbuendig daran. Links aussen die Nummer, rechts aussen der Pfeil -- beide Enden der
+   Haarlinie sind besetzt.
+   Kopfzeile und Fragen-Blase tragen ueber dem Abspann weiter die Nacht-Toene: das stellt
+   js/universum-start.js um (html.ist-im-abspann-oben / -unten, Regel in css/style.css). */
+.abspann {
+  --bg: #000; --text: #f4f2ee; --muted: #9d9d99; --accent: #f4f2ee;
+  --border: #29292c; --border-2: #4a4a4f; --line: #29292c; --line-strong: #4a4a4f;
+  --ab-tinte-2: #c6c4be;      /* der Satz unter dem Titel: zwischen Tinte und Grau */
+  color-scheme: dark;
+  position: relative;
+  background: #000;
+  color: var(--text);
+  padding: var(--s-9) 0 0;      /* unten schliesst die Blende ab (Abschnitt 2) */
+}
+/* Die Spalten des Abspanns; die Blende teilt er mit dem Seitenende (dort nur als Mass der Zeitleiste) */
+.abspann, .weiter {
+  --ab-blende: min(var(--s-10), 16vh);   /* der Streifen am unteren Fensterrand, in dem eine Zeile erscheint */
+}
+.abspann {
+  --ab-nr: 2.5rem;            /* Nummer */
+  --ab-rolle: 15.5rem;        /* Kicker: der laengste passt in eine Zeile */
+  --ab-pfeil: 4.5rem;         /* Pfeil */
+  --ab-spalt: var(--s-5);
+}
+
+.abspann-liste { list-style: none; margin: 0; padding: 0; counter-reset: abspann; }
+/* die Schlusslinie unter dem letzten Eintrag */
+.abspann-liste::after { content: ""; display: block; height: 1px; background: var(--line); }
+
+/* Schmal (Grundform): Nummer, Kicker und Pfeil in einer Zeile, darunter Titel und Satz ueber die
+   ganze Breite. Die Haarlinie ueber dem Eintrag zeichnet die Flaeche des Links (weiter unten).
+   Die Zeile am Seitenende teilt Schrift, Linie und Pfeil, nicht aber diese Spalten (Abschnitt 3). */
+.abspann-eintrag {
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--ab-nr) minmax(0, 1fr) 2.5rem;
+  column-gap: 0;
+  align-items: baseline;
+}
+.abspann-eintrag { counter-increment: abspann; padding: var(--s-6) 0; }
+
+.abspann-eintrag::before, .abspann-kicker, .weiter-kicker {
+  font-family: var(--mono);
+  font-size: var(--fs-label);
+  font-weight: 600;
+  line-height: var(--lh-small);
+  letter-spacing: var(--label-ls);
+  text-transform: uppercase;
+  font-variant-ligatures: none;
+  hyphens: manual;
+  -webkit-hyphens: manual;
+  color: var(--muted);
+  transition: color var(--t-kurz) var(--ease);
+}
+/* Die Nummer kommt aus dem Zaehler der Liste (kein Text im HTML); vorgelesen wird sie nicht
+   doppelt: die Liste zaehlt selbst. */
+.abspann-eintrag::before {
+  content: counter(abspann, decimal-leading-zero);
+  content: counter(abspann, decimal-leading-zero) / "";
+}
+.abspann-eintrag::before { grid-column: 1; grid-row: 1; font-variant-numeric: tabular-nums; }
+/* bricht ein langer Kicker um (schmale Handys), dann in zwei gleich lange Zeilen: kein einzelnes
+   Wort allein in der zweiten */
+.abspann-kicker, .weiter-kicker { text-wrap: balance; }
+.abspann-kicker { grid-column: 2; grid-row: 1; }
+
+.abspann-titel, .weiter-titel {
+  grid-column: 1 / -1;
+  grid-row: 2;
+  margin-top: var(--s-3);
+  font-family: var(--serif);
+  font-weight: 500;
+  font-size: var(--fs-h2);
+  line-height: var(--lh-h2);
+  letter-spacing: var(--ls-h2);
+  font-variant-numeric: lining-nums;
+  text-wrap: balance;
+  hyphens: manual;
+  -webkit-hyphens: manual;
+}
+/* Der Satz bricht ohne einzelnes Wort in der letzten Zeile, wo der Browser das kann (sonst wie
+   gewohnt). Nicht ausgeglichen wie die Titel: gleich lange Zeilen stellten im Englischen einen
+   Gedankenstrich an den Zeilenanfang. */
+.abspann-satz {
+  grid-column: 1 / -1;
+  grid-row: 3;
+  margin-top: var(--s-3);
+  max-width: 58ch;
+  color: var(--ab-tinte-2);
+  font-size: var(--fs-body);
+  line-height: var(--lh-body);
+  text-wrap: pretty;
+}
+
+/* Der Titel ist der Link; seine Flaeche ist der ganze Eintrag (::after), seitlich 12 px ueber den
+   Satzspiegel hinaus, damit der Fokusring Nummer und Pfeil nicht beruehrt. Sein Unterstrich
+   zeichnet sich von links (ein Hintergrund von 1 px: bei mehreren Zeilen laeuft er Zeile um Zeile
+   durch, wie mit dem Stift gezogen). Der Fokusring umfasst den ganzen Eintrag -- um die Zeilen
+   eines langen Titels gelegt, waere er eine Treppe. Holt der Browser einen Eintrag mit der
+   Tastatur ins Bild, haelt er oben Platz fuer die Zeile ueber dem Titel und unten fuer den Satz
+   darunter: der ganze Eintrag steht dann im Fenster, nicht nur sein Titel. */
+.abspann-titel a, .weiter-titel a {
+  color: var(--text);
+  background: linear-gradient(currentColor, currentColor) no-repeat 0 100% / 0% 1px;
+  padding-bottom: 0.06em;
+  scroll-margin: var(--s-8) 0 var(--s-10);
+  transition: background-size var(--t-feld) var(--ease-out), opacity var(--t-kurz) var(--ease);
+}
+.abspann-titel a { scroll-margin-bottom: min(15rem, 38vh); }
+/* Dieselbe Flaeche traegt die Haarlinie ueber dem Eintrag: ein Hintergrund von 1 px, eingerueckt
+   auf den Satzspiegel. Ihre Laenge haengt an --ab-da (Abschnitt 2); ohne den Wert steht sie ganz. */
+.abspann-titel a::after, .weiter-titel a::after {
+  content: "";
+  position: absolute;
+  inset: 0 calc(-1 * var(--s-3));
+  background-image: linear-gradient(var(--line), var(--line));
+  background-repeat: no-repeat;
+  background-position: var(--s-3) 0;
+  background-size: calc(var(--ab-da, 1) * (100% - 2 * var(--s-3))) 1px;
+  transition: background-size var(--t-lang) var(--ease-out);
+}
+.abspann-titel a:focus-visible, .weiter-titel a:focus-visible { outline: none; }
+.abspann-titel a:focus-visible::after, .weiter-titel a:focus-visible::after { outline: 2px solid var(--accent); outline-offset: -2px; }
+
+/* Der Pfeil: Schaft und Spitze als Haarlinie (Maske, 1 Einheit = 1 Bildpunkt). Er ist das
+   Gegenstueck der Nummer am anderen Ende der Haarlinie und steht auf ihrer Zeile: sein Kasten sitzt
+   wie alles im Eintrag auf der Grundlinie der ersten Zeile, um 2 px gesenkt liegt sein Schaft auf
+   der halben Hoehe der Ziffern -- auch wenn der Kicker in zwei Zeilen bricht. Klicks gehen durch
+   ihn hindurch auf die Flaeche des Links.
+   Wo es einen Zeiger gibt, steht er in Ruhe 8 px vor dem Ende der Linie und faehrt mit dem Zeiger
+   (und mit dem Fokus) bis ans Ende; ohne Zeiger steht er buendig am Ende. */
+.abspann-eintrag::after, .weiter-zeile::after {
+  content: "";
+  grid-column: 3;
+  grid-row: 1;
+  justify-self: end;
+  position: relative;
+  top: 2px;
+  width: 40px;
+  height: 11px;
+  background: var(--muted);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 11'%3E%3Cpath d='M0 5.5h39M34 .5l5 5-5 5' fill='none' stroke='%23000'/%3E%3C/svg%3E") no-repeat 100% 50% / 40px 11px;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 11'%3E%3Cpath d='M0 5.5h39M34 .5l5 5-5 5' fill='none' stroke='%23000'/%3E%3C/svg%3E") no-repeat 100% 50% / 40px 11px;
+  pointer-events: none;
+  transition: transform var(--t-mittel) var(--ease-out), background-color var(--t-kurz) var(--ease);
+}
+
+@media (hover: hover) {
+  .abspann-eintrag::after, .weiter-zeile::after { transform: translateX(-8px); }
+  .abspann-eintrag:hover::before, .abspann-eintrag:hover .abspann-kicker,
+  .weiter-zeile:hover .weiter-kicker { color: var(--text); }
+  .abspann-eintrag:hover::after, .weiter-zeile:hover::after { transform: none; background-color: var(--text); }
+  .abspann-eintrag:hover .abspann-titel a, .weiter-zeile:hover .weiter-titel a { background-size: 100% 1px; }
+}
+.abspann-eintrag:focus-within::before, .abspann-eintrag:focus-within .abspann-kicker,
+.weiter-zeile:focus-within .weiter-kicker { color: var(--text); }
+.abspann-eintrag:focus-within::after, .weiter-zeile:focus-within::after { transform: none; background-color: var(--text); }
+.abspann-titel a:focus-visible, .weiter-titel a:focus-visible { background-size: 100% 1px; }
+/* Druck wie jeder Textlink der Seite */
+.abspann-titel a:active, .weiter-titel a:active { opacity: 0.7; transition-duration: 0.08s; }
+
+/* Breit: der Satz des Abspanns -- Nummer | Rolle, rechtsbuendig | Titel und Satz | Pfeil. Erst ab
+   80em (1280 px bei 16 px Grundschrift): darunter liesse die Spalte der Rolle den Titeln zu wenig
+   Breite, die kurzen braechen in zwei Zeilen. Nummer, Rolle, Titel und Pfeil teilen dann eine
+   Grundlinie. */
+@media (min-width: 80em) {
+  .abspann-eintrag {
+    grid-template-columns: var(--ab-nr) var(--ab-rolle) minmax(0, 1fr) var(--ab-pfeil);
+    column-gap: var(--ab-spalt);
+  }
+  .abspann-eintrag { padding: var(--s-7) 0; }
+  .abspann-kicker { text-align: right; }
+  .abspann-titel { grid-column: 3; grid-row: 1; margin-top: 0; }
+  .abspann-satz { grid-column: 3; grid-row: 2; }
+  .abspann-eintrag::after { grid-column: 4; }
+}
+
+/* ---------- 2. Der Abspann rollt ----------
+   Die Reise auf dieser Seite folgt dem Rollen, also auch ihr Abspann. Zwei Dinge, beide reines CSS
+   (kein Skript, kein Beobachter), ohne JavaScript ebenso:
+   - Die Blende: am unteren Rand des Fensters liegt, solange der Abspann dort durchlaeuft, ein
+     Verlauf ins Schwarz der Buehne. Was hereinrollt, taucht daraus auf wie die Zeilen eines
+     Abspanns -- stufenlos, Zeile fuer Zeile, in jedem Browser. Sie ist zugleich der Abstand unter
+     der Liste: am Ende steht sie dort, Schwarz auf Schwarz. Klicks gehen durch sie hindurch.
+   - Wo der Browser den Rollweg als Zeitleiste kennt, zeichnet sich die Haarlinie einer Zeile von
+     links, sobald die Zeile ein Drittel dieses Streifens hoch gestiegen ist -- in der Zeit der
+     Seite (0,7 s, auslaufend), nicht im Takt des Rollens: wer anhaelt, sieht nie eine halbe Linie
+     stehen. Dazu schaltet die Zeitleiste nur einen Wert um (--ab-da, 0 oder 1, in einem Schritt);
+     gezeichnet wird mit einem gewoehnlichen Uebergang an der Flaeche des Links, die den Wert erbt.
+     Der Rand der Zeitleiste ist fest 0 (sonst zoege der Browser den Sprungabstand der Seite ab).
+     Dasselbe gilt fuer die Zeile am Seitenende.
+   Bei reduzierter Bewegung steht alles: die Blende ist dann nur der Abstand, die Seite schaltet
+   jede Animation und jeden Uebergang ab. */
+.abspann::after {
+  content: "";
+  display: block;
+  position: sticky;
+  bottom: 0;
+  height: var(--ab-blende);
+  background: linear-gradient(rgba(0, 0, 0, 0), #000);
+  pointer-events: none;
+  transition: opacity var(--t-kurz) var(--ease);
+}
+/* Mit der Tastatur liegt nichts im Dunkeln: steht der Fokus auf einem Eintrag, weicht die Blende,
+   Ring und Satz der Zeile sind dann ganz zu sehen. */
+.abspann:has(a:focus-visible)::after { opacity: 0; }
+@media (prefers-reduced-motion: reduce) {
+  .abspann::after { position: static; background: none; }
+}
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .abspann-eintrag, .weiter-zeile {
+      animation: abspann-da step-end both;
+      animation-timeline: view(block 0px);
+      animation-range: entry 0px entry calc(var(--ab-blende) / 3);
+    }
+  }
+}
+@keyframes abspann-da { from { --ab-da: 0; } to { --ab-da: 1; } }
+
+/* ---------- 3. Seitenende: die Seite umblaettern ----------
+   Eine ruhige Zeile als Letztes vor der Fusszeile: die naechste Seite in der Reihenfolge der
+   Navigation, mit Schrift, Haarlinie und Pfeil des Abspanns, aber ohne Nummer -- die Seiten sind
+   nicht nummeriert. Gesetzt wie ein Kapitelanfang der Seite: der Kicker als kleine Zeile ueber dem
+   Titel, der Titel an der linken Kante der Inhaltsspalte (dort, wo die h1 im Kopf der Seite steht),
+   ob es einen Kicker gibt oder nicht; der Pfeil am rechten Ende, auf der ersten Zeile des Titels.
+   Sie steht auf dem Grund der Seite (Papier oder Nacht) und nimmt deren Farben; nur ihre Haarlinie
+   zeichnet sich, wenn die Zeile ins Fenster kommt, der Text steht.
+   Abstaende: der Abschnitt davor endet knapper als sonst, so beginnt der Kicker im Takt der
+   Abschnitte (rund 100 px unter dem letzten Inhalt) statt unter einer leeren Flaeche; unter dem
+   Titel bleibt bis zur Fusszeile so viel Papier, dass deren Kante nicht an der Zeile klebt. */
+.weiter-zeile {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 2.5rem;
+  column-gap: var(--s-5);
+  align-items: start;
+  padding: var(--s-5) 0 var(--s-7);
+}
+.weiter-kicker { grid-column: 1; grid-row: 1; margin: 0 0 var(--s-3); }
+.weiter-titel { grid-column: 1; grid-row: 2; margin: 0; }
+/* der Pfeil mittig auf der ersten Zeile des Titels, auch wenn dieser umbricht */
+.weiter-zeile::after {
+  grid-column: 2;
+  grid-row: 2;
+  top: 0;
+  margin-top: calc((var(--fs-h2) * var(--lh-h2) - 11px) / 2);
+}
+main > .section:has(+ .weiter) { padding-bottom: var(--s-7); }
+@media (min-width: 48em) {
+  .weiter-zeile { padding: var(--s-6) 0 var(--s-8); column-gap: var(--s-6); }
+  main > .section:has(+ .weiter) { padding-bottom: var(--s-8); }
+}
+
+/* ---------- 4. Kontrastdesign und Druck ----------
+   Im Kontrastdesign (forced-colors) faellt jeder Hintergrund weg: Haarlinien werden Raender, der
+   Pfeil behaelt seine Form in der Schriftfarbe des Systems. */
+@media (forced-colors: active) {
+  .abspann-eintrag, .weiter-zeile { border-top: 1px solid CanvasText; }
+  .abspann-titel a::after, .weiter-titel a::after { background-image: none; }
+  .abspann-liste::after { height: 0; border-top: 1px solid CanvasText; }
+  .abspann-eintrag::after, .weiter-zeile::after,
+  .abspann-eintrag:hover::after, .abspann-eintrag:focus-within::after,
+  .weiter-zeile:hover::after, .weiter-zeile:focus-within::after { background-color: CanvasText; forced-color-adjust: none; }
+  .abspann::after { background: none; }
+}
+/* Gedruckt faellt beides weg, wie Kopfzeile, Menue und die Spalten der Fusszeile: es sind Wege
+   durch die Website, und jeder Satz darin steht auf seiner eigenen Seite. Der letzte Abschnitt
+   vor der Zeile am Seitenende druckt ohne Abstand nach unten (css/style.css misst ihn als letztes
+   Kind von <main> -- das ist er neben der Zeile nicht; ohne diese Regel kaeme auf knappen Seiten
+   ein Blatt nur mit der Fusszeile). */
+@media print {
+  .abspann, .weiter { display: none !important; }
+  main > .section:has(+ .weiter) { padding-bottom: 0; }
+}

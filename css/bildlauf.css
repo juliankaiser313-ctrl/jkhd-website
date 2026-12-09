@@ -1,0 +1,60 @@
+/* ---------- Tafeln: die Buehne der Bildlauf-Seiten (System, Pruefungen, Sicherheit) ----------
+   Gehoert zu js/bildlauf.js. Die Leinwand zeichnet eine gerahmte Tafel; hier steht nur, WO Text
+   und Tafel stehen -- das Skript liest die Anordnung aus --tafel-art und misst die Textspalte,
+   es kennt keine Schwellen. Alles gilt nur am Bildschirm und nur, solange das Skript laeuft
+   (.ist-aktiv) und nicht stillsteht (.ist-still): ohne Skript, bei reduzierter Bewegung und im
+   Druck bleibt die Liste der Texte, wie css/style.css sie setzt. */
+@media screen {
+  .bildlauf-buehne {
+    --tafel-art: stapel;   /* Tafel ueber dem Text */
+    --tafel-steg: 48px;    /* zwischen Textspalte und Tafel, wenn sie nebeneinander stehen */
+  }
+  /* Die Leinwand liegt ueber den Texten: Ein Text, der nach oben hinausgeht, verschwindet hinter
+     der Tafel, statt ueber sie zu laufen (das Papier dafuer malt das Skript). Sie faengt keine
+     Zeiger ab, der Text darunter bleibt markierbar. */
+  .bildlauf.ist-aktiv:not(.ist-still) .bildlauf-leinwand {
+    position: relative;
+    z-index: 1;
+    pointer-events: none;
+  }
+}
+
+/* Ab 60em (960 px bei 16 px Grundschrift; in em wie die Schwelle der Kopfzeile, damit eine
+   groessere Browserschrift die Spalte nicht zerdrueckt): eine Doppelseite. Links die Saetze, an
+   der Mitte der Buehne aufgehaengt, rechts die Tafel. Darunter waere die Tafel ueber dem Text auf
+   einem liegenden Schirm ein flaches Band, zu niedrig fuer die Bilder. Der linke Rand ist der des
+   Seiteninhalts (.container: hoechstens 1680 px, 48 px Innenabstand); die Tafel endet am selben
+   Rand rechts.
+   Die Spalte ist so breit, dass der breiteste Seitentitel ohne Umbruch in sie passt (zwei Woerter
+   der deutschen Sicherheits-Seite sind fest verbunden: bei 960 px Fensterbreite 424 px breit, ab
+   1343 px 515 px) -- sonst ragte er in die Tafel. */
+@media screen and (min-width: 60em) {
+  .bildlauf.ist-aktiv:not(.ist-still) .bildlauf-buehne { --tafel-art: seite; }
+  .bildlauf.ist-aktiv:not(.ist-still) .bildlauf-texte {
+    top: 0;
+    bottom: 0;
+    left: max(48px, calc((100% - 1680px) / 2 + 48px));
+    right: auto;
+    width: min(44vw, 520px);
+  }
+  .bildlauf.ist-aktiv:not(.ist-still) .bildlauf-text {
+    left: 0;
+    right: 0;
+    top: 50%;
+    bottom: auto;
+    max-width: none;
+    transform: translateY(-50%);   /* das Skript setzt denselben Zug samt seinem Versatz */
+  }
+}
+/* mehr Luft zwischen Text und Tafel, sobald die Tafel sie entbehren kann */
+@media screen and (min-width: 80em) {
+  .bildlauf-buehne { --tafel-steg: 64px; }
+}
+
+/* Die Schrift der Instrumente (Etiketten, Skalen und Marken auf der Leinwand; js/bildlauf.js
+   liest die Reihe von hier): zuerst die Mono-Schrift des Geraets, dann die der Seite. Deren
+   Angabe allein faellt auf Geraeten ohne ihre erste Wahl auf eine Schreibmaschinenschrift
+   zurueck, und die Tafeln saehen dort anders aus als entworfen. */
+.bildlauf {
+  --tafel-mono: ui-monospace, "SF Mono", "Cascadia Code", "Segoe UI Mono", Consolas, "Roboto Mono", "Droid Sans Mono", monospace;
+}

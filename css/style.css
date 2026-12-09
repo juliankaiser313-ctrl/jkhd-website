@@ -175,6 +175,23 @@ html { scroll-behavior: smooth; scroll-padding-top: calc(var(--header-h) + 16px)
    01.12.2026: von der Lesestelle 2000 aus mit dem Klappfeld auf 1608 und 1216 px). Marke und Menueknopf immer, die
    Leiste ab 71.3125em (Regel dort) -- das Handy-Menue rollt in sich und holt jeden Punkt weiter selbst ins Bild. */
 .site-header .brand, .nav-toggle { scroll-margin-top: calc(-1 * (var(--header-h) + 16px)); }
+/* Fokus unter der Fragen-Blase (Paket 4_1, 05.12.2026; WCAG 2.4.12): holt der Browser ein Element mit dem Tastaturfokus
+   ins Bild, haelt er unten den Platz der Blase frei -- ihr Abstand zum Rand (.helper), 48 px Knopf und 16 px Luft. Vorher
+   kam ein Halt, der am unteren Rand ins Bild rollte, unter die Blase: 42 von 3536 Halten auf 33 Seiten (Laptop und
+   Handy, vorwaerts und zurueck), auf en/contact.html bei 1366 x 768 „Enquiry“ zu 38 %; jetzt 4, alle im
+   Nachrichtenfeld des Partnerzugangs (3-6 % unten rechts) -- in einem Textfeld holt Chrome nur die Einfuegemarke ins
+   Bild. Der Knopf der Blase selbst (position: fixed) rollt beim Fokus nichts.
+   Der Platz haengt als scroll-margin-bottom an jedem Element in main und in der Fusszeile (Nachbesserung 07.12.2026),
+   nicht als scroll-padding-bottom am Dokument: das zog Chrome auch von jedem Schritt mit Bild-ab und Leertaste ab
+   (1366 x 768: 516 statt 593 px, Handy 375 x 812: 561 statt 631 px), obwohl die Blase nur die Ecke rechts unten deckt.
+   Ein Element, das unten im Streifen oder halb unter dem Rand steht, rollt Chrome jetzt nur so weit, dass es mit dem
+   Rand frei steht; mit dem Streifen am Dokument galt es als unsichtbar und kam in die Mitte (Rollweg der Tab-Wege auf
+   24 von 66 Seiten/Geraeten kuerzer, z. B. en/contact.html 1366 x 768 1506 statt 1892 px).
+   Die Kopfzeile und ihr Handy-Menue (es rollt in sich) bekommen ihn nicht. Sprungziele richten sich weiter nur nach
+   scroll-padding-top (alle 190 gemessenen landen wie vorher); scrollIntoView mit „center“ oder „nearest“ (Formulare
+   in js/main.js) rechnet den Rand mit, ein Feld unten landet ueber der Blase. */
+main *, .site-footer * { scroll-margin-bottom: calc(max(24px, env(safe-area-inset-bottom)) + 64px); }
+@media (max-width: 560px) { main *, .site-footer * { scroll-margin-bottom: 80px; } }   /* die Blase steht dort 16 px ueber dem Rand */
 :lang(de) p, :lang(de) li, :lang(de) dd { hyphens: auto; -webkit-hyphens: auto; hyphenate-limit-chars: 8 4 4; }
 :lang(de) q { quotes: "\201E" "\201C" "\201A" "\2018"; }
 :lang(en) q { quotes: "\201C" "\201D" "\2018" "\2019"; }
@@ -294,7 +311,11 @@ h3 { font-size: var(--fs-h4); line-height: var(--lh-h4); font-weight: 800; lette
    Nacht-Toene, statt als Papierbalken ueber dem schwarzen Himmel zu stehen (im Dunkel-Modus aendert
    sich nichts). Die Werte sind die des Dunkel-Blocks oben; var()-Ketten (--line-strong) muessen hier
    neu gesetzt werden, weil sie am :root aufgeloest werden. */
-html.ist-im-all .site-header, html.ist-im-all .helper {
+/* Dasselbe gilt ueber dem Abspann der Startseite (dem Inhaltsverzeichnis auf Schwarz nach der Reise):
+   js/universum-start.js setzt html.ist-im-abspann-oben, solange er unter der Kopfzeile liegt, und
+   html.ist-im-abspann-unten, solange er unter der Fragen-Blase liegt. */
+html.ist-im-all .site-header, html.ist-im-all .helper,
+html.ist-im-abspann-oben .site-header, html.ist-im-abspann-unten .helper {
   --bg: #0b0b0c; --panel: #121214; --panel-2: #17171a; --border: #242426; --border-2: #46464a;
   --text: #f4f2ee; --muted: #9d9d99; --accent: #f4f2ee; --accent-dim: rgba(244, 242, 238, 0.1);
   --header-bg: rgba(11, 11, 12, 0.72); --header-bg-scrolled: rgba(11, 11, 12, 0.9);
@@ -762,6 +783,7 @@ abbr.brand-word { text-decoration: none; cursor: inherit; }
 
 .kicker {
   display: inline-flex;
+  flex-wrap: wrap;   /* mit Link drei Teile: bei grosser Browserschrift in die naechste Zeile statt ueber den Rand (Paket 4_1) */
   align-items: center;
   gap: 8px;
   font-family: var(--mono);
@@ -1302,8 +1324,22 @@ abbr.brand-word { text-decoration: none; cursor: inherit; }
    Buehne schnitt den Punkt ab. Der Satz-Titel von „Was wir machen“ (.statement-satz, Regel dort) steht an jeder Breite
    eine Stufe unter den Seitentiteln. Die Regel steht hinter dem Bildlauf-Block, weil dessen Regel fuer schmale Schirme
    (.bildlauf-text h1 bis 560 px) gleich spezifisch ist. Getrennt wird nicht (Regel bei h1-h3). */
-@media (max-width: 374px) {
+/* Grenze in em (Paket 4_1, 05.12.2026): 374 px bei 16 px Grundschrift, mit groesserer Browserschrift entsprechend breiter
+   -- ebenso der Satz-Titel und der Ablauf von „Was wir machen“ (Regeln dort): bei 20 px Grundschrift ragte dort auf 375 px
+   „Produktionsüberwachung“ neben dem Kreis des Ablaufs ueber den Rand. */
+@media (max-width: 23.375em) {
   .page-head h1, .statement-lead:not(.statement-satz), .bildlauf-text h1 { font-size: var(--fs-h2); line-height: var(--lh-h2); letter-spacing: var(--ls-h2); }
+}
+/* Die Titel der Formelsammlungen (Seitenkopf mit der Stand-Zeile .fs-stand) stehen bis 396 px in derselben Stufe
+   (Paket 4_1, 05.12.2026): „Die härtesten Formeln“ braucht in der h1-Stufe (36 px) 348 px, bei 375 bis 387 px
+   hat der Kopf weniger -- dort stand „Formeln“ allein in der zweiten Zeile. Die Grenze lag bis zur Nachbesserung vom
+   07.12.2026 bei 389 px: bei 390 und 393 px (iPhone) blieben in der h1-Stufe nur 2,3 bzw. 5,3 px Luft, zu wenig fuer einen
+   Browser, der die Schrift eine Spur breiter setzt; ab 397 px sind es mindestens 9,3 px. „Quant-Formelsammlung“ bricht
+   in der h1-Stufe bis 429 px am Bindestrich um, bis 396 px steht es jetzt in einer Zeile. Getrennt wird nicht;
+   text-wrap: balance (steht schon) und pretty aendern diesen Umbruch nicht (gemessen). Die Formelsammlungen werden
+   gebaut, deshalb keine eigene Klasse. */
+@media (max-width: 24.75em) {   /* 396 px bei 16 px Grundschrift */
+  .page-head:has(.fs-stand) h1 { font-size: var(--fs-h2); line-height: var(--lh-h2); letter-spacing: var(--ls-h2); }
 }
 
 /* ---------- Footer ---------- */
@@ -1346,7 +1382,9 @@ abbr.brand-word { text-decoration: none; cursor: inherit; }
 
 .footer-copy { color: var(--muted); font-size: var(--fs-caption); }
 
-.footer-links { display: flex; gap: 24px; }
+/* Die Links brechen bei grosser Schrift um (Nachbesserung 07.12.2026): bei 375 px mit 32 px Grundschrift endete die Leiste
+   auf Impressum und Datenschutz sonst bei 476 px, 101 px hinter dem Fensterrand. gap gilt auch zwischen den Zeilen. */
+.footer-links { display: flex; flex-wrap: wrap; gap: 24px; }
 .footer-links a { color: var(--muted); font-size: var(--fs-caption); }
 .footer-links a:hover { color: var(--text); }
 
@@ -1451,15 +1489,47 @@ abbr.brand-word { text-decoration: none; cursor: inherit; }
   .creed-cell:last-child { padding-bottom: 0; }
   .creed-mark { font-size: 3.2rem; top: -12px; }
   .creed-inner h3 { padding-right: 4rem; }
+}
 
-  /* Fusszeile schmal (Loop 2, 2.8): Marke oben, Navigation links ueber zwei Zeilen, Kontakt und
-     Rechtliches rechts untereinander -- die dritte Zeile nimmt den Rest, damit Rechtliches direkt
-     unter Kontakt steht und nicht unten an der Navigation ausgerichtet wird */
+/* Fusszeile schmal (Loop 2, 2.8): Marke oben, Navigation links ueber zwei Zeilen, Kontakt und
+   Rechtliches rechts untereinander -- die dritte Zeile nimmt den Rest, damit Rechtliches direkt
+   unter Kontakt steht und nicht unten an der Navigation ausgerichtet wird.
+   Grenze in em (Paket 4_1, 05.12.2026): bei 16 px Grundschrift wie bisher 940 px, mit groesserer Browserschrift
+   entsprechend breiter -- bei 32 px stand „Rechtliches“ auf 1280 px 14 px ueber dem Fensterrand. Hier darf die zweite
+   Zeile der Marke umbrechen, wenn sie nicht passt: mit den Textabstaenden aus WCAG 1.4.12 machte sie bei 320 px 28 Seiten
+   339 px breit, mit 20 px Grundschrift 28 Seiten am Handy 378 px. Darunter, bis 19,9375em (319 px bei 16 px
+   Grundschrift, am Handy mit 375 px ab 20 px), steht die Fusszeile in einer Spalte -- bei 32 px ragten „kontakt@jkhd.de“
+   und „Kontakt“ in der zweiten Spalte 51 px ueber den Rand. */
+@media (max-width: 58.75em) {
   .footer-top { grid-template-columns: 1fr 1fr; grid-template-rows: auto auto 1fr; gap: var(--s-6) var(--s-5); }
   .footer-brand { grid-column: 1 / -1; }
   .footer-nav { grid-row: 2 / span 2; }
   .footer-contact { grid-column: 2; grid-row: 2; }
   .footer-legal-nav { grid-column: 2; grid-row: 3; align-self: start; }
+  .footer-brand .brand-line2 { white-space: normal; }
+}
+/* ... und darf dafuer 12 der 20 px des rechten Seitenrands nutzen (Regel bei .container): schon mit 16 px Grundschrift
+   ist die Marke 299 px breit und ragte bei 320 px 19 px ueber ihre Spalte von 280 px -- ohne diese Zeile braeche ihre
+   zweite Zeile bis 338 px Fensterbreite um (gemessen); so bleibt sie bei 16 px einzeilig und bricht erst um, wenn sie
+   auch den Rand fuellt. Nur 12 px und nur bis 344 px, 6 px Reserve: mit den ganzen 20 px bis 560 px reichte ihr Kasten
+   bis an den Fensterrand, und der Fokusrahmen (2 px, 3 px Abstand) lag ohne Touch rechts 5 px ausserhalb des Fensters;
+   mit 15 px (Nachbesserung 07.12.2026) lag er genau auf dem Fensterrand, und 15 ist kein Wert der Abstandsreihe -- 12 px
+   lassen ihm 3 px Luft (Abnahme 08.12.2026). Bis 327 px stehen Logo, Wort, Strich und Zeilen dafuer je 4 px enger (gap
+   8 statt 12 px), sonst braeche die zweite Zeile bei 320 bis 326 px um (1 px Reserve); dort ragte mit Touch (die Marke
+   ist dann so breit wie ihr Inhalt, Regel bei pointer: coarse) im veroeffentlichten Stand der Rahmen bis 3,9 px hinaus.
+   Gemessen bei 49 Breiten von 320 bis 561 px (bis 360 px in 1-px-Schritten) mit und ohne Touch (Windows, Cascadia
+   Code): kein Rahmen ausserhalb des Fensters, mindestens 3 px Luft, die zweite Zeile einzeilig, der Inhalt im Kasten;
+   mit 20, 24 und 32 px Grundschrift (320 bis 700 px in 4-px-Schritten) kein Rahmen ausserhalb (kleinste Luft 2,6 px
+   bei 32 px mit Touch, mit 15 px dort bei 320 px 3,4 px ausserhalb). */
+@media (max-width: 21.5em) {   /* 344 px bei 16 px Grundschrift */
+  .footer-brand .brand { margin-right: -12px; }
+}
+@media (max-width: 20.4375em) {   /* 327 px */
+  .footer-brand .brand { gap: 8px; }
+}
+@media (max-width: 19.9375em) {
+  .footer-top { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; }
+  .footer-nav, .footer-contact, .footer-legal-nav { grid-column: 1; grid-row: auto; }
 }
 
 /* ---------- Kopfzeile auf breiten Schirmen ----------
@@ -2038,6 +2108,10 @@ html:not(.js) .nav-toggle, html:not(.js) .nav-theme { display: none; }
 /* Ein Platzhalter, der nicht ins Feld passt, endet mit „…“ statt mitten im Buchstaben („… Institutio“ am Handy;
    Pruefung 30.11.2026, optik#5/bedienung#6 -- kuerzer machen kann ihn nur, wer den Text schreibt) */
 .field input { text-overflow: ellipsis; }
+/* ... ebenso ein gewaehlter Eintrag, der nicht ins Auswahlfeld passt (Paket 4_1, 05.12.2026): „Professioneller Quant /
+   Researcher“ brach bei 320 bis 375 px mitten im Buchstaben ab (bei 375 px 257,5 px Text auf 243 px Platz). Chrome
+   kuerzt ein Auswahlfeld nur mit overflow: hidden und white-space: nowrap; die Liste zum Waehlen bleibt, wie sie war. */
+.field select { text-overflow: ellipsis; overflow: hidden; white-space: nowrap; }
 .field input:focus,
 .field select:focus,
 .field textarea:focus { outline: 2px solid transparent; outline-offset: 2px; border-color: var(--text); box-shadow: 0 0 0 3px var(--accent-dim); }
@@ -2432,7 +2506,7 @@ a.fs-karte:focus-visible { outline: 1px solid var(--text); outline-offset: -4px;
    ragte „Kapitalbereitsteller.“ ueber den Fensterrand. Unter 375 px die h3-Stufe (24 px): dann passt das laengste Wort
    auch mit den Textabstaenden aus WCAG 1.4.12 (Laufweite 0,12em) in die Zeile. Getrennt wird nicht (Regel bei h1-h3). */
 .statement-satz { font-size: var(--fs-h2); line-height: var(--lh-h2); letter-spacing: var(--ls-h2); }
-@media (max-width: 374px) {
+@media (max-width: 23.375em) {   /* 374 px bei 16 px Grundschrift (Paket 4_1) */
   .statement-satz { font-size: var(--fs-h3); line-height: var(--lh-h3); letter-spacing: var(--ls-h3); }
 }
 
@@ -2656,6 +2730,31 @@ a.fs-karte:focus-visible { outline: 1px solid var(--text); outline-offset: -4px;
    Der Kasten ist bewusst rot — die einzige Farbe der Seite — und die Adresse
    darin steht verdeckt, bis der Partner sie aufdeckt. */
 .partner-seite { display: grid; gap: 24px; max-width: 760px; }
+/* Die Fusszeile erscheint mit dem Inhalt (Paket 4_1, 05.12.2026): js/main.js zeichnet die Partnerseite erst, wenn es
+   laeuft, angemeldet erst, wenn /daten antwortet. Rechnete der Browser vorher ein Bild, stand die Fusszeile unter der
+   leeren Seite bzw. unter „Wird geladen …“ und rutschte weg, sobald die Karte kam: ohne Anmeldung gelegentlich (2 von 72
+   Ladungen, Sprung 0,04 bei 1366 x 768; mit 300 ms spaeterem main.js jede Ladung am Laptop), angemeldet mit 400 ms bis
+   zur Antwort jede Ladung am Laptop (24 von 24, 0,1 bis 0,3). Solange dort nur <noscript> oder nur der Lade-Hinweis
+   steht, ist sie unsichtbar; erscheint sie mit der Karte, verschiebt sich nichts (das Rutschen eines unsichtbaren
+   Elements zaehlt der Browser nicht als Sprung). Ohne Skript (ohne .js) bleibt sie stehen.
+   Rueckfall (Nachbesserung 07.12.2026): laedt js/main.js nicht oder antwortet /daten nicht, wird sie nach 4 s doch
+   sichtbar. Vorher blieb sie dann ganz weg (display: none), und die Seite bot keinen Weg zu Impressum und Datenschutz
+   (am Handy oeffnet sich ohne js/main.js auch das Menue nicht). Kommt der Inhalt erst nach den 4 s, rutscht sie einmal
+   nach unten. !important, weil prefers-reduced-motion sonst jede Animation abschaltet (Regel dort) -- bewegt wird hier
+   nichts.
+   Scheitert js/main.js beim Laden (404 oder Netzfehler), wartet sie nicht (Abnahme 08.12.2026): das onerror am <script>
+   von partner.html und en/partner.html setzt html.main-js-fehlt, dann gilt diese Regel nicht, und sie steht da, sobald
+   der Browser den Fehler kennt, wie im veroeffentlichten Stand -- vorher erst nach rund 4 s (404: 4,2 bis 4,6 s). 1,5 s
+   nach dem Laden war sie vorher in 8 von 8 Ladungen unsichtbar, jetzt ist sie in 8 von 8 sichtbar (404 und Netzfehler,
+   Laptop und Handy). Fuer ein haengendes /daten bleiben die 4 s: mit Antwort kam der Inhalt in der Abnahme bis 1968 ms
+   (js/main.js 300 ms spaeter), angemeldet mit 400 ms bis zur Antwort bis 1210 ms. Eine Frist von 2 s laege nur 32 ms
+   ueber der spaetesten Ankunft, und jede Ladung mit spaeterem Inhalt spraenge wie im veroeffentlichten Stand, in dem die
+   Fusszeile vor dem Inhalt stand (angemeldet jede Ladung, 0,105 bis 0,298). */
+.js:not(.main-js-fehlt) main:has(.partner-seite > noscript:only-child, .partner-seite > .partner-hinweis:only-child:not(.is-error)) ~ .site-footer {
+  visibility: hidden;
+  animation: fusszeile-zeigen 0s 4s forwards !important;
+}
+@keyframes fusszeile-zeigen { to { visibility: visible; } }
 .partner-karte {
   display: grid;
   gap: 16px;
@@ -3330,7 +3429,10 @@ html:not(.js) .sp { display: none; }
    das Protokoll darunter. js/spiel.js holt das Brett beim Start unter die
    Kopfzeile. Auf 730 px Fensterhoehe (Laptop) passt das Brett ohne Protokoll
    ganz ins Bild. */
-@media (min-width: 1141px) {
+/* Grenze in em wie die Kopfzeile (Paket 4_1, 05.12.2026): 1141 px bei 16 px Grundschrift; mit groesserer Browserschrift
+   steht das Brett erst entsprechend spaeter neben dem Handel -- bei 32 px ragte die 380-px-Spalte auf 1280 px 17 px ueber
+   den Rand. Ebenso die zwei Regeln weiter unten (niedriges Fenster, Bestenliste). */
+@media (min-width: 71.3125em) {
   .sp-koerper {
     grid-template-columns: minmax(0, 1fr) 380px;
     grid-template-areas:
@@ -3396,7 +3498,7 @@ html:not(.js) .sp { display: none; }
 /* Breit, aber niedrig (kleiner Laptop, 1366 x 768 oder 1280 x 720): die Legende und
    die Abstandszeilen unter SL/TP entfallen, dann passt das Brett bis SL/TP auch in
    620 px Fensterhoehe */
-@media (min-width: 1141px) and (max-height: 700px) {
+@media (min-width: 71.3125em) and (max-height: 700px) {
   .sp-koerper { gap: 8px 24px; padding: 12px 24px; }
   .sp-leiste { padding-bottom: 8px; }
   .sp-legende { display: none; }
@@ -3603,7 +3705,7 @@ html:not(.js) .sp { display: none; }
 .sp-podest-platz.ist-gold .sp-podest-stufe { height: 104px; }
 .sp-podest-platz.ist-silber .sp-podest-stufe { height: 80px; }
 .sp-podest-platz.ist-bronze .sp-podest-stufe { height: 60px; }
-@media (min-width: 1141px) {
+@media (min-width: 71.3125em) {
   .sp-besten-koerper { grid-template-columns: minmax(0, 1fr) 400px; gap: 40px; align-items: start; }
   .sp-podest { padding-top: 12px; }
 }
@@ -3653,6 +3755,28 @@ html:not(.js) .sp { display: none; }
   background: #000;
 }
 .universum-leinwand { display: block; width: 100%; height: 100%; }
+/* Das Kino (js/kino/, die Reise als gerechnetes Bild in WebGL): der Spruch am Ende ist echte Schrift
+   ueber der Leinwand -- scharf in jeder Groesse. Die Deckkraft und die Sperrung setzt js/kino/ablauf.js
+   mit dem Scrollen; in der gezeichneten Fassung (js/universum.js) steht der Spruch auf der Leinwand. */
+.universum-schluss {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  margin: 0;
+  padding: 0 var(--s-5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  color: #f4f2ee;
+  font-family: var(--serif);
+  font-weight: 500;
+  font-size: min(44px, 5vw);
+  line-height: 1.2;
+  pointer-events: none;
+  opacity: 0;
+}
+.universum.ist-still .universum-schluss { display: none; }
 .universum.ist-aktiv .universum-hero {
   position: absolute;
   inset: 0;
@@ -3677,6 +3801,9 @@ html:not(.js) .sp { display: none; }
 .universum-ohne-js .universum-spruch { color: #9d9d99; font-family: var(--mono); font-size: var(--fs-caption); }
 .universum-ohne-js .universum-spruch b { color: #f4f2ee; }
 .universum.ist-still { height: auto; }
+/* (auch auf dem schmalen Schirm, wo weiter unten eine eigene Hoehe fuer die laufende Reise steht:
+   ohne diese Zeile blieb dort bei reduzierter Bewegung der ganze Scrollweg als schwarze Flaeche stehen) */
+.universum.ist-aktiv.ist-still { height: auto; }
 .universum.ist-still .universum-buehne { position: static; height: auto; display: flex; flex-direction: column; }
 .universum.ist-still .universum-hero {
   order: -1;   /* im Dokument steht die Leinwand zuerst; hier kommt der Hero davor */
@@ -3952,7 +4079,7 @@ html:not(.js) .sp { display: none; }
 /* Ablauf (Kapitel 04) auf kleinen Handys: die Ziffer im Kreis ueber dem Titel, der Text in voller Breite -- neben dem
    Kreis blieben bei 320 px 224 px, und „Produktionsüberwachung“ ragte 17 px ueber die Spalte (Pruefung 30.11.2026,
    Gegenpruefung zu optik#0). Die Linie zwischen den Kreisen entfaellt dann wie die Pfeile der Stufen. */
-@media (max-width: 374px) {
+@media (max-width: 23.375em) {   /* 374 px bei 16 px Grundschrift (Paket 4_1) */
   .ablauf li { grid-template-columns: minmax(0, 1fr); gap: var(--s-3); }
   .ablauf li:not(:last-child)::after { display: none; }
   .ablauf h3 { margin-top: 0; }
@@ -4044,7 +4171,7 @@ html:not(.js) .sp { display: none; }
   /* Einblendungen stehen (vorher 32 von 33 auf „Was wir machen“ unsichtbar) */
   .reveal, .page-head.reveal > .container > *, .statement.reveal > *, .hero-inner > * { opacity: 1; transform: none; }
   /* Bedienung, Dekoration und Leinwaende */
-  .skip-link, .site-header, .helper, .footer-top, .footer-links, canvas, .universum-ohne-js, .fs-hintergrund, .nur-bewegt,
+  .skip-link, .site-header, .helper, .footer-top, .footer-links, canvas, .universum-ohne-js, .universum-schluss, .fs-hintergrund, .nur-bewegt,
   .partner::before, .hero::before, button, form, .btn, .sp-koerper { display: none !important; }
   .btn[href^="mailto:"] { display: inline !important; min-height: 0; margin: 0 var(--s-5) 0 0; padding: 0; border: 0; background: none; color: var(--text); }
   /* Satz: volle Breite der Seite (die Raender setzt der Druck), Abstaende des Rasters kleiner */

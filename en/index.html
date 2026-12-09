@@ -43,8 +43,9 @@
   <link rel="alternate" hreflang="x-default" href="https://www.jkhd.de/">
   <link rel="preload" href="../assets/fonts/Manrope-variabel.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="../assets/fonts/PlayfairDisplay-variabel.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="../css/fonts.css?v=20261202a">
-  <link rel="stylesheet" href="../css/style.css?v=20261202a">
+  <link rel="stylesheet" href="../css/fonts.css?v=20261209a">
+  <link rel="stylesheet" href="../css/style.css?v=20261209a">
+  <link rel="stylesheet" href="../css/feinschliff.css?v=20261209a">
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -140,7 +141,7 @@
   <!-- ================= HERO + UNIVERSUM =================
        Der Hero fuellt den ersten Bildschirm und liegt auf der Buehne des Universums:
        beim Runterscrollen loesen sich Ueberschrift, Zeichen, Knoepfe und Raster in Punkte
-       auf, die sich zur Milchstrasse drehen -- dann der Flug (js/universum.js, Abschnitt
+       auf, die sich zur Milchstrasse drehen -- dann der Flug (js/kino/, sonst js/universum.js; Abschnitt
        .universum in css/style.css). Die Leinwand ist reine Grafik (aria-hidden), der Hero
        bleibt echter Inhalt. Ohne JavaScript steht der Hero wie gewohnt, darunter das
        Zeichen auf Schwarz. Herkunft: README, Abschnitt "Herkunft der Seiteninhalte". -->
@@ -164,6 +165,65 @@
       </div>
     </div>
   </section>
+  <!-- REGISTER:ABSPANN -->
+  <!-- ================= ABSPANN =================
+       Nach dem Schlussbild laeuft die Startseite weiter wie der Abspann eines Films: das
+       Inhaltsverzeichnis der Website auf demselben Schwarz. Jede Zeile steht woertlich auf der
+       Seite, zu der sie fuehrt (Kicker, Titel, der Satz darunter); wo der Titel einer Seite ein
+       ganzer Satz ist, steht stattdessen ihr Name aus der Navigation. Der Block wird aus den
+       Seiten erzeugt und mit ihnen verglichen -- nicht von Hand aendern. Ohne ihn endet die
+       Seite mit dem Universum. -->
+  <section class="abspann" aria-label="Contents">
+    <div class="container">
+      <ol class="abspann-liste" role="list">
+        <li class="abspann-eintrag">
+          <p class="abspann-titel"><a href="what-we-do.html">What we do</a></p>
+        </li>
+        <li class="abspann-eintrag">
+          <p class="abspann-kicker">// System</p>
+          <p class="abspann-titel"><a href="system.html">How a system tries to make money.</a></p>
+          <p class="abspann-satz">A trading program always carries an assumption about why a price moves. Eight basic kinds, each with its catch.</p>
+        </li>
+        <li class="abspann-eintrag">
+          <p class="abspann-kicker">// Testing</p>
+          <p class="abspann-titel"><a href="testing.html">How we test our own system.</a></p>
+          <p class="abspann-satz">Five stages before a program may touch money — every one is allowed to stop the process.</p>
+        </li>
+        <li class="abspann-eintrag">
+          <p class="abspann-kicker">// Security</p>
+          <p class="abspann-titel"><a href="security.html">There are no client files here.</a></p>
+          <p class="abspann-satz">We sell nothing and work for no one. What has to be secured is that no program and no slip of the hand moves money nobody meant to move.</p>
+        </li>
+        <li class="abspann-eintrag">
+          <p class="abspann-kicker">// Simulation</p>
+          <p class="abspann-titel"><a href="simulation.html">You against the JKHD Algo.</a></p>
+        </li>
+        <li class="abspann-eintrag">
+          <p class="abspann-kicker">// Mathematics</p>
+          <p class="abspann-titel"><a href="mathematics.html">What we calculate with.</a></p>
+          <p class="abspann-satz">The methods our systems stand on — and two detailed formula collections for reference. All of it is in the textbooks. What we build out of it is in none of them.</p>
+        </li>
+        <li class="abspann-eintrag">
+          <p class="abspann-titel"><a href="company.html">Company</a></p>
+          <p class="abspann-satz">An independent firm based in Schliengen, Germany. We design, validate, and operate our systems entirely in-house. No third-party sales or commercial licensing.</p>
+        </li>
+        <li class="abspann-eintrag">
+          <p class="abspann-kicker">// Certificates</p>
+          <p class="abspann-titel"><a href="certificates.html">What the firms have certified.</a></p>
+          <p class="abspann-satz">Certificates the system has already received from the firms — each as issued, with account and date.</p>
+        </li>
+        <li class="abspann-eintrag">
+          <p class="abspann-kicker">// Restricted System Area</p>
+          <p class="abspann-titel"><a href="partner-access.html">Partner Access</a></p>
+        </li>
+        <li class="abspann-eintrag">
+          <p class="abspann-kicker">// Contact</p>
+          <p class="abspann-titel"><a href="contact.html">Let’s talk directly.</a></p>
+        </li>
+      </ol>
+    </div>
+  </section>
+  <!-- /REGISTER:ABSPANN -->
   </main>
 
   <footer class="site-footer" id="unten">
@@ -218,7 +278,8 @@
     </div>
   </footer>
 
-  <script src="../js/main.js?v=20261202a"></script>
-  <script src="../js/universum.js?v=20261202a"></script>
+  <script src="../js/main.js?v=20261209a"></script>
+  <script src="../js/zeichen.js?v=20261209a"></script>
+  <script src="../js/universum-start.js?v=20261209a"></script>
 </body>
 </html>

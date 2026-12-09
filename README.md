@@ -179,7 +179,7 @@ Datei. Wer einen Text ändert, ändert ihn in **beiden** Fassungen.
 - **`mathematik-grundlagen.html`, `en/mathematics-basics.html`, `quant-formelsammlung.html`
   und `monster-formelsammlung.html` werden gebaut**, ebenso die Formeln im Hintergrund des
   Seitenkopfs von `mathematik.html` / `en/mathematics.html` (zwischen den Marken
-  `<!-- FORMELHINTERGRUND -->`) — nicht von Hand bearbeitet: Quellen und `bauen.js` liegen in `C:\Quant Arbeit\JKHD-Formeln`
+  `<!-- FORMELHINTERGRUND -->`) — nicht von Hand bearbeitet: Quellen und `bauen.js` liegen in `C:\Quant Arbeit\JKHD-Arbeit`
   (README dort). Die Formeln sind mit KaTeX vorgerendert; `css/katex/` (Stil, woff2-
   Schriften, MIT-LICENSE) gehört dazu und wird vom Bau mitkopiert. Nach einem neuen
   Versionsstempel die beiden Seiten neu bauen (sie übernehmen Stempel, Kopf und Fuß aus
@@ -226,6 +226,46 @@ Eigene Seite `simulation.html` / `en/simulation.html`, im Menü nach
   Ergebnis (beim ersten Sieg seit dem Öffnen der Seite die Zahl der Partien)
   und – nach einem Sieg mit Eintrag – Spitzname, Spielzeit, Spielnummer und
   Tempo, wie auf `simulation.html` und in `datenschutz.html` beschrieben.
+- **Darstellung ohne neuen Text** (05.–09.12.2026, Stempel 20261205a): Gestaltung und Bedienung, kein neuer Wortlaut.
+  „Vorher“ ist der veröffentlichte Stand (Release 6e09c02, Stempel 20261202a). System-Grafik: die acht Beschriftungen
+  des ersten Bildes stehen nicht mehr ineinander – bei 320 px las man „ArbitrageMarktmachen“ und
+  „PaarhandelHalteprämieEreignisse“ (englisch „arbitrage“/„market making“ 6 px übereinander), zu eng waren sie bis
+  360 px und bei 700 px; der Spaltenabstand richtet sich jetzt nach den gemessenen Wortbreiten (mindestens 10 px Luft,
+  wo die Leinwand breit genug ist – englisch bei 320 px 8,7 px), die Zeichen bleiben gleich groß (sechs Bildlauf-Seiten
+  bei je 18 Breiten von 320 bis 1920 px: vorher 11 von 108 Lagen mit weniger als 6 px zwischen zwei Beschriftungen,
+  jetzt 0). Tastatur: ein fokussiertes Element, das der Browser am unteren Rand ins Bild holt, liegt nicht mehr unter
+  der Fragen-Blase – der Platz der Blase plus 16 px hängt als `scroll-margin-bottom` an den Elementen in `main` und in
+  der Fußzeile, Bild-ab und Leertaste rollen weiter eine ganze Bildschirmseite. Auf 33 Seiten, Laptop und Handy, Tab
+  vor und zurück waren vorher 42 von 3536 Halten teilweise verdeckt, auf en/contact.html bei 1366 × 768 „Enquiry“ zu
+  38 %; jetzt 4 – das Nachrichtenfeld des Partnerzugangs mit 3–6 % unten rechts, denn in einem Textfeld holt Chrome nur
+  die Einfügemarke ins Bild. Alle 572 gemessenen Sprungziele landen wie vorher.
+  Partnerseite: die Fußzeile mit Impressum und Datenschutz erscheint mit dem Inhalt – vorher rutschte sie beim Laden
+  weg, sobald die Karte kam (von je 8 Ladungen, Laptop und Handy, in zwei Messungen: angemeldet mit 400 ms bis zur
+  Antwort des Servers 6 bis 8, Sprung bis 0,298; mit 300 ms später geladenem `js/main.js` 6 bis 7, bis 0,115; ohne
+  Verzögerung 0 bis 1, 0,042); jetzt springt sie nicht mehr (höchstens 0,0003). Lädt `js/main.js` nicht (404 oder
+  Netzfehler), steht sie wie vorher sofort da; bleibt die Antwort des Servers oder `js/main.js` aus, erscheint sie
+  erst nach 4 s (vorher sofort) – kommt der Inhalt noch später, rutscht sie dann einmal nach unten.
+  „E-Mail“ bricht auch in den Meldungen, Passwort-Fehlern und Kartentexten der Partnerseite nicht mehr am Bindestrich
+  um (vorher in 154 Lagen an 56 Fensterbreiten von 320 bis 636 px, im VIP-Bereich an 18 Breiten, mit größerer
+  Browserschrift in 91 weiteren Lagen an 34 Breiten). Ein gewählter Eintrag, der nicht ins Auswahlfeld passt, endet
+  mit „…“ („Professioneller Quant / Researcher“ bei 320–375 px). Die Titel der Formelsammlungen stehen bis 396 px
+  eine Stufe kleiner (bei 375–387 px stand „Formeln“ allein in der zweiten Zeile).
+  Fußzeilen-Marke: bis 344 px nutzt sie 12 px des Seitenrands, bis 327 px stehen ihre Teile je 4 px enger – so bleibt
+  ihr Inhalt bei 16 px Grundschrift im Kasten (vorher ragte er bei 320–338 px bis 18,9 px hinaus) und ihr Fokusrahmen
+  im Fenster (mindestens 3 px Luft, nur bei 32 px Grundschrift mit Touch 2,6 px; vorher mit Touch bei 320–323 px bis
+  3,9 px außerhalb); die zweite Zeile bleibt einzeilig.
+  Größere Browserschrift: die Fußzeile wechselt in em statt px auf zwei Spalten (bei 32 px Grundschrift
+  ragte „Rechtliches“ auf 1280 px über den Rand) und bei sehr großer Schrift auf eine, die zweite Zeile der Marke darf
+  dort umbrechen (mit den Textabständen aus WCAG 1.4.12 machte sie bei 320 px 28 Seiten 339 px breit). Die kurze
+  Fußzeile der Rechtsseiten und der 404-Seite bricht um (bei 375 px mit 32 px Grundschrift endete sie auf Impressum
+  und Datenschutz 101 px hinter dem Fensterrand). Ein Seitenkopf-Kicker mit Link bricht bei großer Schrift um, statt
+  über den Rand zu ragen, und die Simulation stellt Brett und Bestenliste wie die Kopfzeile erst ab 71.3125em
+  nebeneinander (bei 16 px Grundschrift unverändert 1141 px). Über 33 Seiten bei 375 und 1280 px mit 16, 20, 24 und
+  32 px Grundschrift waren vorher 101 von 264 Lagen breiter als das Fenster, jetzt 18 (alle bei 375 px mit 24 oder
+  32 px: lange Wörter in Überschriften und Fließtext, Formeln, Raster, Knöpfe und Preise der Simulation). Patches
+  `JKHD-Pruefwerkzeuge/patch4_1_darstellung.py`, `patch4_1b_darstellung.py`, `patch4_1c_abnahme.py`,
+  `patch4_1d_readme_rahmenluft.py` und `patch4_1e_readme_zahlen.py`, Messungen `fotos/runde4/darstellung`,
+  `darstellung_1b`, `abnahme`, `abschluss/pruefung` und `abschluss/website`.
 - **Zertifikate: Link zum öffentlichen Tradesyncer-Profil** (05.12.2026, nur HTML, Stempel bleibt 20261202a): Julian
   wollte den Link zu seiner Trader-Historie auf Tradesyncer auf der Website. Die Tradesyncer-Karte der Zertifikate-Seite
   hat eine Zeile „Profil“ / „Profile“ mit dem Link `https://app.tradesyncer.com/p/juliankaiser` („Öffentliches Profil
@@ -1102,3 +1142,38 @@ Protokolle zurückreichen (der Text sagt „Laut IONOS“ und stützt sich auf d
            Repo JKHD-Partner-Server) und js/main.js -- wer dort etwas aendert,
            prueft diesen Abschnitt und en/privacy.html mit. -->
 ```
+
+## High-End-Fassung: Reise in WebGL, Tafeln, Feinschliff (09.12.2026, Stempel 20261209a)
+
+Gestaltung und Technik; die Texte der Seiten bleiben unverändert. Sichtbar neue Zeilen sind erzeugt: aus Kicker,
+Überschrift, Menünamen und Leitsatz der jeweiligen Zielseite (siehe „Register“).
+
+- **Reise der Startseite** (`js/kino/*.js`, gestartet von `js/universum-start.js`): dieselbe Geschichte wie
+  `js/universum.js`, als gerechnetes Bild in WebGL 2 (hoher Helligkeitsumfang, Lichthöfe, Filmkurve, Korn).
+  `kern.js` ist Kern und Nachbearbeitung, `bahn.js` Bahn, Zeitplan, Kamera und Sonne, `ablauf.js` der Ablauf;
+  die Szenen sind `vorspann.js`, `raum.js`, `planeten.js`, `erde.js`, `halle.js`, `schirm.js`. Ohne WebGL 2,
+  ohne Grafikkarte oder bei einem Fehler läuft `js/universum.js` wie bisher. Die Kamera nimmt den Raum
+  seitenverkehrt auf, damit die Sonne für Europa im Westen steht: der Abend kommt von Osten. Bei reduzierter
+  Bewegung steht ein einzelnes Bild. Nach der Reise folgt auf der Startseite der „Abspann“, ein
+  Inhaltsverzeichnis auf Schwarz.
+- **Scroll-Bilder als Tafeln** (`js/bildlauf.js` mit dem Instrumentenkasten, `js/bilder-system.js`,
+  `js/bilder-pruefung.js`, `js/bilder-sicherheit.js`, `css/bildlauf.css`): eine gerahmte Tafel neben dem Text,
+  je Bild drei Akte nach dem Scrollweg (Aufbau, Gang, Haken). Kurse sind erfunden und stammen aus fester Saat;
+  beschriftet wird nur mit den bisherigen Texten desselben Bilds; Farbe gibt es nur als Lampe und Grenzlinie.
+- **Feinschliff** (`css/feinschliff.css`, `js/zeichen.js`): Seitenwechsel mit drei Blenden, Papierkorn,
+  Schnittmarken und Maßlinie am Seitenkopf, Zustände von Knöpfen und Feldern.
+- **Nur auf einzelnen Seiten geladen:** `css/schiene.css` und `js/schiene.js` (Kapitelschiene, auf schmaleren
+  Fenstern ein Maßstab in der Kopfzeile), `css/rechenwerk.css` und `js/rechenwerk.js` (die Figur auf der
+  Mathematik-Seite), `css/vitrine.css` und `js/vitrine.js` (Zertifikate groß ansehen), `css/suchlauf.css` und
+  `js/suchlauf.js` (die 404-Seite sucht im Register nach ähnlichen Seiten).
+- **Register** (`assets/register.de.json`, `assets/register.en.json`) und die erzeugten Blöcke zwischen
+  `<!-- REGISTER:… -->` (der Abspann der Startseite und die Zeile zur nächsten Seite am Ende von 14 Seiten)
+  entstehen aus den Seiten selbst (der Erzeuger `register_bauen.py` und der Prüfer `register_pruefen.py`
+  liegen nicht in diesem Repository). Nach Änderungen an Kicker, Überschrift, Leitsatz oder Menü neu erzeugen.
+- **Zusagen unverändert:** Die neue Schicht bringt keine Bibliothek, keinen fremden Server, kein Cookie und
+  keinen Web-Speicher mit. Neu sind zwei Abrufe von der eigenen Adresse (die Bilder der Erde über `fetch`,
+  das Register auf der 404-Seite) und ein Helfer im Hintergrund (ein Worker aus der Seite selbst), der beim
+  Laden der Startseite die Grafikkarte weckt, damit die Seite dabei nicht stockt.
+- **Messpunkte der Reise:** `JKHDKino.fortschritt()` und `JKHDKino.letzter` geben den Stand des Ablaufs, an
+  der Leinwand stehen `data-bildabstand` und `data-qualitaet`. Sonden in `js/universum.js` erfassen nur die
+  gezeichnete Fassung.

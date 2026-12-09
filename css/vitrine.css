@@ -1,0 +1,550 @@
+/* ============================================================
+   Vitrine -- die Urkunden der Zertifikate-Seite
+   Jede Urkunde liegt wie ein Dokument unter Glas: auf einem Passepartout, mit Schnittmarken an ihren Ecken
+   und einer Papierkante, die sie auch dort vom Grund loest, wo Blatt und Grund fast gleich hell sind (dunkle
+   Urkunden bei Nacht, die silberne bei Tag). Die Angaben stehen als Datenblatt darunter oder daneben.
+   Ein Klick oeffnet die Urkunde gross (js/vitrine.js, Abschnitt "Betrachter" unten); ohne Skript bleibt der
+   Rahmen der Link auf die Bilddatei.
+   ============================================================ */
+
+/* Am Tag hebt sich ein Blatt durch seinen Schatten, nachts durch Licht: im Zeiger wird dort die Papierkante heller,
+   der Schatten bleibt (tieferes Schwarz auf Schwarz sieht niemand, es macht nur das Passepartout fleckig). */
+:root {
+  --vitrine-kante: rgba(16, 16, 18, 0.28);     /* Papierkante: eine Linie genau um das Blatt */
+  --vitrine-kante-hoch: rgba(16, 16, 18, 0.28);
+  --vitrine-licht: rgba(16, 16, 18, 0);        /* Lichtkante oben auf dem Blatt (nur nachts) */
+  --vitrine-schatten: var(--shadow-1);
+  --vitrine-schatten-hoch: var(--shadow-2);
+  --vitrine-glanz: rgba(255, 255, 255, 0.16);  /* Glanz auf dem Glas */
+  --vitrine-lampe: rgba(255, 255, 255, 0.6);   /* Licht auf dem Passepartout */
+}
+@media not print {
+  :root[data-theme="dark"] {
+    --vitrine-kante: rgba(244, 242, 238, 0.24);
+    --vitrine-kante-hoch: rgba(244, 242, 238, 0.42);
+    --vitrine-licht: rgba(244, 242, 238, 0.14);
+    --vitrine-schatten-hoch: var(--shadow-1);
+    --vitrine-glanz: rgba(244, 242, 238, 0.1);
+    --vitrine-lampe: rgba(244, 242, 238, 0.055);
+  }
+}
+
+@media screen {
+
+  /* ---------- Der Saal: woran sich Raster und Karten messen ----------
+     Massgeblich ist die Breite des Satzspiegels, nicht die des Fensters (eine klassische Bildlaufleiste nimmt
+     15 bis 17 px). Der Behaelter des Rasters traegt die Abfrage, damit auch das Raster selbst ihr folgen kann.
+     Ein Browser ohne Container-Abfragen behaelt das Raster der Grundschicht mit stehenden Karten. */
+  .container:has(> .zert-raster) { container: zert-saal / inline-size; }
+
+  /* ---------- Die Karte, stehend: Rahmen oben, Datenblatt darunter ---------- */
+
+  /* Der Rahmen: das Passepartout hinter Glas. Immer dieselbe Form, gleich welches Format die Urkunde hat --
+     in einer Reihe stehen so alle Titel auf einer Hoehe, untereinander haben alle Rahmen denselben Takt. */
+  .zert-bild {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    aspect-ratio: 1 / 1;
+    padding: var(--pad-card);
+    --zert-platz: 100%;   /* Hoehe, die dem Blatt zusteht; im quadratischen Rahmen ist das seine Breite */
+    --arm: 8px;           /* Schnittmarken: Laenge und Abstand zur Ecke wie im Seitenkopf */
+    --luft: 4px;
+  }
+  /* Licht auf dem Passepartout und Glanz auf dem Glas: beide folgen dem Zeiger (--vx, --vy aus js/vitrine.js)
+     und stehen nur, solange er ueber dem Rahmen ist. Ohne feinen Zeiger gibt es sie nicht. */
+  .zert-bild::before, .zert-bild::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity var(--t-mittel) var(--ease);
+  }
+  .zert-bild::before {
+    z-index: 0;
+    /* der Lichtkreis ist so gross wie 60 % des Rahmens, gleich wo der Zeiger steht */
+    background: radial-gradient(ellipse 60% 60% at calc(var(--vx, 0.5) * 100%) calc(var(--vy, 0.5) * 100%), var(--vitrine-lampe), transparent);
+  }
+  .zert-bild::after {
+    z-index: 2;
+    /* ein schraeges Lichtband, 2,5-mal so breit wie der Rahmen; seine Mitte steht unter dem Zeiger */
+    background: linear-gradient(105deg, transparent 40%, var(--vitrine-glanz) 50%, transparent 60%) no-repeat;
+    background-size: 250% 100%;
+    background-position: calc((1.25 - var(--vx, 0.5)) / 1.5 * 100%) 0;
+  }
+  .zert-bild.ist-im-licht::before, .zert-bild.ist-im-licht::after { opacity: 1; }
+  /* mit der Tastatur: das Licht steht in der Mitte des Rahmens (ohne Glanz -- ein Lichtband, das stillsteht, waere ein Fleck) */
+  .zert-bild:focus-visible:not(.ist-im-licht)::before { --vx: 0.5; --vy: 0.5; opacity: 1; }
+
+  /* Das Blatt. Breite: die des Rahmens, hoechstens 530 px (die halbe Pixelbreite der kleinsten Datei -- so wird
+     auch bei doppelter Pixeldichte nichts hochgerechnet), und nie hoeher als der Rahmen (--zert-v = Breite durch
+     Hoehe der Datei, setzt js/vitrine.js aus den Bildmassen; ohne Skript gilt 1, das passt fuer Quadrat und Quer).
+     Papierkante: eine Linie genau um das Blatt, nachts oben heller (das Licht kommt von oben), dazu der leichte
+     Schatten der Seite. Solange die Datei noch laedt (das Bild laedt erst nahe am Fenster), steht das Blatt im Ton
+     der Rahmen da -- nie als leerer weisser Kasten; die Urkunde deckt den Ton, sobald sie da ist. */
+  .zert-blatt {
+    position: relative;
+    z-index: 1;
+    display: block;
+    flex: 0 0 auto;
+    background: var(--panel-2);
+    width: min(100%, 530px, calc(var(--zert-platz) * var(--zert-v, 1)));
+    box-shadow: 0 -1px 0 0 var(--vitrine-licht), 0 0 0 1px var(--vitrine-kante), var(--vitrine-schatten);
+    transition: box-shadow var(--t-mittel) var(--ease);
+  }
+  .zert-bild .zert-blatt img, .zert-bild:hover .zert-blatt img { width: 100%; height: auto; transform: none; box-shadow: none; transition: none; }
+  /* Unter Glas bewegt sich nichts: im Hover und im Fokus hebt sich das Blatt allein durch Licht. Den Hover gibt es
+     nur, wo ein Zeiger schweben kann -- unter dem Finger bliebe die zuletzt getippte Karte sonst gehoben stehen. */
+  @media (hover: hover) {
+    .zert-bild:hover .zert-blatt { box-shadow: 0 -1px 0 0 var(--vitrine-licht), 0 0 0 1px var(--vitrine-kante-hoch), var(--vitrine-schatten-hoch); }
+  }
+  .zert-bild:focus-visible .zert-blatt { box-shadow: 0 -1px 0 0 var(--vitrine-licht), 0 0 0 1px var(--vitrine-kante-hoch), var(--vitrine-schatten-hoch); }
+  /* Schnittmarken an den vier Ecken des Blatts, auf der Linie seiner Papierkante: je ein Strich nach aussen in
+     jeder Richtung. Jede Marke ist eine eigene Lage aus ganzen Bildpunkten. */
+  .zert-blatt::before, .vitrine-blatt::before {
+    --m: var(--marke, var(--border-2));
+    --d: calc(var(--arm) + var(--luft) - 1px);
+    content: "";
+    position: absolute;
+    inset: calc(-1 * (var(--arm) + var(--luft)));
+    pointer-events: none;
+    background:
+      linear-gradient(var(--m), var(--m)) left 0 top var(--d) / var(--arm) 1px no-repeat,
+      linear-gradient(var(--m), var(--m)) left var(--d) top 0 / 1px var(--arm) no-repeat,
+      linear-gradient(var(--m), var(--m)) right 0 top var(--d) / var(--arm) 1px no-repeat,
+      linear-gradient(var(--m), var(--m)) right var(--d) top 0 / 1px var(--arm) no-repeat,
+      linear-gradient(var(--m), var(--m)) left 0 bottom var(--d) / var(--arm) 1px no-repeat,
+      linear-gradient(var(--m), var(--m)) left var(--d) bottom 0 / 1px var(--arm) no-repeat,
+      linear-gradient(var(--m), var(--m)) right 0 bottom var(--d) / var(--arm) 1px no-repeat,
+      linear-gradient(var(--m), var(--m)) right var(--d) bottom 0 / 1px var(--arm) no-repeat;
+  }
+
+  /* ---------- Das Datenblatt ---------- */
+
+  /* Der Textblock misst sich selbst: ab 352 px Satzbreite (eine 400 px breite Karte) stehen Auszeichnung und Wert
+     nebeneinander. */
+  .zert-text {
+    --zi: var(--pad-card);   /* Innenabstand; --zix der seitliche, wo er abweicht */
+    --zix: var(--zi);
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 0;
+    min-width: 0;
+    padding: var(--zi) var(--zix);
+    container: zert-text / inline-size;
+  }
+  .zert-label { align-self: flex-start; }
+  /* Tafelnummer: jede Urkunde zaehlt in ihrer Reihe, rechts auf der Zeile des Ausstellers -- dieselbe Zahl, die der
+     Betrachter beim Blaettern zeigt. Nur zum Sehen (die Reihenfolge lesen Vorleser aus dem Dokument); der Auszug
+     ist keine Urkunde und zaehlt nicht. */
+  .zert-raster { counter-reset: zert; }
+  .zert:not(.zert-breit) { counter-increment: zert; }
+  .zert:not(.zert-breit) > .zert-text > .zert-label { max-width: calc(100% - 3em); }
+  .zert:not(.zert-breit) > .zert-text::after {
+    content: counter(zert, decimal-leading-zero) / "";
+    position: absolute;
+    top: var(--zi);
+    right: var(--zix);
+    margin-right: calc(-1 * var(--label-ls));   /* die Sperrung haengt hinter der letzten Ziffer: die Zahl endet auf der Linie */
+    font-family: var(--mono);
+    font-size: var(--fs-label);
+    font-weight: 600;
+    letter-spacing: var(--label-ls);
+    line-height: var(--lh-body);
+    color: var(--muted);
+  }
+  /* Titel der Urkunde in der Serife, wie jeder Titel, der einen Block traegt */
+  .zert-text h2 { font-family: var(--serif); font-weight: 500; font-size: var(--fs-h3); line-height: var(--lh-h3); letter-spacing: var(--ls-h3); }
+  .zert-text h2, .zert-text h3 { margin-bottom: 20px; }
+  /* Zeilen mit Haarlinie. Schmal: die Auszeichnung in Mono ueber ihrem Wert. */
+  .zert-meta { grid-template-columns: minmax(0, 1fr); gap: 0; line-height: var(--lh-small); }
+  .zert-meta dt {
+    padding: var(--s-3) 0 0;
+    border-top: 1px solid var(--border);
+    font-family: var(--mono);
+    font-size: var(--fs-label);
+    font-weight: 600;
+    letter-spacing: var(--label-ls);
+    text-transform: uppercase;
+  }
+  /* Werte: kein einzelnes Wort allein in der letzten Zeile. Die Ziffern laufen wie im Lesetext -- die Werte sind
+     Saetze und Namen (ein Betrag mit Waehrungszeichen, ein ausgeschriebenes Datum), keine Zahlenspalte; mit
+     Tabellenziffern stehen die Einsen darin mit Luecke. */
+  .zert-meta dd { margin: 0; padding: 2px 0 var(--s-3); text-wrap: pretty; font-variant-numeric: normal; }
+  /* Breit: links die Auszeichnung, rechts der Wert. Die Spalte der Auszeichnungen ist in jeder Karte gleich breit
+     (das laengste Wort, "Ausgestellt" / "Certificate", braucht 6,25rem). Die Auszeichnung (11 px) steht auf der
+     Grundlinie der ersten Zeile ihres Werts (15 px): ein unsichtbares Zeichen in der Schrift des Werts gibt ihrer
+     Zeile dessen Hoehe und Grundlinie. */
+  @container zert-text (width >= 352px) {
+    .zert-meta { grid-template-columns: minmax(6.25rem, max-content) minmax(0, 1fr); }
+    .zert-meta dt, .zert-meta dd { padding: 10px 0; border-top: 1px solid var(--border); }
+    .zert-meta dt { padding-right: var(--s-4); line-height: 1; }
+    .zert-meta dt::before { content: "\200B"; font-family: var(--sans); font-size: var(--fs-small); font-weight: 400; letter-spacing: 0; line-height: var(--lh-small); }
+  }
+
+  /* ---------- Der Auszug unter "Nachweise": ausdruecklich keine Urkunde ----------
+     Kein Passepartout, kein Glas, keine Marken: das Bild liegt blank auf der Karte, hoechstens 576 px breit
+     (die halbe Pixelbreite der Datei), und der Titel bleibt in der Grotesk. */
+  .zert-breit { max-width: none; }
+  .zert-breit .zert-bild { aspect-ratio: auto; background: none; }
+  .zert-breit .zert-bild::before, .zert-breit .zert-bild::after, .zert-breit .zert-blatt::before { content: none; }
+  .zert-breit .zert-blatt { width: min(100%, 576px); box-shadow: 0 0 0 1px var(--vitrine-kante), var(--vitrine-schatten); }
+  @media (hover: hover) {
+    .zert-breit .zert-bild:hover .zert-blatt { box-shadow: 0 0 0 1px var(--vitrine-kante-hoch), var(--vitrine-schatten-hoch); }
+  }
+  .zert-breit .zert-bild:focus-visible .zert-blatt { box-shadow: 0 0 0 1px var(--vitrine-kante-hoch), var(--vitrine-schatten-hoch); }
+
+  /* ---------- Raster und Kartenform nach der Breite des Saals ---------- */
+
+  /* Bis 600 px: eine Tafel je Reihe, Rahmen quadratisch, hoechstens 480 px hoch (ueber 480 px Breite waechst der
+     Rahmen nur noch in die Breite -- sonst wuerde eine Karte hoeher als ein Handy quer). */
+  @container zert-saal (width < 600px) {
+    .zert:not(.zert-breit) .zert-bild { max-height: 480px; --zert-platz: min(100%, 480px - 2 * var(--pad-card)); }
+  }
+  /* Ab 600 px: mehr Passepartout, die Marken in voller Groesse */
+  @container zert-saal (width >= 600px) {
+    .zert-bild { padding: var(--s-6); --arm: 12px; --luft: 6px; }
+    .zert-breit .zert-bild { padding: var(--pad-card); }
+  }
+
+  /* 600 bis 840 px: eine Tafel je Reihe. Der Rahmen bleibt 480 px hoch und wird breiter, das Blatt passt sich seiner
+     Hoehe an; darunter links Aussteller und Titel, rechts das Datenblatt. Der Auszug haelt diese Form bis 1000 px. */
+  @container zert-saal (600px <= width < 840px) {
+    .zert-raster { grid-template-columns: minmax(0, 1fr); }
+    .zert:not(.zert-breit) .zert-bild { aspect-ratio: auto; height: 480px; --zert-platz: calc(480px - 2 * var(--s-6)); }
+    .zert:not(.zert-breit) > .zert-text { --zi: var(--s-6); display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 8fr); grid-template-rows: auto 1fr; column-gap: var(--s-6); }
+    /* die Tafelnummer endet hier auf der rechten Kante der linken Spalte (5 von 13 Teilen der Satzbreite) */
+    .zert:not(.zert-breit) > .zert-text::after { right: auto; left: calc(var(--zix) + (100% - 2 * var(--zix) - var(--s-6)) * 5 / 13); margin-right: 0; transform: translateX(calc(-100% + var(--label-ls))); }
+    .zert:not(.zert-breit) > .zert-text > .zert-label { grid-area: 1 / 1; }
+    .zert:not(.zert-breit) > .zert-text > h2 { grid-area: 2 / 1; margin-bottom: 0; }
+    .zert:not(.zert-breit) > .zert-text > .zert-meta { grid-area: 1 / 2 / span 2; align-self: start; }
+  }
+  @container zert-saal (600px <= width < 1000px) {
+    .zert-breit > .zert-text { --zi: var(--s-6); display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 8fr); grid-template-rows: auto 1fr; column-gap: var(--s-6); }
+    .zert-breit > .zert-text > .zert-label { grid-area: 1 / 1; }
+    .zert-breit > .zert-text > h3 { grid-area: 2 / 1; margin-bottom: 0; }
+    .zert-breit > .zert-text > .zert-meta { grid-area: 1 / 2 / span 2; align-self: start; }
+  }
+
+  /* 840 bis 1068 px: eine Zeile je Urkunde -- links der Rahmen, rechts das Datenblatt, der Titel oben, die
+     Angaben am Fuss. Die Hoehe gibt der Rahmen, nicht die Zahl der Angaben: keine Karte steht mit leerem
+     Feld neben einer laengeren. */
+  @container zert-saal (840px <= width < 1068px) {
+    .zert-raster { grid-template-columns: minmax(0, 1fr); }
+    .zert:not(.zert-breit) { flex-direction: row; }
+    .zert:not(.zert-breit) .zert-bild { flex: 0 0 clamp(360px, 46cqw, 432px); }
+  }
+  /* Der Auszug liegt ab 1000 px quer: links das Bild, rechts das Datenblatt */
+  @container zert-saal (width >= 1000px) {
+    .zert-breit { flex-direction: row; }
+    .zert-breit .zert-bild { flex: 0 0 min(576px + 2 * var(--pad-card), 54%); }
+  }
+
+  /* Ab 1068 px: drei Spalten. Die letzte Reihe ist immer voll: bleiben zwei Urkunden uebrig, teilen sie sich die
+     Reihe als Zeilen -- ihre Rahmen stehen unter der ersten und der dritten Spalte, die Datenblaetter treffen sich
+     in der Mitte; bleibt eine uebrig, nimmt sie die ganze Reihe.
+     Der Abstand der Reihen sitzt als Rand an den Karten ab der vierten (nicht als Zeilenabstand des Rasters): so
+     koennen sich die stehenden Karten einer Reihe ihre Zeilen ohne Luecken teilen (unten). */
+  @container zert-saal (width >= 1068px) {
+    .zert-raster { grid-template-columns: repeat(6, minmax(0, 1fr)); row-gap: 0; }
+    .zert-raster > .zert { grid-column: span 2; }
+    .zert-raster > .zert:nth-child(n+4) { margin-top: var(--s-5); }
+    .zert-raster > .zert:is(:nth-child(3n+1):nth-last-child(2), :nth-child(3n+2):last-child) { grid-column: span 3; }
+    .zert-raster > .zert:nth-child(3n+1):last-child { grid-column: 1 / -1; }
+    .zert-raster > .zert:is(:nth-child(3n+1):nth-last-child(2), :nth-child(3n+1):last-child) { flex-direction: row; }
+    .zert-raster > .zert:nth-child(3n+2):last-child { flex-direction: row-reverse; }
+    /* der Rahmen einer Zeile ist so breit wie der einer Spalte darueber (Spalte ohne die zwei Randlinien der Karte) */
+    .zert-raster > .zert:not(.zert-breit):is(:nth-child(3n+1):nth-last-child(2), :nth-child(3n+2):last-child, :nth-child(3n+1):last-child) > .zert-bild { flex: 0 0 calc((100cqw - 2 * var(--s-5)) / 3 - 2px); }
+  }
+
+  /* Jede Zeile: die Linie steht zwischen Rahmen und Datenblatt, die Angaben am Fuss */
+  @container zert-saal (width >= 1000px) {
+    .zert-breit > .zert-text { --zi: var(--s-6); border-top: 0; border-left: 1px solid var(--border); }
+    .zert-breit > .zert-text > .zert-meta { margin-top: auto; }
+  }
+  @container zert-saal (840px <= width < 1068px) {
+    .zert:not(.zert-breit) > .zert-text { --zi: var(--s-6); border-top: 0; border-left: 1px solid var(--border); }
+    .zert:not(.zert-breit) > .zert-text > .zert-meta { margin-top: auto; }
+  }
+  @container zert-saal (width >= 1068px) {
+    .zert-raster > .zert:is(:nth-child(3n+1):nth-last-child(2), :nth-child(3n+1):last-child) > .zert-text { border-top: 0; border-left: 1px solid var(--border); }
+    .zert-raster > .zert:nth-child(3n+2):last-child > .zert-text { border-top: 0; border-right: 1px solid var(--border); }
+    .zert-raster > .zert:is(:nth-child(3n+1):nth-last-child(2), :nth-child(3n+2):last-child, :nth-child(3n+1):last-child) > .zert-text > .zert-meta { margin-top: auto; }
+  }
+  /* Im schmalsten Saal mit drei Spalten bleiben den beiden Datenblaettern der Mitte je 184 px: mit 20 statt 24 px
+     Innenabstand steht auch das laengste ausgeschriebene Datum noch in einer Zeile, beide Blaetter bleiben gleich
+     hoch. */
+  @container zert-saal (1068px <= width < 1160px) {
+    .zert-raster > .zert:is(:nth-child(3n+1):nth-last-child(2), :nth-child(3n+2):last-child) > .zert-text { --zix: 20px; }
+  }
+
+  /* Stehende Karten einer Reihe sind ein Blatt mit gemeinsamen Zeilen: Rahmen, Aussteller, Titel und jede Angabe
+     liegen ueber alle Karten auf einer Hoehe, die Haarlinien laufen durch. Jede Karte reicht ihre Zeilen an Textblock
+     und Liste weiter (subgrid). Platz ist fuer sechs Angaben je Urkunde; leere Zeilen haben keine Hoehe. Schmal
+     braucht eine Angabe zwei Zeilen (Auszeichnung, Wert), breit eine. Der Textblock ist hier kein Messbehaelter
+     (ein Behaelter kann keine Zeilen erben): die Form der Liste folgt der Breite des Saals -- 1254 px Saal sind
+     402 px Karte und 352 px Satzbreite, dieselbe Schwelle wie oben. */
+  @supports (grid-template-rows: subgrid) {
+    @container zert-saal (width >= 1068px) {
+      .zert-raster > .zert { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: subgrid; grid-row: span 15; }
+      .zert-raster > .zert > .zert-text { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: subgrid; grid-row: span 14; container-type: normal; }
+      .zert-raster > .zert > .zert-text > .zert-label { justify-self: start; }
+      .zert-raster > .zert > .zert-text > .zert-meta { grid-template-rows: subgrid; grid-row: span 12; }
+      /* die Zeilen der letzten Reihe bleiben fuer sich */
+      .zert-raster > .zert:is(:nth-child(3n+1):nth-last-child(2), :nth-child(3n+2):last-child, :nth-child(3n+1):last-child) { display: flex; grid-row: auto; }
+      .zert-raster > .zert:is(:nth-child(3n+1):nth-last-child(2), :nth-child(3n+2):last-child, :nth-child(3n+1):last-child) > .zert-text { display: flex; grid-row: auto; container-type: inline-size; }
+      .zert-raster > .zert:is(:nth-child(3n+1):nth-last-child(2), :nth-child(3n+2):last-child, :nth-child(3n+1):last-child) > .zert-text > .zert-meta { grid-template-rows: none; grid-row: auto; }
+    }
+    @container zert-saal (width >= 1254px) {
+      .zert-raster > .zert:not(:is(:nth-child(3n+1):nth-last-child(2), :nth-child(3n+2):last-child, :nth-child(3n+1):last-child)) { grid-row: span 9; }
+      .zert-raster > .zert:not(:is(:nth-child(3n+1):nth-last-child(2), :nth-child(3n+2):last-child, :nth-child(3n+1):last-child)) > .zert-text { grid-row: span 8; }
+      .zert-raster > .zert:not(:is(:nth-child(3n+1):nth-last-child(2), :nth-child(3n+2):last-child, :nth-child(3n+1):last-child)) > .zert-text > .zert-meta { grid-row: span 6; grid-template-columns: minmax(6.25rem, max-content) minmax(0, 1fr); }
+      .zert-raster > .zert:not(:is(:nth-child(3n+1):nth-last-child(2), :nth-child(3n+2):last-child, :nth-child(3n+1):last-child)) .zert-meta :is(dt, dd) { padding: 10px 0; border-top: 1px solid var(--border); }
+      .zert-raster > .zert:not(:is(:nth-child(3n+1):nth-last-child(2), :nth-child(3n+2):last-child, :nth-child(3n+1):last-child)) .zert-meta dt { padding-right: var(--s-4); line-height: 1; }
+      .zert-raster > .zert:not(:is(:nth-child(3n+1):nth-last-child(2), :nth-child(3n+2):last-child, :nth-child(3n+1):last-child)) .zert-meta dt::before { content: "\200B"; font-family: var(--sans); font-size: var(--fs-small); font-weight: 400; letter-spacing: 0; line-height: var(--lh-small); }
+    }
+  }
+
+  /* ---------- Der Betrachter (js/vitrine.js) ----------
+     Ein eigener Raum ueber der Seite: immer Nacht, auch am Tag -- vier der fuenf Urkunden sind dunkel und stehen
+     dort am besten, die silberne leuchtet. Der Grund schliesst sich in drei Blenden, die mittlere zuerst; das Blatt
+     kommt von seinem Platz in der Karte (Skript). Der Kopf liegt genau ueber der Kopfzeile der Seite: Schliessen am
+     Platz des Menueknopfs, der Takt der drei Balken am Platz des Zeichens, solange die volle Datei laedt. */
+  /* Die Seite dahinter steht, solange der Betrachter offen ist (Skript): ihr Rollbalken geht mit dem ersten Bild
+     des Oeffnens und kommt nach dem letzten des Schliessens. Den Platz, den er hatte, haelt ein Innenabstand frei;
+     was am Fenster selbst haengt (die Fragen-Blase), rueckt um dasselbe Mass ein -- nichts springt zur Seite. */
+  html.vitrine-offen { overflow: hidden; padding-right: var(--vitrine-rand, 0px); scroll-behavior: auto; }
+  html.vitrine-offen .helper { margin-right: var(--vitrine-rand, 0px); }
+
+  /* Die Farben des Raums sind die Nachtwerte der Seite: das Skript gibt ihm die Klasse .nachtfarben
+     (css/feinschliff.css, Teil Grund), auch am Tag. Hier stehen nur die Werte, die der Raum selbst hat -- die Papierkante
+     und die Lichtkante des Blatts wie nachts in den Karten. */
+  .vitrine {
+    --vitrine-kante: rgba(244, 242, 238, 0.24); --vitrine-licht: rgba(244, 242, 238, 0.14);
+    --arm: 12px; --luft: 6px;
+    --vitrine-seite: max(48px, env(safe-area-inset-left), env(safe-area-inset-right));
+    color-scheme: dark;
+    /* So breit wie das Fenster (100vw), nicht wie der Satz der Seite: wo ein Browser den Rollbalken nicht sofort
+       freigibt, steht der Raum trotzdem von Kante zu Kante, und Kreuz und Blatt halten ihren Platz. */
+    position: fixed;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: 100vw;
+    z-index: 250;   /* ueber der Fragen-Blase (200), unter dem Sprunglink (300) */
+    display: grid;
+    grid-template-rows: var(--header-h) minmax(0, 1fr) auto;
+    color: var(--text);
+    touch-action: none;
+    overscroll-behavior: contain;
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+  }
+  .vitrine[hidden] { display: none; }
+  .vitrine:focus { outline: none; }   /* den Fokus bekommt der Raum nur beim Oeffnen -- ohne Rahmen */
+
+  /* Drei Blenden: jede ein Drittel breit und um einen Bildpunkt ueberlappend (keine Fuge bei krummen Breiten).
+     Sie steigen von unten; die aeusseren folgen der mittleren 70 ms spaeter. Zu gehen sie schneller, als sie kommen. */
+  .vitrine-blenden { position: absolute; inset: 0; overflow: hidden; }
+  .vitrine-blenden i {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: calc(100% / 3 + 1px);
+    background: var(--bg);
+    transform: scaleY(0);
+    transform-origin: 50% 100%;
+    transition: transform var(--t-mittel) var(--ease-in) var(--vitrine-nach, 0s);
+  }
+  .vitrine-blenden i:nth-child(1) { left: 0; --vitrine-nach: 70ms; }
+  .vitrine-blenden i:nth-child(2) { left: calc(100% / 3); }
+  .vitrine-blenden i:nth-child(3) { left: calc(200% / 3); --vitrine-nach: 70ms; }
+  .vitrine.ist-offen .vitrine-blenden i { transform: none; transition: transform var(--t-feld) var(--ease-out) var(--vitrine-nach, 0s); }
+
+  /* Kopf und Fuss: erscheinen, wenn der Raum steht, und gehen zuerst */
+  .vitrine-kopf, .vitrine-fuss { position: relative; z-index: 1; opacity: 0; transition: opacity var(--t-kurz) var(--ease-in); }
+  .vitrine.ist-offen .vitrine-kopf, .vitrine.ist-offen .vitrine-fuss { opacity: 1; transition: opacity var(--t-mittel) var(--ease-out) var(--t-kurz); }
+  .vitrine-kopf { border-bottom: 1px solid var(--border); }
+  .vitrine-fuss { border-top: 1px solid var(--border); }
+  .vitrine-innen { max-width: 1860px; margin: 0 auto; padding: 0 var(--vitrine-seite); }
+  .vitrine-kopf .vitrine-innen { display: flex; align-items: center; justify-content: space-between; height: 100%; }
+
+  /* Der Takt: das Zeichen in der Groesse der Kopfzeile (26 px, Balken 2 : 3 : 2, Balken zu Luecke 2 : 1), als
+     Raender gezeichnet, damit das Kontrastdesign es behaelt. Es schlaegt wie ueberall, wo die Seite wartet: ein
+     Schlag dauert zweimal die lange Dauer, die Mitte fuehrt, die aeusseren folgen 70 ms spaeter. Bei reduzierter
+     Bewegung steht es still. */
+  .vitrine-takt { display: flex; align-items: center; gap: 2.6px; width: 26px; height: 26px; padding: 0 2.6px; opacity: 0; transition: opacity var(--t-kurz) var(--ease); }
+  .vitrine-takt i { flex: 0 0 auto; width: 0; height: 56%; border-left: 5.2px solid currentColor; }
+  .vitrine-takt i:nth-child(2) { height: 84%; }
+  /* Er steht am Platz des Zeichens, solange schon ein Bild auf dem Blatt liegt (das der Karte) -- und mitten auf dem
+     Blatt, solange es noch leer ist: dort sieht der Besucher hin. Nie an beiden Stellen zugleich. */
+  .vitrine-takt-blatt { position: absolute; left: 50%; top: 50%; margin: -13px 0 0 -13px; pointer-events: none; }
+  .vitrine.ist-am-laden:not(.ist-leer) .vitrine-kopf .vitrine-takt, .vitrine.ist-am-laden.ist-leer .vitrine-takt-blatt { opacity: 1; }
+  .vitrine.ist-am-laden .vitrine-takt i { animation: vitrine-takt calc(var(--t-lang) * 2) ease-in-out 70ms infinite; }
+  .vitrine.ist-am-laden .vitrine-takt i:nth-child(2) { animation-delay: 0s; }
+  .vitrine.ist-leer .vitrine-bild:not(.ist-voll) { visibility: hidden; }   /* ein Bild ohne Daten zeigt nichts, auch keinen Ersatztext */
+
+  /* Bedienung: Zeichen aus Linien auf 44 px grossen Flaechen */
+  .vitrine-knopf {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    background: none;
+    border: 0;
+    border-radius: var(--r-sm);
+    color: var(--text);
+    cursor: pointer;
+    transition: background var(--t-kurz) var(--ease), opacity var(--t-kurz) var(--ease), transform var(--t-kurz) var(--ease);
+  }
+  .vitrine-knopf svg { display: block; width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: square; }
+  .vitrine-knopf:hover { background: var(--wash-2); }
+  .vitrine-knopf:focus-visible { outline-offset: -4px; }   /* der Ring bleibt in der Flaeche des Knopfs */
+  .vitrine-knopf:active { transform: scale(0.98); transition-duration: 0.08s; }
+  .vitrine-knopf[aria-disabled="true"] { opacity: 0.32; background: none; transform: none; cursor: default; }
+  .vitrine-zu { margin-right: -16px; }   /* das Kreuz endet auf der Kante des Satzspiegels, wie die Balken des Menueknopfs darunter */
+
+  /* Buehne und Blatt. Die Buehne schneidet ab, was vergroessert ueber sie hinausgeht; nur im Flug zwischen Karte und
+     Raum (Oeffnen, Schliessen) nicht. Lage und Groesse des Blatts setzt das Skript. */
+  .vitrine-buehne { position: relative; z-index: 2; overflow: hidden; }
+  .vitrine.ist-im-flug .vitrine-buehne { overflow: visible; }
+  .vitrine-blatt {
+    position: absolute;
+    transform-origin: 50% 50%;
+    box-shadow: 0 -1px 0 0 var(--vitrine-licht), 0 0 0 1px var(--vitrine-kante);
+    cursor: zoom-in;
+  }
+  .vitrine.ist-gross .vitrine-blatt { cursor: grab; }
+  .vitrine.ist-am-ziehen .vitrine-blatt { cursor: grabbing; }
+  .vitrine-blatt.ist-abbild { pointer-events: none; }
+  /* die Schnittmarken gehoeren zum Raum: sie kommen und gehen mit Kopf und Fuss, nicht mit dem fliegenden Blatt */
+  .vitrine-blatt::before { opacity: 0; transition: opacity var(--t-kurz) var(--ease-in); }
+  .vitrine.ist-offen .vitrine-blatt::before { opacity: 1; transition: opacity var(--t-mittel) var(--ease-out) var(--t-kurz); }
+  /* Im Raum liegt das Blatt frei zum Lesen: kein Glas, kein Glanz darueber -- das Glas gehoert zu den Karten. */
+  /* der Auszug: keine Urkunde -- ohne Marken, der Titel in der Grotesk wie auf seiner Karte */
+  .vitrine.ist-auszug .vitrine-blatt::before { content: none; }
+  .vitrine.ist-auszug .vitrine-titel { font-family: var(--sans); font-weight: 800; font-size: var(--fs-h4); line-height: var(--lh-h4); letter-spacing: var(--ls-h4); }
+  .vitrine-bild { position: absolute; inset: 0; display: block; width: 100%; height: 100%; max-width: none; -webkit-user-drag: none; }
+  .vitrine-bild.ist-voll { animation: vitrine-scharf var(--t-kurz) var(--ease-out); }   /* die volle Datei blendet ueber die kleine */
+
+  /* Fuss: links Aussteller und Titel der Karte, in der Mitte Blaettern mit Zaehler, rechts Vergroessern */
+  .vitrine-fuss .vitrine-innen {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    align-items: center;
+    column-gap: var(--s-5);
+    min-height: var(--header-h);
+    padding-top: var(--s-3);
+    padding-bottom: max(var(--s-3), env(safe-area-inset-bottom));
+  }
+  .vitrine-legende { display: flex; flex-direction: column; min-width: 0; }
+  .vitrine-marke { font-family: var(--mono); font-size: var(--fs-label); font-weight: 600; letter-spacing: var(--label-ls); text-transform: uppercase; font-variant-ligatures: none; }
+  .vitrine-titel { font-family: var(--serif); font-weight: 500; font-size: var(--fs-h3); line-height: var(--lh-h3); letter-spacing: var(--ls-h3); font-variant-numeric: lining-nums; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  .vitrine-blaettern { grid-column: 2; display: flex; align-items: center; }
+  .vitrine-blaettern[hidden] { display: none; }
+  /* der Zaehler haelt Abstand zu den Pfeilen: ihr Fokusring und ihre Hover-Flaeche beruehren die Ziffern nicht */
+  .vitrine-zaehler { padding: 0 var(--s-2); font-family: var(--mono); font-size: var(--fs-caption); letter-spacing: var(--ls-wide); font-variant-numeric: tabular-nums; text-align: center; color: var(--muted); transition: opacity var(--t-kurz) var(--ease); }
+  .vitrine-lupe { grid-column: 3; display: flex; justify-self: end; margin-right: -15px; }   /* das Plus endet auf der Kante des Satzspiegels */
+
+  /* Breit: der Fuss ist so hoch wie der Kopf -- die Buehne steht genau in der Mitte des Fensters, die Legende in
+     der Mitte ihres Streifens. */
+  @media (min-width: 721px) {
+    .vitrine { grid-template-rows: var(--header-h) minmax(0, 1fr) var(--header-h); }
+    .vitrine-fuss .vitrine-innen { height: 100%; min-height: 0; padding-top: 0; padding-bottom: 0; }
+  }
+  /* Schmal: die Legende in voller Breite, darunter links Blaettern (der Pfeil beginnt auf der Kante des Satzspiegels),
+     rechts Vergroessern. Der Seitenrand folgt dem der Kopfzeile (20 px bis 560 px). */
+  @media (max-width: 720px) {
+    .vitrine-fuss .vitrine-innen { grid-template-columns: minmax(0, 1fr) auto; row-gap: var(--s-1); }
+    .vitrine-legende { grid-column: 1 / -1; }
+    .vitrine-blaettern { grid-column: 1; justify-self: start; margin-left: -18px; }
+    .vitrine-lupe { grid-column: 2; }
+  }
+  @media (max-width: 560px) {
+    .vitrine { --vitrine-seite: max(20px, env(safe-area-inset-left), env(safe-area-inset-right)); }
+  }
+  /* Eng (schmales oder flaches Fenster, Skript): das Blatt steht schmal auf den Kanten des Satzspiegels (20 px),
+     flach 16 px unter dem Kopf und ueber dem Fuss; die Marken sind kleiner und bleiben frei von Rand und Linien */
+  .vitrine.ist-eng { --arm: 8px; --luft: 4px; }
+  /* Flach und schmal zugleich (ein kleines Fenster hochkant): Kopf und Fuss geben der Urkunde Hoehe ab */
+  @media (max-height: 520px) {
+    .vitrine { grid-template-rows: 56px minmax(0, 1fr) auto; }
+    .vitrine-fuss .vitrine-innen { height: auto; min-height: 56px; padding-top: var(--s-1); padding-bottom: max(var(--s-1), env(safe-area-inset-bottom)); }
+  }
+
+  /* ---------- Der niedrige Raum (Skript: .ist-niedrig) ----------
+     Handy quer, flaches Fenster: Kopf und Fuss wuerden der Urkunde die Hoehe nehmen, die sie hier am noetigsten
+     braucht -- sie stuende kleiner da als in ihrer Karte. Die Bedienung tritt deshalb an die Seiten, jedes Stueck in
+     der Ecke, in der es auch im hohen Raum steht: oben links der Takt, oben rechts das Kreuz, unten links Legende
+     und Zaehler, unten rechts die Lupe; die Pfeile stehen auf halber Hoehe links und rechts. Das Blatt bekommt die
+     ganze Hoehe. Die Buehne reicht von Seitenstreifen zu Seitenstreifen (Seitenrand, Knopf, 12 px Luft) und
+     schneidet dort ab, was vergroessert ueber sie hinausgeht: die Knoepfe stehen immer auf dem Grund des Raums. */
+  .vitrine.ist-niedrig {
+    --vitrine-seite: max(20px, env(safe-area-inset-left), env(safe-area-inset-right));
+    --vitrine-unten: max(16px, env(safe-area-inset-bottom));
+    grid-template-columns: calc(var(--vitrine-seite) + 40px) minmax(0, 1fr) calc(var(--vitrine-seite) + 40px);
+    grid-template-rows: minmax(0, 1fr);
+  }
+  .vitrine.ist-niedrig .vitrine-buehne { grid-area: 1 / 2; }
+  .vitrine.ist-niedrig .vitrine-kopf, .vitrine.ist-niedrig .vitrine-fuss { position: absolute; inset: 0; z-index: 3; border: 0; pointer-events: none; }
+  .vitrine.ist-niedrig .vitrine-innen { display: block; max-width: none; height: auto; min-height: 0; margin: 0; padding: 0; }
+  .vitrine.ist-niedrig .vitrine-blaettern:not([hidden]), .vitrine.ist-niedrig .vitrine-lupe { display: contents; }
+  .vitrine.ist-niedrig .vitrine-knopf { position: absolute; margin: 0; pointer-events: auto; }
+  /* Kreuz, Plus und Minus enden rechts auf dem Seitenrand, die Spitzen der Pfeile stehen auf ihm; oben und unten
+     halten die Zeichen denselben Abstand zur Kante wie zur Seite */
+  .vitrine.ist-niedrig .vitrine-kopf .vitrine-takt { position: absolute; left: var(--vitrine-seite); top: 13px; }
+  .vitrine.ist-niedrig .vitrine-zu { top: 4px; right: calc(var(--vitrine-seite) - 16px); }
+  .vitrine.ist-niedrig .vitrine-vor { top: 50%; left: calc(var(--vitrine-seite) - 18px); margin-top: -22px; }
+  .vitrine.ist-niedrig .vitrine-weiter { top: 50%; right: calc(var(--vitrine-seite) - 18px); margin-top: -22px; }
+  .vitrine.ist-niedrig .vitrine-groesser { right: calc(var(--vitrine-seite) - 15px); bottom: calc(var(--vitrine-unten) + 32px); }
+  .vitrine.ist-niedrig .vitrine-kleiner { right: calc(var(--vitrine-seite) - 15px); bottom: calc(var(--vitrine-unten) - 12px); }
+  .vitrine.ist-niedrig .vitrine-zaehler { position: absolute; left: var(--vitrine-seite); bottom: var(--vitrine-unten); padding: 0; }
+  /* Die Legende steht ueber dem Zaehler und ist so breit, wie neben dem Blatt frei ist (--vitrine-frei, Skript);
+     ihr Titel darf umbrechen. Wo das nicht reicht, tritt sie zurueck (sichtbar -- vorgelesen wird sie weiter). */
+  .vitrine.ist-niedrig .vitrine-legende { position: absolute; left: var(--vitrine-seite); bottom: calc(var(--vitrine-unten) + 32px); width: max-content; max-width: var(--vitrine-frei, 0px); transition: opacity var(--t-kurz) var(--ease); }
+  .vitrine.ist-niedrig.ist-einzeln .vitrine-legende { bottom: var(--vitrine-unten); }
+  /* der Titel eine Stufe kleiner: neben dem Blatt ist er Beischrift, nicht Ueberschrift */
+  .vitrine.ist-niedrig .vitrine-titel { font-size: var(--fs-h4); line-height: var(--lh-h4); letter-spacing: var(--ls-h4); white-space: normal; text-wrap: balance; }
+  .vitrine.ist-niedrig .vitrine-marke { margin-bottom: 2px; }
+  /* zu schmal fuer den Titel: der Aussteller bleibt allein ueber dem Zaehler */
+  .vitrine.ist-niedrig.ist-ohne-titel .vitrine-titel { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .vitrine.ist-niedrig.ist-ohne-titel .vitrine-marke { margin-bottom: 0; }
+  .vitrine.ist-niedrig.ist-ohne-legende .vitrine-legende { width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  /* vergroessert reicht das Blatt bis an die Seitenstreifen: Legende und Zaehler machen ihm Platz */
+  .vitrine.ist-niedrig.ist-gross :is(.vitrine-legende, .vitrine-zaehler) { opacity: 0; }
+  /* knapp: selbst die ganze Hoehe reicht nicht fuer die Groesse der Karte -- die Schnittmarken und ihr Rand weichen */
+  .vitrine.ist-knapp .vitrine-blatt::before { content: none; }
+  /* Ein breites, flaches Fenster am Rechner hat an den Seiten Platz genug: dort steht die Bedienung wieder auf den
+     Linien der Seite (48 px) -- das Kreuz am Platz des Menueknopfs, der Takt am Platz des Zeichens, unten mit
+     demselben Abstand zur Kante wie zur Seite. */
+  @media (min-width: 1024px) {
+    .vitrine.ist-niedrig {
+      --vitrine-seite: max(48px, env(safe-area-inset-left), env(safe-area-inset-right));
+      --vitrine-unten: max(44px, env(safe-area-inset-bottom));
+    }
+    .vitrine.ist-niedrig .vitrine-zu { top: 15px; }
+    .vitrine.ist-niedrig .vitrine-kopf .vitrine-takt { top: 24px; }
+  }
+
+  /* Kontrastdesign: Schatten gibt es dort nicht -- die Papierkante wird eine Linie in der Textfarbe */
+  @media (forced-colors: active) {
+    .zert-blatt, .vitrine-blatt { outline: 1px solid CanvasText; }
+  }
+
+}
+
+@keyframes vitrine-takt { 50% { transform: scaleY(0.4); } }
+@keyframes vitrine-scharf { from { opacity: 0; } }
+
+/* ---------- Druck ----------
+   Gedruckt wird die Fassung der Grundschicht: die Urkunde ohne Rahmenflaeche, zwei Spalten. Die Huelle um das
+   Bild loest sich auf, das Bild steht wieder selbst im Rahmen. Der Betrachter druckt nicht. */
+@media print {
+  .zert-blatt { display: contents; }
+  .zert-bild img { visibility: visible !important; }   /* auch die Urkunde, die gerade im Betrachter liegt */
+  .vitrine { display: none !important; }
+}

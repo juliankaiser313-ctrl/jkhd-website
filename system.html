@@ -43,8 +43,11 @@
   <link rel="alternate" hreflang="x-default" href="https://www.jkhd.de/system.html">
   <link rel="preload" href="assets/fonts/Manrope-variabel.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/PlayfairDisplay-variabel.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="css/fonts.css?v=20261202a">
-  <link rel="stylesheet" href="css/style.css?v=20261202a">
+  <link rel="stylesheet" href="css/fonts.css?v=20261209a">
+  <link rel="stylesheet" href="css/style.css?v=20261209a">
+  <link rel="stylesheet" href="css/feinschliff.css?v=20261209a">
+  <link rel="stylesheet" href="css/bildlauf.css?v=20261209a">
+  <link rel="stylesheet" href="css/schiene.css?v=20261209a">
 </head>
 <body>
 
@@ -107,52 +110,52 @@
     <div class="bildlauf-buehne">
       <canvas class="bildlauf-leinwand" aria-hidden="true"></canvas>
       <div class="bildlauf-texte">
-        <div class="bildlauf-text bildlauf-titel">
+        <div class="bildlauf-text bildlauf-titel" id="bild-0">
           <p class="kicker">// System</p>
           <h1>Wie ein System Geld verdienen will.</h1>
           <p>Ein Handelsprogramm hat immer eine Annahme darüber, warum ein Preis sich bewegt. Acht Grundarten, je mit ihrem Haken. <span class="nur-bewegt">Scrollen Sie.</span></p>
         </div>
-        <div class="bildlauf-text">
+        <div class="bildlauf-text" id="bild-1">
           <p class="kicker">01 · Arbitrage</p>
           <h2>Dieselbe Sache, zwei Preise.</h2>
           <p>Dort billig kaufen, hier teuer verkaufen, im selben Moment. Der Haken: Der Unterschied ist nach Millisekunden weg — ohne die kürzeste Leitung kommt man zu spät.</p>
         </div>
-        <div class="bildlauf-text">
+        <div class="bildlauf-text" id="bild-2">
           <p class="kicker">02 · Marktmachen</p>
           <h2>An der Spanne verdienen, nicht an der Richtung.</h2>
           <p>Immer ein Kauf- und ein Verkaufsangebot stellen. Der Haken: Die volle Ladung kommt, wenn alle in dieselbe Richtung rennen — man sitzt auf der Position, die keiner will.</p>
         </div>
-        <div class="bildlauf-text">
+        <div class="bildlauf-text" id="bild-3">
           <p class="kicker">03 · Trend</p>
           <h2>Was sich bewegt, bewegt sich oft weiter.</h2>
           <p>In die laufende Richtung einsteigen und drinbleiben, bis sie bricht. Der Haken: viele kleine Fehlstarts gegen wenige große Treffer.</p>
         </div>
-        <div class="bildlauf-text">
+        <div class="bildlauf-text" id="bild-4">
           <p class="kicker">04 · Rückkehr zum Mittel</p>
           <h2>Ein Ausschlag geht meist wieder zurück.</h2>
           <p>Gegen die Übertreibung handeln und warten. Der Haken: Manchmal ist der Ausschlag der Anfang — dann wächst der Verlust mit jedem Nachlegen.</p>
         </div>
-        <div class="bildlauf-text">
+        <div class="bildlauf-text" id="bild-5">
           <p class="kicker">05 · Paarhandel</p>
           <h2>Zwei, die sonst zusammenlaufen, laufen kurz auseinander.</h2>
           <p>Das teurere verkaufen, das billigere kaufen, auf die Annäherung warten. Der Haken: „Sonst“ ist eine Annahme über die Vergangenheit.</p>
         </div>
-        <div class="bildlauf-text">
+        <div class="bildlauf-text" id="bild-6">
           <p class="kicker">06 · Halteprämie</p>
           <h2>Verdient wird am Warten, nicht an der Bewegung.</h2>
           <p>Manche Positionen zahlen fürs Halten. Der Haken: Es läuft lange gut und dann einmal sehr schlecht — die Prämie bezahlt genau dieses Mal.</p>
         </div>
-        <div class="bildlauf-text">
+        <div class="bildlauf-text" id="bild-7">
           <p class="kicker">07 · Ereignisse</p>
           <h2>Der Kurs springt, wenn etwas Neues bekannt wird.</h2>
           <p>Gehandelt wird die Reaktion, nicht die eigene Meinung. Der Haken: Sie dauert Millisekunden, und ein Teil steht schon im Kurs — wer liest, handelt die zweite Welle.</p>
         </div>
-        <div class="bildlauf-text">
+        <div class="bildlauf-text" id="bild-8">
           <p class="kicker">08 · Orderbuch</p>
           <h2>Aus dem Drängeln der Aufträge den nächsten Schritt lesen.</h2>
           <p>Wer will wie viel zu welchem Preis. Der Haken: Das gilt für Sekunden, und Aufträge lügen — gestellt, um gesehen zu werden.</p>
         </div>
-        <div class="bildlauf-text">
+        <div class="bildlauf-text" id="bild-9">
           <p class="kicker">// Und bei uns?</p>
           <h2>Muster im Kursverlauf.</h2>
           <p>Bewegung, die weiterläuft, und Ausschläge, die zurückkommen. Arbitrage und Hochfrequenzhandel nicht: Dafür braucht es Leitungen und Standorte, die sich eine kleine Firma nicht kauft.</p>
@@ -161,6 +164,16 @@
       </div>
     </div>
   </section>
+  <!-- REGISTER:WEITER -->
+  <div class="weiter">
+    <div class="container">
+      <div class="weiter-zeile">
+        <p class="weiter-kicker">// Prüfungen</p>
+        <p class="weiter-titel"><a href="pruefung.html" rel="next">Wie wir unser eigenes System prüfen.</a></p>
+      </div>
+    </div>
+  </div>
+  <!-- /REGISTER:WEITER -->
   </main>
 
   <footer class="site-footer">
@@ -215,8 +228,10 @@
     </div>
   </footer>
 
-  <script src="js/main.js?v=20261202a"></script>
-  <script src="js/bilder-system.js?v=20261202a"></script>
-  <script src="js/bildlauf.js?v=20261202a"></script>
+  <script src="js/main.js?v=20261209a"></script>
+  <script src="js/zeichen.js?v=20261209a"></script>
+  <script src="js/bilder-system.js?v=20261209a"></script>
+  <script src="js/bildlauf.js?v=20261209a"></script>
+  <script src="js/schiene.js?v=20261209a"></script>
 </body>
 </html>

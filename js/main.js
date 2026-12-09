@@ -862,6 +862,18 @@ const PartnerSitzung = {
   vergiss() { try { sessionStorage.removeItem(this.SCHLUESSEL); } catch (e) {} },
 };
 
+// „E-Mail“ bricht in Meldungen nicht am Bindestrich um (Paket 3_4, optik#7; Nachbesserung 02.12.2026): bei 320 px stand
+// in der Meldung nach einem falschen Passwort „E-“ am Ende einer Zeile und „Mail“ am Anfang der naechsten. Wie im
+// festen Text der Seiten steht das Wort in <span class="kein-umbruch"> -- der Wortlaut bleibt Zeichen fuer Zeichen
+// derselbe (textContent unveraendert, kein unsichtbares Zeichen). Nimmt HTML (Meldungen mit Link) und laesst Tags
+// unberuehrt; steht davor ein Buchstabe, eine Ziffer oder ein Bindestrich, gehoert die Stelle zu einem anderen Wort.
+// Ohne Lookbehind im Muster: den kennt Safari erst ab 16.4, ein Syntaxfehler legte das ganze Skript still.
+// Seit Paket 4_1 (05.12.2026) einmal hier fuer Partnerzugang, Kontaktseite und Partnerseite: auf partner.html liefen
+// hinweis(), die Passwort-Fehler (textContent) und die Kartentexte noch ohne -- 154 Breiten-Zustaende mit „E-“/„Mail“
+// auf zwei Zeilen (Passwortkarte, Erfolg, Grenze; DE und EN, 320 bis 1920 px).
+const ohneUmbruch = (html) => String(html).replace(/(<[^>]*>)|[Ee]-[Mm]ail/g, (m, tag, i, ganz) =>
+  tag || (i && /[\w-]/.test(ganz[i - 1]) ? m : `<span class="kein-umbruch">${m}</span>`));
+
 // Passwort zeigen/verbergen (Julian 26.09.2026: „manchmal vertippt man sich und will
 // wissen wo“). Ein Augen-Knopf rechts im Feld schaltet type password <-> text; die
 // Tastatur auf dem Handy bleibt dabei offen (pointerdown ohne Fokuswechsel). Vor jedem
@@ -1050,15 +1062,6 @@ document.querySelectorAll(".partner").forEach(function (box) {
 
   const esc = (s) =>
     String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-
-  // „E-Mail“ bricht in Meldungen nicht am Bindestrich um (Paket 3_4, optik#7; Nachbesserung 02.12.2026): bei 320 px stand
-  // in der Meldung nach einem falschen Passwort „E-“ am Ende einer Zeile und „Mail“ am Anfang der naechsten. Wie im
-  // festen Text der Seiten steht das Wort in <span class="kein-umbruch"> -- der Wortlaut bleibt Zeichen fuer Zeichen
-  // derselbe (textContent unveraendert, kein unsichtbares Zeichen). Nimmt HTML (Meldungen mit Link) und laesst Tags
-  // unberuehrt; steht davor ein Buchstabe, eine Ziffer oder ein Bindestrich, gehoert die Stelle zu einem anderen Wort.
-  // Ohne Lookbehind im Muster: den kennt Safari erst ab 16.4, ein Syntaxfehler legte das ganze Skript still.
-  const ohneUmbruch = (html) => String(html).replace(/(<[^>]*>)|[Ee]-[Mm]ail/g, (m, tag, i, ganz) =>
-    tag || (i && /[\w-]/.test(ganz[i - 1]) ? m : `<span class="kein-umbruch">${m}</span>`));
 
   const hinweis = (text, fehler) =>
     `<p class="partner-hinweis${fehler ? " is-error" : ""}" role="${fehler ? "alert" : "status"}" tabindex="-1">${ohneUmbruch(text)}</p>`;
@@ -1928,7 +1931,7 @@ document.querySelectorAll(".partner").forEach(function (box) {
   const esc = (s) =>
     String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const hinweis = (text, fehler) =>
-    `<p class="partner-hinweis${fehler ? " is-error" : ""}" role="${fehler ? "alert" : "status"}" tabindex="-1">${text}</p>`;
+    `<p class="partner-hinweis${fehler ? " is-error" : ""}" role="${fehler ? "alert" : "status"}" tabindex="-1">${ohneUmbruch(text)}</p>`;
   const post = (pfad, daten) =>
     fetch(api + pfad, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(daten) });
 
@@ -2005,7 +2008,7 @@ document.querySelectorAll(".partner").forEach(function (box) {
     const aktion = lage === "frei"
       ? (m.link
           ? `<a class="btn btn-ghost btn-sm" href="${esc(m.link)}" rel="noopener">${T("Öffnen", "Open")}</a>`
-          : (vip ? `<span class="modul-hinweis">${T("Zugang per E-Mail an die VIP-Adresse unten.", "Access by e-mail to the VIP address below.")}</span>` : ""))
+          : (vip ? `<span class="modul-hinweis">${ohneUmbruch(T("Zugang per E-Mail an die VIP-Adresse unten.", "Access by e-mail to the VIP address below."))}</span>` : ""))
       : (lage === "anfrage" && vip)
         ? `<label class="modul-wahl"><input type="checkbox" name="modul" value="${esc(m.id)}"> ${T("Auswählen", "Select")}</label>`
         : "";
@@ -2225,7 +2228,7 @@ document.querySelectorAll(".partner").forEach(function (box) {
       `<span class="kachel-label">${T("Anmeldung", "Sign-in")}</span>
        <h2 id="passwort-titel" tabindex="-1">${T("Passwort", "Password")}</h2>
        ${meldung || ""}
-       <p>${text}</p>` +
+       <p>${ohneUmbruch(text)}</p>` +
       (gesetzt || frisch
         ? `<form class="partner-form" method="post" novalidate>
              <div class="field">
@@ -2264,7 +2267,8 @@ document.querySelectorAll(".partner").forEach(function (box) {
 
     function feldFehler(feld, fehlertext) {
       feld.setAttribute("aria-invalid", "true");
-      karte.querySelector(`#${feld.id}-fehler`).textContent = fehlertext;
+      // derselbe Text wie mit textContent, „E-Mail“ ohne Umbruch (ohneUmbruch oben)
+      karte.querySelector(`#${feld.id}-fehler`).innerHTML = ohneUmbruch(esc(fehlertext));
       feld.focus();
     }
     // Vor jedem Versuch: alte Fehler weg, alle Felder wieder verdeckt (ein
@@ -2460,10 +2464,10 @@ document.querySelectorAll(".partner").forEach(function (box) {
          ${KRONE}
          <span class="kachel-label">VIP</span>
          <h2 id="vip-bereich-titel">${T("Zugänge", "Access")}</h2>
-         <p>${waehlbar ? T(
+         <p>${ohneUmbruch(waehlbar ? T(
            "Was für Sie freigeschaltet ist — und was Sie anfordern können. Auswählen und „Auswahl anfordern\“: Ihr E-Mail-Programm öffnet sich mit dem fertigen Text.",
            "What is unlocked for you — and what you can request. Select and press \"Request selection\": your e-mail program opens with the finished text."
-         ) : T("Was für Sie freigeschaltet ist.", "What is unlocked for you.")}</p>
+         ) : T("Was für Sie freigeschaltet ist.", "What is unlocked for you."))}</p>
          <form class="module" novalidate>
            ${module.map((m) => modulHtml(m, frei, vip)).join("")}
            ${waehlbar ? `<div class="partner-aktionen">

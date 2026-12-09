@@ -1,0 +1,326 @@
+{
+  "seiten": [
+    {
+      "datei": "en/index.html",
+      "name": "Home",
+      "h1": "Quantitative Systems.",
+      "kapitel": []
+    },
+    {
+      "datei": "en/what-we-do.html",
+      "name": "What we do",
+      "kicker": "// What we do",
+      "h1": "JKHD develops proprietary quantitative systems and manages fully automated capital allocation for external capital providers.",
+      "kapitel": [
+        {
+          "id": "architecture",
+          "titel": "Architecture & Operational Governance"
+        },
+        {
+          "id": "data",
+          "titel": "Data Processing & Signal Hygiene"
+        },
+        {
+          "id": "risk-control",
+          "titel": "Mandate Protection & Real-Time Risk Control"
+        },
+        {
+          "id": "validation",
+          "titel": "Scientific Validation & Research Pipeline"
+        },
+        {
+          "id": "security",
+          "titel": "System Security & Fail-Safe Architecture"
+        },
+        {
+          "id": "risk-profile",
+          "titel": "Risk Profile & Contact"
+        }
+      ]
+    },
+    {
+      "datei": "en/system.html",
+      "name": "System",
+      "kicker": "// System",
+      "h1": "How a system tries to make money.",
+      "satz": "A trading program always carries an assumption about why a price moves. Eight basic kinds, each with its catch.",
+      "kapitel": [
+        {
+          "id": "bild-1",
+          "kicker": "01 · Arbitrage",
+          "titel": "The same thing at two prices."
+        },
+        {
+          "id": "bild-2",
+          "kicker": "02 · Market making",
+          "titel": "Earn the spread, not the direction."
+        },
+        {
+          "id": "bild-3",
+          "kicker": "03 · Trend",
+          "titel": "What moves often keeps moving."
+        },
+        {
+          "id": "bild-4",
+          "kicker": "04 · Mean reversion",
+          "titel": "A spike usually comes back."
+        },
+        {
+          "id": "bild-5",
+          "kicker": "05 · Pairs trading",
+          "titel": "Two things that normally move together drift apart for a while."
+        },
+        {
+          "id": "bild-6",
+          "kicker": "06 · Carry",
+          "titel": "The money comes from waiting, not moving."
+        },
+        {
+          "id": "bild-7",
+          "kicker": "07 · Events",
+          "titel": "The price jumps when something new becomes known."
+        },
+        {
+          "id": "bild-8",
+          "kicker": "08 · Order book",
+          "titel": "Read the next small step from the jostling of orders."
+        },
+        {
+          "id": "bild-9",
+          "kicker": "// And here?",
+          "titel": "Patterns in the price."
+        }
+      ]
+    },
+    {
+      "datei": "en/testing.html",
+      "name": "Testing",
+      "kicker": "// Testing",
+      "h1": "How we test our own system.",
+      "satz": "Five stages before a program may touch money — every one is allowed to stop the process.",
+      "kapitel": [
+        {
+          "id": "bild-1",
+          "kicker": "01 · Red first",
+          "titel": "A test only counts once it has been red with the fault present."
+        },
+        {
+          "id": "bild-2",
+          "kicker": "02 · A frozen comparison run",
+          "titel": "Two runs with the same input must be bit-identical."
+        },
+        {
+          "id": "bild-3",
+          "kicker": "03 · Searching against chance",
+          "titel": "Search on the earlier part, confirm on the later one."
+        },
+        {
+          "id": "bild-4",
+          "kicker": "04 · Shadow operation",
+          "titel": "A candidate first runs along without money."
+        },
+        {
+          "id": "bild-5",
+          "kicker": "05 · Monitored continuous operation",
+          "titel": "A process being listed proves nothing."
+        },
+        {
+          "id": "bild-6",
+          "kicker": "Stress tests",
+          "titel": "What we break on purpose."
+        },
+        {
+          "id": "bild-7",
+          "kicker": "Limits",
+          "titel": "What these tests do not do."
+        }
+      ]
+    },
+    {
+      "datei": "en/security.html",
+      "name": "Security",
+      "kicker": "// Security",
+      "h1": "There are no client files here.",
+      "satz": "We sell nothing and work for no one. What has to be secured is that no program and no slip of the hand moves money nobody meant to move.",
+      "kapitel": [
+        {
+          "id": "bild-1",
+          "kicker": "01 · Kill switch",
+          "titel": "The kill switch shuts the door, not the window."
+        },
+        {
+          "id": "bild-2",
+          "kicker": "02 · The setting",
+          "titel": "Nothing goes beyond the machine's own setting."
+        },
+        {
+          "id": "bild-3",
+          "kicker": "03 · Unclear",
+          "titel": "Unable to read means not acting."
+        },
+        {
+          "id": "bild-4",
+          "kicker": "04 · Real money",
+          "titel": "“Real money” is a finding, not a claim."
+        },
+        {
+          "id": "bild-5",
+          "kicker": "05 · Manual trades",
+          "titel": "There is no path for manual trades."
+        },
+        {
+          "id": "bild-6",
+          "kicker": "06 · The change",
+          "titel": "The change is a sequence, not a switch."
+        },
+        {
+          "id": "bild-7",
+          "kicker": "07 · Two limits",
+          "titel": "Two limits above everything, and none may be missing."
+        },
+        {
+          "id": "bild-8",
+          "kicker": "Records",
+          "titel": "What happened cannot be quietly altered."
+        },
+        {
+          "id": "bild-9",
+          "kicker": "Data",
+          "titel": "What is stored here at all: very little."
+        },
+        {
+          "id": "bild-10",
+          "kicker": "Honestly",
+          "titel": "What we cannot show you."
+        }
+      ]
+    },
+    {
+      "datei": "en/simulation.html",
+      "name": "Simulation",
+      "kicker": "// Simulation",
+      "h1": "You against the JKHD Algo.",
+      "kapitel": [
+        {
+          "id": "sp-regeln-titel",
+          "kicker": "// Rules",
+          "titel": "How to play"
+        }
+      ]
+    },
+    {
+      "datei": "en/mathematics.html",
+      "name": "Mathematics",
+      "kicker": "// Mathematics",
+      "h1": "What we calculate with.",
+      "satz": "The methods our systems stand on — and two detailed formula collections for reference. All of it is in the textbooks. What we build out of it is in none of them.",
+      "kapitel": []
+    },
+    {
+      "datei": "en/company.html",
+      "name": "Company",
+      "kicker": "// Company",
+      "h1": "JKHD develops quantitative trading systems — exclusively for internal use.",
+      "satz": "An independent firm based in Schliengen, Germany. We design, validate, and operate our systems entirely in-house. No third-party sales or commercial licensing.",
+      "kapitel": [
+        {
+          "id": "profil",
+          "titel": "Profile"
+        },
+        {
+          "id": "grundsaetze",
+          "titel": "Core Principles"
+        },
+        {
+          "id": "koepfe",
+          "titel": "The Founder"
+        },
+        {
+          "id": "kontakt",
+          "titel": "Contact"
+        }
+      ]
+    },
+    {
+      "datei": "en/certificates.html",
+      "name": "Certificates",
+      "kicker": "// Certificates",
+      "h1": "What the firms have certified.",
+      "satz": "Certificates the system has already received from the firms — each as issued, with account and date.",
+      "kapitel": [
+        {
+          "id": "nachweise",
+          "kicker": "// Records",
+          "titel": "What the platforms report."
+        }
+      ]
+    },
+    {
+      "datei": "en/partner-access.html",
+      "name": "Partner access",
+      "kicker": "// Restricted System Area",
+      "h1": "Partner Access",
+      "kapitel": [
+        {
+          "id": "partnerbereich",
+          "kicker": "// Collaboration & Contractual Scope",
+          "titel": "What takes place inside the Partner Portal."
+        },
+        {
+          "id": "zugangskreis",
+          "kicker": "// Eligibility & Verification",
+          "titel": "Admission strictly upon qualified review."
+        },
+        {
+          "id": "voraussetzungen",
+          "kicker": "// Technical Prerequisites",
+          "titel": "Security standards for portal access."
+        },
+        {
+          "id": "portal",
+          "kicker": "// Portal Gateway",
+          "titel": "Sign in or submit an admission request."
+        },
+        {
+          "id": "partner",
+          "titel": "Sign In"
+        },
+        {
+          "id": "partner-anfrage",
+          "titel": "Request Access"
+        }
+      ]
+    },
+    {
+      "datei": "en/contact.html",
+      "name": "Contact",
+      "kicker": "// Contact",
+      "h1": "Let’s talk directly.",
+      "kapitel": [
+        {
+          "id": "partner",
+          "titel": "Partner access"
+        }
+      ]
+    },
+    {
+      "datei": "en/imprint.html",
+      "name": "Legal notice",
+      "h1": "Legal notice",
+      "recht": true
+    },
+    {
+      "datei": "en/privacy.html",
+      "name": "Privacy",
+      "h1": "Privacy policy",
+      "recht": true
+    }
+  ],
+  "weitere": [
+    {
+      "datei": "en/mathematics-basics.html",
+      "kicker": "// Mathematics · Basics",
+      "h1": "Basics"
+    }
+  ]
+}

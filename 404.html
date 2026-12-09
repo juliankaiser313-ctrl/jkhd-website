@@ -27,12 +27,22 @@
           : window.matchMedia("(prefers-color-scheme: dark)").matches;
         if (dunkel) document.documentElement.setAttribute("data-theme", "dark");
       } catch (e) {}
+      // Diese Seite gibt es nur einmal, sie steht aber auch unter jeder fehlenden Adresse in /en/.
+      // Dort tragen ihre englischen Zeilen den Ton (css/suchlauf.css), und
+      // js/suchlauf.js sucht im englischen Register. Es zaehlt nur die Adresse, nicht die Sprache
+      // des Browsers: dieselbe Adresse zeigt jedem dieselbe Seite.
+      // Die Klasse steht vor dem Stylesheet, damit beim Laden nichts umspringt; gemerkt wird nichts.
+      if (/^\/en(\/|$)/i.test(location.pathname)) {
+        document.documentElement.classList.add("suchlauf-en");
+      }
     })();
   </script>
   <link rel="preload" href="assets/fonts/Manrope-variabel.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/PlayfairDisplay-variabel.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="css/fonts.css?v=20261202a">
-  <link rel="stylesheet" href="css/style.css?v=20261202a">
+  <link rel="stylesheet" href="css/fonts.css?v=20261209a">
+  <link rel="stylesheet" href="css/style.css?v=20261209a">
+  <link rel="stylesheet" href="css/feinschliff.css?v=20261209a">
+  <link rel="stylesheet" href="css/suchlauf.css?v=20261209a">
 </head>
 <body>
 
@@ -85,8 +95,13 @@
       <div class="container hero-inner">
         <span class="pill">Fehler 404</span>
         <h1>Diese Seite existiert nicht.</h1>
-        <p class="hero-sub">Unser System hat gesucht — und ehrlich, wie es ist, meldet es: kein Treffer.</p>
-        <p class="hero-sub" lang="en">This page does not exist. Our system searched and, being honest, reports: no match.</p>
+        <p class="hero-sub">Unser System hat <span class="kein-umbruch">gesucht —</span> und ehrlich, wie es ist, meldet es: <span class="kein-umbruch">kein Treffer.</span></p>
+        <p class="hero-sub" lang="en"><span class="titelsatz">This page does not exist.</span> <span class="folgesatz">Our system searched and, being honest, reports: <span class="kein-umbruch">no match.</span></span></p>
+        <!-- Suchlauf: js/suchlauf.js vergleicht hier die aufgerufene Adresse mit den Seiten, die es gibt,
+             und zeigt die naechsten. Ohne Skript bleibt die Halterung leer und die Seite, wie sie ist.
+             Mit Skript haelt das Stylesheet dem Geraet seinen Platz frei; laedt js/suchlauf.js nicht,
+             gibt die Seite ihn zurueck (onerror am Skript unten). -->
+        <div class="suchlauf"></div>
         <div class="hero-actions">
           <a href="index.html" class="btn btn-primary">Zur Startseite</a>
           <a href="en/index.html" class="btn btn-ghost" hreflang="en" lang="en">English home</a>
@@ -113,6 +128,8 @@
     </div>
   </footer>
 
-  <script src="js/main.js?v=20261202a"></script>
+  <script src="js/main.js?v=20261209a"></script>
+  <script src="js/zeichen.js?v=20261209a"></script>
+  <script src="js/suchlauf.js?v=20261209a" onerror="document.documentElement.classList.add('suchlauf-aus')"></script>
 </body>
 </html>

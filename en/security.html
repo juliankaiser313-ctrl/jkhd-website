@@ -41,8 +41,11 @@
   <link rel="alternate" hreflang="x-default" href="https://www.jkhd.de/sicherheit.html">
   <link rel="preload" href="../assets/fonts/Manrope-variabel.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="../assets/fonts/PlayfairDisplay-variabel.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="../css/fonts.css?v=20261202a">
-  <link rel="stylesheet" href="../css/style.css?v=20261202a">
+  <link rel="stylesheet" href="../css/fonts.css?v=20261209a">
+  <link rel="stylesheet" href="../css/style.css?v=20261209a">
+  <link rel="stylesheet" href="../css/feinschliff.css?v=20261209a">
+  <link rel="stylesheet" href="../css/bildlauf.css?v=20261209a">
+  <link rel="stylesheet" href="../css/schiene.css?v=20261209a">
 </head>
 <body>
 
@@ -105,57 +108,57 @@
     <div class="bildlauf-buehne">
       <canvas class="bildlauf-leinwand" aria-hidden="true"></canvas>
       <div class="bildlauf-texte">
-        <div class="bildlauf-text bildlauf-titel">
+        <div class="bildlauf-text bildlauf-titel" id="bild-0">
           <p class="kicker">// Security</p>
           <h1>There are no client files here.</h1>
           <p>We sell nothing and work for no one. What has to be secured is that no program and no slip of the hand moves money nobody meant to move. <span class="nur-bewegt">Scroll.</span></p>
         </div>
-        <div class="bildlauf-text">
+        <div class="bildlauf-text" id="bild-1">
           <p class="kicker">01 · Kill switch</p>
           <h2>The kill switch shuts the door, not the window.</h2>
           <p>Once pulled, no new entries come about; open trades run out. It opens again only when a person acknowledges it with a note — and that survives every restart.</p>
         </div>
-        <div class="bildlauf-text">
+        <div class="bildlauf-text" id="bild-2">
           <p class="kicker">02 · The setting</p>
           <h2>Nothing goes beyond the machine's own setting.</h2>
           <p>An intervention can make the machine more careful, never bolder. A value past the setting is quietly pulled back; what you tightened yourself you may take back.</p>
         </div>
-        <div class="bildlauf-text">
+        <div class="bildlauf-text" id="bild-3">
           <p class="kicker">03 · Unclear</p>
           <h2>Unable to read means not acting.</h2>
           <p>What the system cannot read unambiguously does not count as permission. If the instruction stays unclear, trading starts with new entries blocked.</p>
         </div>
-        <div class="bildlauf-text">
+        <div class="bildlauf-text" id="bild-4">
           <p class="kicker">04 · Real money</p>
           <h2>“Real money” is a finding, not a claim.</h2>
           <p>No file can assert live operation. Instead it is checked: stand-ins, test doubles, copy templates and replayed recordings are recognised and refused.</p>
         </div>
-        <div class="bildlauf-text">
+        <div class="bildlauf-text" id="bild-5">
           <p class="kicker">05 · Manual trades</p>
           <h2>There is no path for manual trades.</h2>
           <p>Nobody can place an order by hand into the systematic accounts, we cannot either. Otherwise machine and hand could no longer be told apart, and the system could no longer be tested.</p>
         </div>
-        <div class="bildlauf-text">
+        <div class="bildlauf-text" id="bild-6">
           <p class="kicker">06 · The change</p>
           <h2>The change is a sequence, not a switch.</h2>
           <p>Block new entries, prove nothing is open, end the running process, witness the standstill, only then start the target state. Any ambiguity halts it and says why.</p>
         </div>
-        <div class="bildlauf-text">
+        <div class="bildlauf-text" id="bild-7">
           <p class="kicker">07 · Two limits</p>
           <h2>Two limits above everything, and none may be missing.</h2>
           <p>The sum of all open stop risks against an upper limit, and a loss brake across everything. If one of these limits is missing, nothing starts.</p>
         </div>
-        <div class="bildlauf-text">
+        <div class="bildlauf-text" id="bild-8">
           <p class="kicker">Records</p>
           <h2>What happened cannot be quietly altered.</h2>
           <p>Every entry carries a checksum over its predecessor; writing only appends. Change a line and you break the chain, and the break is reported.</p>
         </div>
-        <div class="bildlauf-text">
+        <div class="bildlauf-text" id="bild-9">
           <p class="kicker">Data</p>
           <h2>What is stored here at all: very little.</h2>
           <p>This website keeps no profile of you: no cookies, no trackers. Stored is only what you send yourself — an enquiry, a nickname on the leaderboard. The partner access keeps what a partner has given, otherwise only checksums and sign-ins that expire by themselves. There is no payment data.</p>
         </div>
-        <div class="bildlauf-text">
+        <div class="bildlauf-text" id="bild-10">
           <p class="kicker">Honestly</p>
           <h2>What we cannot show you.</h2>
           <p>No certification, no external audit, no cover around the clock, no redundancy. And no lock has ever held real money: no counterparty is attached.</p>
@@ -164,6 +167,16 @@
       </div>
     </div>
   </section>
+  <!-- REGISTER:WEITER -->
+  <div class="weiter">
+    <div class="container">
+      <div class="weiter-zeile">
+        <p class="weiter-kicker">// Simulation</p>
+        <p class="weiter-titel"><a href="simulation.html" rel="next">You against the JKHD Algo.</a></p>
+      </div>
+    </div>
+  </div>
+  <!-- /REGISTER:WEITER -->
   </main>
 
   <footer class="site-footer">
@@ -217,8 +230,10 @@
     </div>
   </footer>
 
-  <script src="../js/main.js?v=20261202a"></script>
-  <script src="../js/bilder-sicherheit.js?v=20261202a"></script>
-  <script src="../js/bildlauf.js?v=20261202a"></script>
+  <script src="../js/main.js?v=20261209a"></script>
+  <script src="../js/zeichen.js?v=20261209a"></script>
+  <script src="../js/bilder-sicherheit.js?v=20261209a"></script>
+  <script src="../js/bildlauf.js?v=20261209a"></script>
+  <script src="../js/schiene.js?v=20261209a"></script>
 </body>
 </html>

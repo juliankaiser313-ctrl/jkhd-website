@@ -41,8 +41,11 @@
   <link rel="alternate" hreflang="x-default" href="https://www.jkhd.de/pruefung.html">
   <link rel="preload" href="../assets/fonts/Manrope-variabel.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="../assets/fonts/PlayfairDisplay-variabel.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="../css/fonts.css?v=20261202a">
-  <link rel="stylesheet" href="../css/style.css?v=20261202a">
+  <link rel="stylesheet" href="../css/fonts.css?v=20261209a">
+  <link rel="stylesheet" href="../css/style.css?v=20261209a">
+  <link rel="stylesheet" href="../css/feinschliff.css?v=20261209a">
+  <link rel="stylesheet" href="../css/bildlauf.css?v=20261209a">
+  <link rel="stylesheet" href="../css/schiene.css?v=20261209a">
 </head>
 <body>
 
@@ -105,42 +108,42 @@
     <div class="bildlauf-buehne">
       <canvas class="bildlauf-leinwand" aria-hidden="true"></canvas>
       <div class="bildlauf-texte">
-        <div class="bildlauf-text bildlauf-titel">
+        <div class="bildlauf-text bildlauf-titel" id="bild-0">
           <p class="kicker">// Testing</p>
           <h1>How we test our own system.</h1>
           <p>Five stages before a program may touch money — every one is allowed to stop the process. <span class="nur-bewegt">Scroll.</span></p>
         </div>
-        <div class="bildlauf-text">
+        <div class="bildlauf-text" id="bild-1">
           <p class="kicker">01 · Red first</p>
           <h2>A test only counts once it has been red with the fault present.</h2>
           <p>First the test, then the repair. Leaving the field on the task list empty means nothing was proven, only claimed.</p>
         </div>
-        <div class="bildlauf-text">
+        <div class="bildlauf-text" id="bild-2">
           <p class="kicker">02 · A frozen comparison run</p>
           <h2>Two runs with the same input must be bit-identical.</h2>
           <p>A different input has to produce a different result. If the comparison file is missing, the test fails; it is not skipped.</p>
         </div>
-        <div class="bildlauf-text">
+        <div class="bildlauf-text" id="bild-3">
           <p class="kicker">03 · Searching against chance</p>
           <h2>Search on the earlier part, confirm on the later one.</h2>
           <p>The boundary zone (embargo) is dropped, costs and slippage sit inside the figure. The same search runs over shuffled series with no relationship left and over one with an effect built in.</p>
         </div>
-        <div class="bildlauf-text">
+        <div class="bildlauf-text" id="bild-4">
           <p class="kicker">04 · Shadow operation</p>
           <h2>A candidate first runs along without money.</h2>
           <p>Under the same locks that decide about the signal: regime filter, repetition stop, only one open position.</p>
         </div>
-        <div class="bildlauf-text">
+        <div class="bildlauf-text" id="bild-5">
           <p class="kicker">05 · Monitored continuous operation</p>
           <h2>A process being listed proves nothing.</h2>
           <p>Each cycle writes its own heartbeat. A watchdog ends a stalled run and restarts it only on the next pass.</p>
         </div>
-        <div class="bildlauf-text">
+        <div class="bildlauf-text" id="bild-6">
           <p class="kicker">Stress tests</p>
           <h2>What we break on purpose.</h2>
           <p>Six failures, caused deliberately in advance — and what has to come out of them.</p>
         </div>
-        <div class="bildlauf-text">
+        <div class="bildlauf-text" id="bild-7">
           <p class="kicker">Limits</p>
           <h2>What these tests do not do.</h2>
           <p>None of them creates an edge in the market. They prevent self-deception. No real broker is attached to our system yet.</p>
@@ -149,6 +152,16 @@
       </div>
     </div>
   </section>
+  <!-- REGISTER:WEITER -->
+  <div class="weiter">
+    <div class="container">
+      <div class="weiter-zeile">
+        <p class="weiter-kicker">// Security</p>
+        <p class="weiter-titel"><a href="security.html" rel="next">There are no client files here.</a></p>
+      </div>
+    </div>
+  </div>
+  <!-- /REGISTER:WEITER -->
   </main>
 
   <footer class="site-footer">
@@ -202,8 +215,10 @@
     </div>
   </footer>
 
-  <script src="../js/main.js?v=20261202a"></script>
-  <script src="../js/bilder-pruefung.js?v=20261202a"></script>
-  <script src="../js/bildlauf.js?v=20261202a"></script>
+  <script src="../js/main.js?v=20261209a"></script>
+  <script src="../js/zeichen.js?v=20261209a"></script>
+  <script src="../js/bilder-pruefung.js?v=20261209a"></script>
+  <script src="../js/bildlauf.js?v=20261209a"></script>
+  <script src="../js/schiene.js?v=20261209a"></script>
 </body>
 </html>

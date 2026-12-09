@@ -1,0 +1,144 @@
+/* ============================================================
+   Feinschliff, Teil Rechenwerk: die Figur der Mathematik-Seite
+   (mathematik.html, en/mathematics.html; gezeichnet von js/rechenwerk.js).
+   Das Zeichen teilt sich in immer feinere Klassen und ruht am Ende unter seiner Glockenkurve.
+   Die Figur steht nicht im Seitenkopf: der Kopf und der erste Bildschirm (Titel, Einleitung, alle
+   Formeln, die drei Karten) bleiben, wie sie sind. Sie hat einen eigenen Abschnitt nach den
+   Karten, vor dem Kontaktkasten, als gerahmte Tafel wie die Bilder der Bildlauf-Seiten.
+   Ohne Skript bleibt der Platz leer und ohne Hoehe.
+   ============================================================ */
+
+.rechenwerk { display: none; }
+
+/* Abstand: oben 48 px Fuss der Karten + 16 px; unten nimmt das Band dem Abschnitt darunter so viel
+   Innenabstand zurueck, dass bis zum Kontaktkasten ebenfalls etwa 64 px bleiben -- gleiche Luft auf
+   beiden Seiten (gemessen bei 390, 600, 768, 900 und 1440 px Breite). */
+html.js .rechenwerk {
+  display: block;
+  padding-top: var(--s-4);
+  margin-bottom: calc(-1 * var(--s-6));   /* der Abschnitt darunter beginnt mit 96 px */
+  color: var(--text);          /* die Tinte der Leinwand; im Kontrastmodus die Farbe des Systems */
+  --rw-p: 1.5px;               /* Rastermass der Figur (Breite einer feinsten Klasse = 3 Mass) */
+  --rw-rand: var(--s-4);       /* Innenabstand der Tafel */
+}
+/* bis 560 px beginnt er mit 72 px */
+@media (max-width: 560px) { html.js .rechenwerk { margin-bottom: calc(-1 * var(--s-2)); } }
+@media (min-width: 480px) { html.js .rechenwerk { --rw-p: 2px; } }
+@media (min-width: 700px) { html.js .rechenwerk { --rw-p: 3px; --rw-rand: 40px; } }
+@media (min-width: 1000px) { html.js .rechenwerk { --rw-p: 4px; --rw-rand: var(--s-7); } }
+@media (min-width: 1700px) { html.js .rechenwerk { --rw-p: 5px; } }
+
+/* Die Tafel: Papier eine Spur heller als die Seite, eine Haarlinie, eckig wie die Tafeln der
+   Bildlauf-Seiten; Schnittmarken in der Verlaengerung der Kanten wie am Kontaktkasten darunter. */
+.rw-tafel {
+  position: relative;
+  padding: var(--rw-rand);
+  border: 1px solid var(--line);
+  background: var(--panel);
+  box-shadow: var(--shadow-1), var(--edge);
+  --arm: 12px;
+  --luft: 6px;
+}
+.rw-tafel::before {
+  content: "";
+  position: absolute;
+  inset: calc(-1px - var(--arm) - var(--luft));
+  pointer-events: none;
+  background:
+    linear-gradient(var(--marke, var(--line)), var(--marke, var(--line))) left 0 top calc(var(--arm) + var(--luft)) / var(--arm) 1px no-repeat,
+    linear-gradient(var(--marke, var(--line)), var(--marke, var(--line))) left calc(var(--arm) + var(--luft)) top 0 / 1px var(--arm) no-repeat,
+    linear-gradient(var(--marke, var(--line)), var(--marke, var(--line))) right 0 top calc(var(--arm) + var(--luft)) / var(--arm) 1px no-repeat,
+    linear-gradient(var(--marke, var(--line)), var(--marke, var(--line))) right calc(var(--arm) + var(--luft)) top 0 / 1px var(--arm) no-repeat,
+    linear-gradient(var(--marke, var(--line)), var(--marke, var(--line))) left 0 bottom calc(var(--arm) + var(--luft)) / var(--arm) 1px no-repeat,
+    linear-gradient(var(--marke, var(--line)), var(--marke, var(--line))) left calc(var(--arm) + var(--luft)) bottom 0 / 1px var(--arm) no-repeat,
+    linear-gradient(var(--marke, var(--line)), var(--marke, var(--line))) right 0 bottom calc(var(--arm) + var(--luft)) / var(--arm) 1px no-repeat,
+    linear-gradient(var(--marke, var(--line)), var(--marke, var(--line))) right calc(var(--arm) + var(--luft)) bottom 0 / 1px var(--arm) no-repeat;
+}
+@media (max-width: 560px) { .rw-tafel { --arm: 8px; --luft: 4px; } }
+
+/* Die Flaeche der Figur: so hoch wie ihr hoechster Stand (91 Reihen) und die Grundlinie. Das Skript
+   setzt die Hoehe genau nach dem Raster, das es waehlt; dies ist nur der Platz davor, damit nichts springt. */
+.rw-flaeche {
+  position: relative;
+  height: calc(91 * var(--rw-p) + 1px);
+  pointer-events: none;        /* nur der Knopf nimmt Zeiger an */
+}
+
+.rw-flaeche canvas {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: block;
+  transition: opacity var(--t-kurz) var(--ease);
+}
+.rechenwerk.ist-neu canvas { opacity: 0; }
+/* gedrueckt wie ein Textlink der Seite */
+.rechenwerk:has(button:active) canvas { opacity: 0.7; transition-duration: 0.08s; }
+
+/* Der Knopf ist die Figur selbst: so breit wie ihre Grundlinie, auf der er steht. Ein Klick haelt das
+   laufende Bild an, der naechste laesst es von vorn laufen. Zeiger und Fokus zeigen sich in der Sprache
+   der Seite: Schnittmarken an den Ecken statt eines Rahmens -- unten nur die Schenkel, die Waagerechte
+   ist dort die Grundlinie selbst. Unter dem Zeiger fein, im Fokus 2 px in Tinte. */
+.rechenwerk button {
+  position: absolute;
+  appearance: none;
+  -webkit-appearance: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: var(--muted);
+  cursor: pointer;
+  pointer-events: auto;
+  touch-action: manipulation;
+  --arm: 12px;
+  --dick: 1px;
+}
+.rechenwerk button::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity var(--t-kurz) var(--ease);
+  background:
+    linear-gradient(currentColor, currentColor) 0 0 / var(--arm) var(--dick) no-repeat,
+    linear-gradient(currentColor, currentColor) 0 0 / var(--dick) var(--arm) no-repeat,
+    linear-gradient(currentColor, currentColor) 100% 0 / var(--arm) var(--dick) no-repeat,
+    linear-gradient(currentColor, currentColor) 100% 0 / var(--dick) var(--arm) no-repeat,
+    linear-gradient(currentColor, currentColor) 0 100% / var(--dick) var(--arm) no-repeat,
+    linear-gradient(currentColor, currentColor) 100% 100% / var(--dick) var(--arm) no-repeat;
+}
+/* Das Zeichen dafuer, was ein Klick tut, in der Ecke der Figur: zwei Balken (anhalten), solange das Bild
+   laeuft; in Ruhe ein Dreieck (von vorn). Beides nur unter Zeiger oder Fokus, mit den Schnittmarken. */
+.rechenwerk button::after {
+  content: "";
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  width: 9px;
+  height: 10px;
+  opacity: 0;
+  transition: opacity var(--t-kurz) var(--ease);
+  background: currentColor;
+  clip-path: polygon(0 0, 100% 50%, 0 100%);
+}
+.rechenwerk.laeuft button::after {
+  background: linear-gradient(90deg, currentColor 0 3px, transparent 3px 6px, currentColor 6px 9px);
+  clip-path: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  .rechenwerk button:hover { color: var(--text); }
+  .rechenwerk button:hover::before, .rechenwerk button:hover::after { opacity: 1; }
+}
+.rechenwerk button:focus-visible { outline: none; color: var(--text); --dick: 2px; }
+.rechenwerk button:focus-visible::before, .rechenwerk button:focus-visible::after { opacity: 1; }
+/* im Kontrastdesign entfallen Hintergruende: dort der Ring des Systems und eine Kante fuer die Tafel */
+@media (forced-colors: active) {
+  .rw-tafel { border-color: CanvasText; }
+  .rechenwerk button:focus-visible { outline: 2px solid CanvasText; outline-offset: 2px; }
+}
+
+@media print {
+  .rechenwerk { display: none !important; }
+}

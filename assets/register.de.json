@@ -1,0 +1,336 @@
+{
+  "seiten": [
+    {
+      "datei": "index.html",
+      "name": "Startseite",
+      "h1": "Quantitative Systeme.",
+      "kapitel": []
+    },
+    {
+      "datei": "was-wir-machen.html",
+      "name": "Was wir machen",
+      "kicker": "// Was wir machen",
+      "h1": "JKHD entwickelt proprietäre quantitative Systeme und steuert die vollautomatisierte Kapitalallokation für externe Kapitalbereitsteller.",
+      "kapitel": [
+        {
+          "id": "architektur",
+          "titel": "Architektur & Operative Governance"
+        },
+        {
+          "id": "daten",
+          "titel": "Datenverarbeitung & Signal-Hygiene"
+        },
+        {
+          "id": "risikosteuerung",
+          "titel": "Mandatsschutz & Echtzeit-Risikosteuerung"
+        },
+        {
+          "id": "validierung",
+          "titel": "Wissenschaftliche Validierung & Forschungsprozess"
+        },
+        {
+          "id": "sicherheit",
+          "titel": "Systemsicherheit & Fail-Safe-Architektur"
+        },
+        {
+          "id": "risikoprofil",
+          "titel": "Risikoprofil & Kontakt"
+        }
+      ]
+    },
+    {
+      "datei": "system.html",
+      "name": "System",
+      "kicker": "// System",
+      "h1": "Wie ein System Geld verdienen will.",
+      "satz": "Ein Handelsprogramm hat immer eine Annahme darüber, warum ein Preis sich bewegt. Acht Grundarten, je mit ihrem Haken.",
+      "kapitel": [
+        {
+          "id": "bild-1",
+          "kicker": "01 · Arbitrage",
+          "titel": "Dieselbe Sache, zwei Preise."
+        },
+        {
+          "id": "bild-2",
+          "kicker": "02 · Marktmachen",
+          "titel": "An der Spanne verdienen, nicht an der Richtung."
+        },
+        {
+          "id": "bild-3",
+          "kicker": "03 · Trend",
+          "titel": "Was sich bewegt, bewegt sich oft weiter."
+        },
+        {
+          "id": "bild-4",
+          "kicker": "04 · Rückkehr zum Mittel",
+          "titel": "Ein Ausschlag geht meist wieder zurück."
+        },
+        {
+          "id": "bild-5",
+          "kicker": "05 · Paarhandel",
+          "titel": "Zwei, die sonst zusammenlaufen, laufen kurz auseinander."
+        },
+        {
+          "id": "bild-6",
+          "kicker": "06 · Halteprämie",
+          "titel": "Verdient wird am Warten, nicht an der Bewegung."
+        },
+        {
+          "id": "bild-7",
+          "kicker": "07 · Ereignisse",
+          "titel": "Der Kurs springt, wenn etwas Neues bekannt wird."
+        },
+        {
+          "id": "bild-8",
+          "kicker": "08 · Orderbuch",
+          "titel": "Aus dem Drängeln der Aufträge den nächsten Schritt lesen."
+        },
+        {
+          "id": "bild-9",
+          "kicker": "// Und bei uns?",
+          "titel": "Muster im Kursverlauf."
+        }
+      ]
+    },
+    {
+      "datei": "pruefung.html",
+      "name": "Prüfungen",
+      "kicker": "// Prüfungen",
+      "h1": "Wie wir unser eigenes System prüfen.",
+      "satz": "Fünf Stufen, bevor ein Programm Geld anfassen darf — jede darf abbrechen.",
+      "kapitel": [
+        {
+          "id": "bild-1",
+          "kicker": "01 · Zuerst rot",
+          "titel": "Ein Test zählt erst, wenn er mit dem Fehler rot war."
+        },
+        {
+          "id": "bild-2",
+          "kicker": "02 · Eingefrorener Vergleichslauf",
+          "titel": "Zwei Läufe mit derselben Vorgabe müssen bitgleich sein."
+        },
+        {
+          "id": "bild-3",
+          "kicker": "03 · Suche gegen den Zufall",
+          "titel": "Gesucht vorn, bestätigt hinten."
+        },
+        {
+          "id": "bild-4",
+          "kicker": "04 · Schattenbetrieb",
+          "titel": "Ein Kandidat läuft erst ohne Geld mit."
+        },
+        {
+          "id": "bild-5",
+          "kicker": "05 · Überwachter Dauerbetrieb",
+          "titel": "Dass ein Prozess in der Liste steht, beweist nichts."
+        },
+        {
+          "id": "bild-6",
+          "kicker": "Belastungsproben",
+          "titel": "Was wir absichtlich kaputt machen."
+        },
+        {
+          "id": "bild-7",
+          "kicker": "Grenze",
+          "titel": "Was diese Prüfungen nicht leisten."
+        }
+      ]
+    },
+    {
+      "datei": "sicherheit.html",
+      "name": "Sicherheit",
+      "kicker": "// Sicherheit",
+      "h1": "Hier liegen keine\u00a0Kundenakten.",
+      "satz": "Wir verkaufen nichts und arbeiten für niemanden. Abzusichern ist, dass kein Programm und kein Fehlgriff Geld bewegt, das niemand bewegen wollte.",
+      "kapitel": [
+        {
+          "id": "bild-1",
+          "kicker": "01 · Not-Aus",
+          "titel": "Der Not-Aus schließt die Tür, nicht das Fenster."
+        },
+        {
+          "id": "bild-2",
+          "kicker": "02 · Vorgabe",
+          "titel": "Über die eigene Vorgabe hinaus geht nichts."
+        },
+        {
+          "id": "bild-3",
+          "kicker": "03 · Unklar",
+          "titel": "Nicht lesen können heißt nicht handeln."
+        },
+        {
+          "id": "bild-4",
+          "kicker": "04 · Echtes Geld",
+          "titel": "„Echtes Geld“ ist eine Feststellung, keine Behauptung."
+        },
+        {
+          "id": "bild-5",
+          "kicker": "05 · Handgeschäfte",
+          "titel": "Es gibt keinen Weg für Handgeschäfte."
+        },
+        {
+          "id": "bild-6",
+          "kicker": "06 · Wechsel",
+          "titel": "Der Wechsel ist eine Reihenfolge, kein Schalter."
+        },
+        {
+          "id": "bild-7",
+          "kicker": "07 · Zwei Grenzen",
+          "titel": "Zwei Grenzen über allem, und keine darf fehlen."
+        },
+        {
+          "id": "bild-8",
+          "kicker": "Spuren",
+          "titel": "Was passiert ist, lässt sich nicht stillschweigend ändern."
+        },
+        {
+          "id": "bild-9",
+          "kicker": "Daten",
+          "titel": "Was hier überhaupt gespeichert wird: wenig."
+        },
+        {
+          "id": "bild-10",
+          "kicker": "Ehrlich gesagt",
+          "titel": "Was wir nicht vorweisen können."
+        }
+      ]
+    },
+    {
+      "datei": "simulation.html",
+      "name": "Simulation",
+      "kicker": "// Simulation",
+      "h1": "Sie gegen den\u00a0JKHD-Algo.",
+      "kapitel": [
+        {
+          "id": "sp-regeln-titel",
+          "kicker": "// Spielregeln",
+          "titel": "So wird gespielt"
+        }
+      ]
+    },
+    {
+      "datei": "mathematik.html",
+      "name": "Mathematik",
+      "kicker": "// Mathematik",
+      "h1": "Womit wir rechnen.",
+      "satz": "Die Verfahren, auf denen unsere Systeme stehen — und zwei ausführliche Formelsammlungen zum Nachschlagen. Alles davon steht in Lehrbüchern. Was wir daraus bauen, steht nirgends.",
+      "kapitel": []
+    },
+    {
+      "datei": "unternehmen.html",
+      "name": "Unternehmen",
+      "kicker": "// Unternehmen",
+      "h1": "JKHD entwickelt quantitative Handelssysteme — ausschließlich für den Eigenbedarf.",
+      "satz": "Ein unabhängiges Unternehmen mit Sitz in Schliengen, Deutschland. Wir entwickeln, validieren und betreiben unsere Systeme vollständig in-house. Es erfolgt kein Vertrieb an Dritte.",
+      "kapitel": [
+        {
+          "id": "profil",
+          "titel": "Profil"
+        },
+        {
+          "id": "grundsaetze",
+          "titel": "Grundsätze"
+        },
+        {
+          "id": "koepfe",
+          "titel": "Der Gründer"
+        },
+        {
+          "id": "kontakt",
+          "titel": "Kontakt"
+        }
+      ]
+    },
+    {
+      "datei": "zertifikate.html",
+      "name": "Zertifikate",
+      "kicker": "// Zertifikate",
+      "h1": "Was die Firmen bescheinigt haben.",
+      "satz": "Zertifikate, die das System bereits von den Firmen erhalten hat — jedes so, wie es ausgestellt wurde, mit Konto und Datum.",
+      "kapitel": [
+        {
+          "id": "nachweise",
+          "kicker": "// Nachweise",
+          "titel": "Was die Plattformen ausgeben."
+        }
+      ]
+    },
+    {
+      "datei": "partnerzugang.html",
+      "name": "Partnerzugang",
+      "kicker": "// Geschützter Systembereich",
+      "h1": "Partnerzugang",
+      "kapitel": [
+        {
+          "id": "partnerbereich",
+          "kicker": "// Zusammenarbeit & Vertragsrahmen",
+          "titel": "Was im Partnerbereich stattfindet."
+        },
+        {
+          "id": "zugangskreis",
+          "kicker": "// Zugangskreis & Verifizierung",
+          "titel": "Aufnahme ausschließlich nach qualifizierter Prüfung."
+        },
+        {
+          "id": "voraussetzungen",
+          "kicker": "// Technische Voraussetzungen",
+          "titel": "Sicherheitsstandards für den Portalzugriff."
+        },
+        {
+          "id": "portal",
+          "kicker": "// Portalzugang",
+          "titel": "Anmeldung oder Aufnahmeantrag einreichen."
+        },
+        {
+          "id": "partner",
+          "titel": "Anmelden"
+        },
+        {
+          "id": "partner-anfrage",
+          "titel": "Zugang anfragen"
+        }
+      ]
+    },
+    {
+      "datei": "kontakt.html",
+      "name": "Kontakt",
+      "kicker": "// Kontakt",
+      "h1": "Sprechen wir direkt.",
+      "kapitel": [
+        {
+          "id": "partner",
+          "titel": "Partnerzugang"
+        }
+      ]
+    },
+    {
+      "datei": "impressum.html",
+      "name": "Impressum",
+      "h1": "Impressum",
+      "recht": true
+    },
+    {
+      "datei": "datenschutz.html",
+      "name": "Datenschutz",
+      "h1": "Datenschutz\u00aderklärung",
+      "recht": true
+    }
+  ],
+  "weitere": [
+    {
+      "datei": "mathematik-grundlagen.html",
+      "kicker": "// Mathematik · Grundlagen",
+      "h1": "Grundlagen"
+    },
+    {
+      "datei": "quant-formelsammlung.html",
+      "kicker": "// Mathematik · Formelsammlung",
+      "h1": "Quant-Formelsammlung"
+    },
+    {
+      "datei": "monster-formelsammlung.html",
+      "kicker": "// Mathematik · Formelsammlung",
+      "h1": "Die härtesten Formeln"
+    }
+  ]
+}

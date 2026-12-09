@@ -41,8 +41,11 @@
   <link rel="alternate" hreflang="x-default" href="https://www.jkhd.de/system.html">
   <link rel="preload" href="../assets/fonts/Manrope-variabel.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="../assets/fonts/PlayfairDisplay-variabel.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="../css/fonts.css?v=20261202a">
-  <link rel="stylesheet" href="../css/style.css?v=20261202a">
+  <link rel="stylesheet" href="../css/fonts.css?v=20261209a">
+  <link rel="stylesheet" href="../css/style.css?v=20261209a">
+  <link rel="stylesheet" href="../css/feinschliff.css?v=20261209a">
+  <link rel="stylesheet" href="../css/bildlauf.css?v=20261209a">
+  <link rel="stylesheet" href="../css/schiene.css?v=20261209a">
 </head>
 <body>
 
@@ -105,52 +108,52 @@
     <div class="bildlauf-buehne">
       <canvas class="bildlauf-leinwand" aria-hidden="true"></canvas>
       <div class="bildlauf-texte">
-        <div class="bildlauf-text bildlauf-titel">
+        <div class="bildlauf-text bildlauf-titel" id="bild-0">
           <p class="kicker">// System</p>
           <h1>How a system tries to make money.</h1>
           <p>A trading program always carries an assumption about why a price moves. Eight basic kinds, each with its catch. <span class="nur-bewegt">Scroll.</span></p>
         </div>
-        <div class="bildlauf-text">
+        <div class="bildlauf-text" id="bild-1">
           <p class="kicker">01 · Arbitrage</p>
           <h2>The same thing at two prices.</h2>
           <p>Buy cheaply there, sell dearly here, in the same moment. The catch: the gap is gone in milliseconds — without the shortest line you arrive too late.</p>
         </div>
-        <div class="bildlauf-text">
+        <div class="bildlauf-text" id="bild-2">
           <p class="kicker">02 · Market making</p>
           <h2>Earn the spread, not the direction.</h2>
           <p>Always quote a price to buy and a price to sell. The catch: you get filled in full exactly when everyone runs the same way — and you hold the position nobody wants.</p>
         </div>
-        <div class="bildlauf-text">
+        <div class="bildlauf-text" id="bild-3">
           <p class="kicker">03 · Trend</p>
           <h2>What moves often keeps moving.</h2>
           <p>Join the direction that is already running and stay until it breaks. The catch: many small false starts against a few large hits.</p>
         </div>
-        <div class="bildlauf-text">
+        <div class="bildlauf-text" id="bild-4">
           <p class="kicker">04 · Mean reversion</p>
           <h2>A spike usually comes back.</h2>
           <p>Trade against the exaggeration and wait. The catch: sometimes the spike is a beginning — then the loss grows with every step you add.</p>
         </div>
-        <div class="bildlauf-text">
+        <div class="bildlauf-text" id="bild-5">
           <p class="kicker">05 · Pairs trading</p>
           <h2>Two things that normally move together drift apart for a while.</h2>
           <p>Sell the dearer one, buy the cheaper one, wait for them to meet. The catch: “normally” is an assumption about the past.</p>
         </div>
-        <div class="bildlauf-text">
+        <div class="bildlauf-text" id="bild-6">
           <p class="kicker">06 · Carry</p>
           <h2>The money comes from waiting, not moving.</h2>
           <p>Some positions pay you for holding them. The catch: it goes well for a long time and then very badly once — the premium pays for exactly that once.</p>
         </div>
-        <div class="bildlauf-text">
+        <div class="bildlauf-text" id="bild-7">
           <p class="kicker">07 · Events</p>
           <h2>The price jumps when something new becomes known.</h2>
           <p>What is traded is the reaction, not your own opinion. The catch: it takes milliseconds, and part of the news is already in the price — whoever reads it trades the second wave.</p>
         </div>
-        <div class="bildlauf-text">
+        <div class="bildlauf-text" id="bild-8">
           <p class="kicker">08 · Order book</p>
           <h2>Read the next small step from the jostling of orders.</h2>
           <p>Who wants how much at which price. The catch: that holds for seconds, and orders lie — placed to be seen.</p>
         </div>
-        <div class="bildlauf-text">
+        <div class="bildlauf-text" id="bild-9">
           <p class="kicker">// And here?</p>
           <h2>Patterns in the price.</h2>
           <p>Movement that keeps running, and spikes that come back. Not arbitrage and high-frequency trading: those need lines and locations a small firm does not buy.</p>
@@ -159,6 +162,16 @@
       </div>
     </div>
   </section>
+  <!-- REGISTER:WEITER -->
+  <div class="weiter">
+    <div class="container">
+      <div class="weiter-zeile">
+        <p class="weiter-kicker">// Testing</p>
+        <p class="weiter-titel"><a href="testing.html" rel="next">How we test our own system.</a></p>
+      </div>
+    </div>
+  </div>
+  <!-- /REGISTER:WEITER -->
   </main>
 
   <footer class="site-footer">
@@ -212,8 +225,10 @@
     </div>
   </footer>
 
-  <script src="../js/main.js?v=20261202a"></script>
-  <script src="../js/bilder-system.js?v=20261202a"></script>
-  <script src="../js/bildlauf.js?v=20261202a"></script>
+  <script src="../js/main.js?v=20261209a"></script>
+  <script src="../js/zeichen.js?v=20261209a"></script>
+  <script src="../js/bilder-system.js?v=20261209a"></script>
+  <script src="../js/bildlauf.js?v=20261209a"></script>
+  <script src="../js/schiene.js?v=20261209a"></script>
 </body>
 </html>

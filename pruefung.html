@@ -41,8 +41,11 @@
   <link rel="alternate" hreflang="x-default" href="https://www.jkhd.de/pruefung.html">
   <link rel="preload" href="assets/fonts/Manrope-variabel.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/PlayfairDisplay-variabel.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="css/fonts.css?v=20261202a">
-  <link rel="stylesheet" href="css/style.css?v=20261202a">
+  <link rel="stylesheet" href="css/fonts.css?v=20261209a">
+  <link rel="stylesheet" href="css/style.css?v=20261209a">
+  <link rel="stylesheet" href="css/feinschliff.css?v=20261209a">
+  <link rel="stylesheet" href="css/bildlauf.css?v=20261209a">
+  <link rel="stylesheet" href="css/schiene.css?v=20261209a">
 </head>
 <body>
 
@@ -105,42 +108,42 @@
     <div class="bildlauf-buehne">
       <canvas class="bildlauf-leinwand" aria-hidden="true"></canvas>
       <div class="bildlauf-texte">
-        <div class="bildlauf-text bildlauf-titel">
+        <div class="bildlauf-text bildlauf-titel" id="bild-0">
           <p class="kicker">// Prüfungen</p>
           <h1>Wie wir unser eigenes System prüfen.</h1>
           <p>Fünf Stufen, bevor ein Programm Geld anfassen darf — jede darf abbrechen. <span class="nur-bewegt">Scrollen Sie.</span></p>
         </div>
-        <div class="bildlauf-text">
+        <div class="bildlauf-text" id="bild-1">
           <p class="kicker">01 · Zuerst rot</p>
           <h2>Ein Test zählt erst, wenn er mit dem Fehler rot war.</h2>
           <p>Zuerst der Test, dann die Reparatur. Wer das Feld in der Aufgabenliste leer lässt, hat nichts bewiesen, sondern nur etwas behauptet.</p>
         </div>
-        <div class="bildlauf-text">
+        <div class="bildlauf-text" id="bild-2">
           <p class="kicker">02 · Eingefrorener Vergleichslauf</p>
           <h2>Zwei Läufe mit derselben Vorgabe müssen bitgleich sein.</h2>
           <p>Eine andere Vorgabe muss ein anderes Ergebnis liefern. Fehlt die Vergleichsdatei, ist der Test rot, nicht übersprungen.</p>
         </div>
-        <div class="bildlauf-text">
+        <div class="bildlauf-text" id="bild-3">
           <p class="kicker">03 · Suche gegen den Zufall</p>
           <h2>Gesucht vorn, bestätigt hinten.</h2>
           <p>Die Randzone fällt heraus, Kosten und Slippage stehen in der Kennzahl. Dieselbe Suche läuft über Reihen ohne Zusammenhang und über eine mit eingebautem Effekt.</p>
         </div>
-        <div class="bildlauf-text">
+        <div class="bildlauf-text" id="bild-4">
           <p class="kicker">04 · Schattenbetrieb</p>
           <h2>Ein Kandidat läuft erst ohne Geld mit.</h2>
           <p>Unter denselben Sperren, die über das Signal entscheiden: Regimefilter, Wiederholungsstopp, nur eine offene Position.</p>
         </div>
-        <div class="bildlauf-text">
+        <div class="bildlauf-text" id="bild-5">
           <p class="kicker">05 · Überwachter Dauerbetrieb</p>
           <h2>Dass ein Prozess in der Liste steht, beweist nichts.</h2>
           <p>Der Takt schreibt ein eigenes Lebenszeichen. Ein Wächter beendet einen stehenden Lauf und startet ihn erst im nächsten Durchgang neu.</p>
         </div>
-        <div class="bildlauf-text">
+        <div class="bildlauf-text" id="bild-6">
           <p class="kicker">Belastungsproben</p>
           <h2>Was wir absichtlich kaputt machen.</h2>
           <p>Sechs Ausfälle, vorher herbeigeführt — und was dabei herauskommen muss.</p>
         </div>
-        <div class="bildlauf-text">
+        <div class="bildlauf-text" id="bild-7">
           <p class="kicker">Grenze</p>
           <h2>Was diese Prüfungen nicht leisten.</h2>
           <p>Keine erzeugt einen Vorteil am Markt. Sie verhindern den Selbstbetrug. An unserem System hängt noch kein echter Broker.</p>
@@ -149,6 +152,16 @@
       </div>
     </div>
   </section>
+  <!-- REGISTER:WEITER -->
+  <div class="weiter">
+    <div class="container">
+      <div class="weiter-zeile">
+        <p class="weiter-kicker">// Sicherheit</p>
+        <p class="weiter-titel"><a href="sicherheit.html" rel="next">Hier liegen keine&nbsp;Kundenakten.</a></p>
+      </div>
+    </div>
+  </div>
+  <!-- /REGISTER:WEITER -->
   </main>
 
   <footer class="site-footer">
@@ -203,8 +216,10 @@
     </div>
   </footer>
 
-  <script src="js/main.js?v=20261202a"></script>
-  <script src="js/bilder-pruefung.js?v=20261202a"></script>
-  <script src="js/bildlauf.js?v=20261202a"></script>
+  <script src="js/main.js?v=20261209a"></script>
+  <script src="js/zeichen.js?v=20261209a"></script>
+  <script src="js/bilder-pruefung.js?v=20261209a"></script>
+  <script src="js/bildlauf.js?v=20261209a"></script>
+  <script src="js/schiene.js?v=20261209a"></script>
 </body>
 </html>

@@ -1,0 +1,274 @@
+/* ============================================================
+   Kapitelschiene
+   Das Zeichen, auf die Seite gelegt: ein Massstab im linken Rand der langen Seiten. Je Kapitel ein
+   Teilstrich (ein echter Link), drei Striche stehen 2 : 3 : 2 wie die Balken des Zeichens und
+   wandern mit der Lesestelle, und bis zur Lesestelle steht der Massstab in Tinte -- er fuellt sich
+   mit dem Scrollen, ein kleiner Zeiger steht an der Lesestelle. js/schiene.js baut das Bauteil und
+   setzt nur Zahlen (--l, --k, --v, --x, --sch-*); alles Sichtbare steht hier. Ohne Skript gibt es
+   das Bauteil nicht, es fehlt dann nichts.
+   Links, weil rechts unten die Fragen-Blase steht und ihr Feld bis 640 px hoch aufgeht. Das
+   Geraet steht frei, weder an der Scheibe noch am Text: seine Flaeche (34 px breit, Rahmen des
+   Fokus und Zeiger darin) haelt mindestens 16 px zur Fensterkante und 38 bis 56 px zur Kante, an
+   der der Text beginnt -- so lesen sich die Balken nicht als Striche vor einer Zeile. Das Skript
+   zeigt die stehende Leiste deshalb erst ab 88 px freiem Rand; darunter steht die schmale Form.
+   Die Balken sind 4, 8 und 12 px lang, 2 : 3 : 2. Jeder Strich ist ein Ziel von 44 x 45 px: die
+   Teilung gibt die Hoehe, und die Flaeche reicht 10 px weiter in die Luft zum Text (dort bleiben
+   28 px Abstand) -- nie naeher an die Fensterkante.
+   ============================================================ */
+
+.schiene, .schiene-leiste {
+  display: none;
+  --sch-linie: var(--marke, var(--border-2));        /* Leiste und Feinteilung: Druckmarke */
+  --sch-strich: var(--rand-feld, var(--muted));      /* Kapitelstrich: 3:1 gegen das Papier */
+}
+
+/* ---- Breit: die stehende Leiste im Seitenrand (48 px), nie ueber dem Text ----
+   Dieselbe Schwelle wie die offene Kopfzeile: darunter gehoert der Rand dem Daumen. */
+@media (min-width: 71.3125em) {
+  .schiene {
+    /* Alle Masse in ganzen Bildpunkten (das Skript rundet): Haarlinien bleiben scharf */
+    --sch-s: 45px;        /* Teilung: Abstand zweier Kapitelstriche (und Hoehe eines Ziels) */
+    --sch-ueber: 28px;    /* so weit reicht die Flaeche eines Strichs nach oben (dort steht seine Ziffer) */
+    --sch-zahl: 8;        /* Striche samt Endstrich */
+    --sch-links: 0px;     /* linke Kante des Bauteils, vom Skript aus dem freien Rand gerechnet */
+    --sch-oben: 160px;
+    --sch-zeiger: 0px;    /* Lesestelle auf der Leiste, von oben */
+    --sch-x: 22px;        /* die Leiste, von der linken Kante des Bauteils */
+    --sch-rand: 16px;     /* so weit bleibt die Flaeche eines Strichs von der Fensterkante ... */
+    --sch-innen: -12px;   /* ... und so weit reicht sie rechts ueber das Bauteil: 44 px breit */
+    --sch-lang: 12px;     /* der laengste Balken; die anderen sind zwei Drittel und ein Drittel davon */
+    display: block;
+    position: fixed;
+    z-index: 90;          /* unter Kopfzeile (100) und Fragen-Blase (200) */
+    left: var(--sch-links);
+    top: var(--sch-oben);
+    width: 48px;
+    height: calc((var(--sch-zahl) - 1) * var(--sch-s) + 1px);
+    pointer-events: none;   /* nur die Striche nehmen Klicks, der Rand dazwischen gehoert der Seite */
+  }
+  .schiene[hidden] { display: none; }
+
+  .schiene-skala { list-style: none; position: relative; height: 100%; }
+
+  /* die Leiste und ihre Feinteilung: fuenf Schritte je Kapitel, wie der Massstrich der Seitenkoepfe */
+  .schiene-skala::before,
+  .schiene-skala::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+  }
+  .schiene-skala::before { left: var(--sch-x); width: 1px; background: var(--sch-linie); }
+  .schiene-skala::after {
+    left: calc(var(--sch-x) + 1px);
+    width: 3px;
+    background: linear-gradient(var(--sch-linie) 0 1px, transparent 1px) 0 0 / 3px calc(var(--sch-s) / 5) repeat-y;
+  }
+  /* Der Stand: bis zur Lesestelle stehen Leiste und Feinteilung in Tinte, darunter als Druckmarke --
+     der Massstab fuellt sich wie ein Thermometer. Dieselben zwei Lagen noch einmal, beschnitten. */
+  .schiene-stand {
+    position: absolute;
+    left: var(--sch-x);
+    top: 0;
+    bottom: 0;
+    width: 4px;
+    background:
+      linear-gradient(var(--text), var(--text)) 0 0 / 1px 100% no-repeat,
+      linear-gradient(var(--text) 0 1px, transparent 1px) 1px 0 / 3px calc(var(--sch-s) / 5) repeat-y;
+    clip-path: inset(0 0 calc(100% - var(--sch-zeiger)) 0);
+  }
+  /* Der Zeiger: wo die Tinte endet, steht auf der freien Seite der Leiste eine kleine Spitze, wie
+     die Ablesemarke eines Messgeraets. Sie wandert mit jedem Bildpunkt Scrollweg -- die Striche
+     gegenueber gehoeren den Kapiteln -- und zeigt auf einen Kapitelstrich, wenn dessen Kapitel
+     oben ankommt. Eine Spitze, kein Strich: neben einem Kapitelstrich saehe ein Strich aus, als
+     kreuze der die Leiste. Sieben Bildpunkte hoch, die Spitze liegt mittig auf der Zeile. Sie sagt
+     immer die wahre Stelle, auch wo die drei Balken am Anfang und am Ende der Seite stehen bleiben. */
+  .schiene-zeiger {
+    position: absolute;
+    left: calc(var(--sch-x) - 4px);
+    top: -3px;
+    width: 4px;
+    height: 7px;
+    background: var(--text);
+    clip-path: polygon(0 0, 100% 50%, 0 100%);
+    transform: translateY(var(--sch-zeiger));
+  }
+
+  /* Die Striche liegen ueber Feinteilung und Stand: sonst zoege die Feinteilung an der Wurzel
+     jedes Balkens einen grauen Punkt durch die Tinte */
+  .schiene-teil { position: relative; z-index: 1; height: var(--sch-s); }
+  .schiene-ende { height: 1px; color: var(--sch-strich); }
+  .schiene-ende.ist-gelesen { color: var(--text); }
+  /* Die Flaeche eines Strichs: seine Ziffer darueber, er selbst, etwas Luft darunter. Sie haelt
+     Abstand zur Fensterkante und zum Text: ihr Rahmen (Fokus) soll an keiner Kante kleben. */
+  .schiene-sprung {
+    position: absolute;
+    left: var(--sch-rand);
+    right: var(--sch-innen);
+    top: calc(-1 * var(--sch-ueber));
+    height: var(--sch-s);
+    border-radius: var(--r-sm);
+    pointer-events: auto;
+    color: var(--sch-strich);
+    transition: opacity var(--t-kurz) var(--ease);   /* der Druck blendet zurueck, statt zu springen */
+  }
+  .schiene-teil.ist-gelesen .schiene-sprung { color: var(--text); }
+
+  /* Ein Strich in drei Lagen: die ruhige Linie (Laenge --l, 4 bis 12 px), darueber die Tinte der
+     drei Balken (Deckung --k), und die Linie, die beim Zeigen aus der Leiste waechst. Nur die
+     dritte hat einen Uebergang: die ersten beiden folgen dem Scrollen ohne Nachlauf. */
+  .schiene-strich,
+  .schiene-wahl {
+    position: absolute;
+    left: calc(var(--sch-x) - var(--sch-rand));
+    top: var(--sch-ueber);
+    width: var(--sch-lang);
+    height: 1px;
+    transform-origin: 0 50%;
+  }
+  .schiene-ende .schiene-strich { left: var(--sch-x); top: 0; }
+  .schiene-strich { background: currentColor; transform: scaleX(var(--l, 0.3333)); }
+  .schiene-strich::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: -1px;
+    width: 100%;
+    height: 3px;   /* ein Balken, kein Strich: die drei sollen als das Zeichen lesbar sein */
+    background: var(--text);
+    opacity: var(--k, 0);
+  }
+  .schiene-wahl {
+    background: var(--text);
+    transform: scaleX(0);
+    transition: transform var(--t-kurz) var(--ease);
+  }
+  .schiene-sprung:focus-visible .schiene-wahl { transform: scaleX(1); }
+
+  /* Die Ziffern: wie jede kleine Ziffer der Seite (.feld-nr, .step-num), und nur die, die ein
+     Kapitel selbst traegt. In Ruhe zeigt die Leiste keine (am Textrand stehen schon die Ziffern
+     der Seite); erreichen Zeiger oder Tastatur sie, erscheinen alle -- die gemeinte und die der
+     Lesestelle in Tinte. Rechts der Feinteilung, mit 5 px Luft zum Rahmen des Fokus. */
+  .schiene-nr {
+    position: absolute;
+    left: calc(var(--sch-x) - var(--sch-rand) + 6px);   /* rechts der Feinteilung, frei vom Rahmen */
+    bottom: calc(100% - var(--sch-ueber) + 1px);
+    font-family: var(--mono);
+    font-size: var(--fs-caption);
+    font-variant-ligatures: none;
+    color: var(--muted);
+    opacity: 0;
+    transition: opacity var(--t-kurz) var(--ease), color var(--t-kurz) var(--ease);
+    -webkit-user-select: none;
+    user-select: none;
+  }
+  /* (zwei Regeln: ein Browser ohne :has() verwuerfe sonst beide Auswahlen) */
+  .schiene:has(:focus-visible) .schiene-nr { opacity: 1; }
+  .schiene-sprung:focus-visible .schiene-nr { opacity: 1; }
+  .schiene-sprung:focus-visible .schiene-nr,
+  .schiene-sprung[aria-current] .schiene-nr { color: var(--text); }
+  .schiene-sprung:active { opacity: 0.7; transition-duration: 0.08s; }
+  /* Der Fokus rahmt Ziffer und Strich: der Laeufer auf dem Massstab */
+  .schiene-sprung:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+
+  /* Zeigen gibt es nur mit einem Zeiger, der schweben kann: auf dem Finger bliebe der Zustand nach
+     dem Tippen haengen, und die offene Legende waere der Ruhezustand. Dort genuegt der Druck. */
+  @media (hover: hover) and (pointer: fine) {
+    .schiene-sprung:hover .schiene-wahl { transform: scaleX(1); }
+    .schiene:hover .schiene-nr { opacity: 1; }
+    .schiene-sprung:hover .schiene-nr { color: var(--text); }
+  }
+  /* Mit dem Finger reicht die unsichtbare Flaeche zusaetzlich bis an die Fensterkante */
+  @media (pointer: coarse) {
+    .schiene-sprung::before { content: ""; position: absolute; inset: 0 0 0 -16px; }
+  }
+
+  /* Auftritt: die Leiste blendet ein, dann wachsen die Striche aus ihr -- der mittlere der drei
+     Balken zuerst, die beiden daneben 70 ms spaeter, der Rest danach (--v zaehlt den Abstand).
+     Ohne Bewegung steht alles sofort (die Seite schaltet Animationen dann ab). */
+  .schiene { opacity: 0; transition: opacity var(--t-feld) var(--ease-out); }
+  .schiene.ist-da { opacity: 1; }
+  .schiene.ist-da .schiene-strich { animation: schiene-zug var(--t-feld) var(--ease-out) calc(0.16s + var(--v, 0) * 70ms) backwards; }
+  .schiene.ist-da .schiene-stand,
+  .schiene.ist-da .schiene-zeiger { animation: schiene-blende var(--t-feld) var(--ease-out) 0.16s backwards; }
+
+  /* Schlussbilder bleiben ruhig: steht das Schlussbild eines Bildlaufs im Fenster oder reicht die
+     Fusszeile in die Hoehe der Leiste, blendet sie aus (ohne Bewegung) und nimmt keine Klicks.
+     Mit der Tastatur bleibt sie erreichbar -- wer einen Strich ansteuert, sieht sie wieder. */
+  .schiene.ist-da.ist-weg { opacity: 0; transition: opacity var(--t-mittel) var(--ease); }
+  .schiene.ist-weg .schiene-sprung { pointer-events: none; }
+  .schiene.ist-da.ist-weg:has(:focus-visible) { opacity: 1; }
+  @supports not selector(:has(*)) {
+    .schiene:focus-within .schiene-nr,
+    .schiene.ist-da.ist-weg:focus-within { opacity: 1; }
+  }
+}
+@keyframes schiene-zug { from { transform: scaleX(0); } }
+@keyframes schiene-blende { from { opacity: 0; } }
+
+/* ---- Schmal: ein Massstab auf der Unterkante der Kopfzeile ----
+   Kein Bedienelement (am Handy waeren die Striche keine 44 px gross), nur die Anzeige, gezeichnet wie
+   ein Lineal: eine gleichmaessige Feinteilung alle 8 px in der Farbe der Haarlinie, die Kapitel als
+   hoehere Striche in der Farbe der Druckmarken an ihrer Stelle im Scrollweg, der Anfang und das Ende
+   der Seite ebenso, und die Lesestelle als ein Balken in Tinte. Alles steht auf einer Grundlinie:
+   der Haarlinie der Kopfzeile selbst, nichts haengt darunter. js/schiene.js stellt den Massstab auf
+   die Spalte der Kopfzeile (Zeichen bis Menue) und setzt die Striche auf ganze Bildpunkte.
+   Die Haarlinie des Lesestands (css/feinschliff.css, Teil Zeichen) ruht, solange dieser Massstab steht -- der
+   Stand steht einmal da. Er gilt unter der breiten Kopfzeile -- und als Ersatz (.ist-ersatz), wo die
+   stehende Leiste keinen freien Rand hat. Auf den Bildlauf-Seiten steht er nicht (Zaehler der Tafel). */
+.schiene-leiste {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 0;
+  height: 9px;
+  pointer-events: none;
+  /* die Feinteilung: 1 px breit, 3 px hoch, alle 8 px -- in der Farbe der Haarlinie darunter */
+  background: linear-gradient(90deg, var(--border-2) 0 1px, transparent 1px) 0 100% / 8px 3px repeat-x;
+  opacity: 0;
+  transition: opacity var(--t-feld) var(--ease-out);
+}
+.schiene-leiste.ist-da { opacity: 1; }
+/* unter dem offenen Menue wird nichts gelesen: solange ruht der Massstab */
+html.menue-offen .schiene-leiste.ist-da { opacity: 0; transition: opacity var(--t-kurz) var(--ease); }
+/* Kapitel, Anfang und Ende: hoehere Striche, deutlich ueber der Feinteilung */
+.schiene-leiste i {
+  position: absolute;
+  left: var(--x, 0px);
+  bottom: 0;
+  width: 1px;
+  height: 7px;
+  background: var(--sch-strich);
+}
+/* die Lesestelle: ein Balken in Tinte, drei Bildpunkte breit und mittig auf dem Strich darunter */
+.schiene-leiste b {
+  position: absolute;
+  left: -1px;
+  bottom: 0;
+  width: 3px;
+  height: 9px;
+  background: var(--text);
+  transform: translateX(var(--p, 0px));
+}
+.schiene-leiste.ist-ersatz { display: block; }
+@media not all and (min-width: 71.3125em) {
+  .schiene-leiste { display: block; }
+}
+.schiene-leiste[hidden] { display: none; }
+
+/* Kontrastdesign: dort gibt es keine Flaechenfarben, die Striche tragen die Schriftfarbe des Systems */
+@media (forced-colors: active) {
+  .schiene-skala::before, .schiene-stand, .schiene-zeiger, .schiene-strich, .schiene-strich::after, .schiene-wahl,
+  .schiene-leiste i, .schiene-leiste b { background: CanvasText; forced-color-adjust: none; }
+  .schiene-leiste { background: none; }
+  .schiene-skala::after { display: none; }
+  .schiene-sprung .schiene-strich { background: LinkText; }
+}
+
+@media print {
+  .schiene, .schiene-leiste { display: none !important; }
+}
+
+/* Wohin ein Sprung der Leiste fuehrt, bekommt die Lesestelle, aber keinen Rahmen: das Ziel ist Text,
+   kein Bedienelement (wie beim Feld der Fragen-Blase) */
+.schiene-ziel:focus { outline: none; }
