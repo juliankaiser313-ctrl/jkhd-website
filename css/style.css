@@ -1386,21 +1386,22 @@ abbr.brand-word { text-decoration: none; cursor: inherit; }
    (drei Balken) und der Schriftzug (assets/marken.svg, je ein <symbol>, eingebunden ueber <use>). Ohne Verweis und
    ohne sichtbaren Text, in der Textfarbe -- die Farbe kommt ueber currentColor, gilt also auch im dunklen Design und
    bei erzwungenen Farben. Alle Masse haengen an --marke, der Hoehe des Adlers: 4rem (waechst mit der Schrift), aber
-   nie mehr, als in die Zeile passt -- die Reihe ist mit dem engen Abstand 4,68-mal so breit wie --marke, links und
-   rechts stehen je 20 px Seitenrand, 4.8 laesst etwas Luft. So bleiben die drei auf jedem Handy und bei grosser
-   Schrift nebeneinander, das Zeichen der Seite genau in der Mitte (Adler und Schriftzug sind gleich breit).
+   nie mehr, als in die Zeile passt -- die Reihe ist mit dem engen Abstand 4,9-mal so breit wie --marke, links und
+   rechts stehen je 20 px Seitenrand, 5 laesst etwas Luft. So bleiben die drei auf jedem Handy und bei grosser
+   Schrift nebeneinander. Das Zeichen der Seite steht genau in der Mitte (Adler und Schriftzug sind gleich breit)
+   und ist ein Zehntel hoeher als der Adler: es ist das Zeichen des Hauses.
    Unter der Reihe bleiben die 96 px der Fusszeile: die Fragen-Blase deckt sie am Seitenende nicht. */
 .footer-marken { --marke: 4rem; display: flex; align-items: center; justify-content: center; gap: calc(var(--marke) * 0.375); padding-top: var(--s-7); color: var(--text); }
 @supports (width: min(1px, 2px)) {
-  .footer-marken { --marke: min(4rem, calc((100vw - 40px) / 4.8)); }
+  .footer-marken { --marke: min(4rem, calc((100vw - 40px) / 5)); }
 }
 @media (min-width: 30em) {
   .footer-marken { gap: calc(var(--marke) * 0.75); }
 }
 .footer-marken .marke { display: block; flex: none; width: auto; }
 .footer-marken .marke-adler { height: var(--marke); aspect-ratio: 1285 / 828.6; }
-.footer-marken .marke-jkhd { height: calc(var(--marke) * 0.875); aspect-ratio: 80 / 84; }
-.footer-marken .marke-elite { height: calc(var(--marke) * 0.34375); aspect-ratio: 1898.5 / 423; }
+.footer-marken .marke-jkhd { height: calc(var(--marke) * 1.1); aspect-ratio: 80 / 84; }
+.footer-marken .marke-elite { height: calc(var(--marke) * 0.3445); aspect-ratio: 1904 / 423; }
 
 /* Die Links brechen bei grosser Schrift um (Nachbesserung 07.12.2026): bei 375 px mit 32 px Grundschrift endete die Leiste
    auf Impressum und Datenschutz sonst bei 476 px, 101 px hinter dem Fensterrand. gap gilt auch zwischen den Zeilen. */
