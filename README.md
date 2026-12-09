@@ -1178,8 +1178,9 @@ Gestaltung und Technik; die Texte der Seiten bleiben unverändert. Sichtbar neue
 - **Messpunkte der Reise:** `JKHDKino.fortschritt()` und `JKHDKino.letzter` geben den Stand des Ablaufs, an
   der Leinwand stehen `data-bildabstand` und `data-qualitaet`. Sonden in `js/universum.js` erfassen nur die
   gezeichnete Fassung.
-- **Zwei Marken in der Fußzeile** (09.12.2026, Stempel 20261209b): das Adler-Zeichen und der Schriftzug ELITE stehen auf
-  allen Seiten mit Fußzeile als letzte Reihe unter der Copyright-Zeile (`.footer-marken` in `css/style.css`;
+- **Zwei Marken in der Fußzeile** (09.12.2026, Stempel 20261209b; mittig, größer und in der Textfarbe seit Stempel
+  20261209c): das Adler-Zeichen und der Schriftzug ELITE stehen auf allen Seiten mit Fußzeile als letzte Reihe unter
+  der Copyright-Zeile, in der Mitte, beide je rund 99 px breit (`.footer-marken` in `css/style.css`;
   `assets/marken.svg` mit je einem `<symbol>`, eingebunden über `<use>`, die Farbe kommt über `currentColor`).
   Ohne Verweis und ohne sichtbaren Text; für Vorlesegeräte heißen sie „JKHD Adler-Logo“ und „ELITE Schriftzug“
   (englisch „JKHD eagle logo“, „ELITE wordmark“), die Reihe „Marken“ („Brands“). Im Druck ausgeblendet;

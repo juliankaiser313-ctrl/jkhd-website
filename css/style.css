@@ -1382,15 +1382,16 @@ abbr.brand-word { text-decoration: none; cursor: inherit; }
 
 .footer-copy { color: var(--muted); font-size: var(--fs-caption); }
 
-/* Zwei Marken als letzte Reihe unter dem Copyright (assets/marken.svg, je ein <symbol>, eingebunden ueber <use>):
-   Zeichen ohne Verweis und ohne sichtbaren Text, in der Farbe der Fusszeile -- die Farbe kommt ueber currentColor,
-   gilt also auch im dunklen Design und bei erzwungenen Farben. Die Hoehen stehen in rem und wachsen mit der Schrift;
-   der Schriftzug ist so hoch gesetzt, dass er neben dem Zeichen gleich schwer wirkt, und steht auf dessen Mitte.
+/* Zwei Marken als letzte Reihe unter dem Copyright, in der Mitte der Fusszeile (assets/marken.svg, je ein <symbol>,
+   eingebunden ueber <use>): Zeichen ohne Verweis und ohne sichtbaren Text, in der Textfarbe -- die Farbe kommt ueber
+   currentColor, gilt also auch im dunklen Design und bei erzwungenen Farben. Die Hoehen stehen in rem und wachsen mit
+   der Schrift; sie sind so gewaehlt, dass beide Zeichen gleich breit sind (je rund 99 px bei 16 px Grundschrift), der
+   Schriftzug steht auf der Mitte des Adlers. Reicht die Breite nicht, brechen sie um und bleiben mittig.
    Unter der Reihe bleiben die 96 px der Fusszeile: die Fragen-Blase deckt sie am Seitenende nicht. */
-.footer-marken { display: flex; align-items: center; flex-wrap: wrap; gap: var(--s-4) var(--s-6); padding-top: var(--s-6); color: var(--muted); }
+.footer-marken { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: var(--s-5) var(--s-7); padding-top: var(--s-7); color: var(--text); }
 .footer-marken .marke { display: block; flex: none; width: auto; }
-.footer-marken .marke-adler { height: 2.25rem; aspect-ratio: 1285 / 828.6; }
-.footer-marken .marke-elite { height: 0.8125rem; aspect-ratio: 1898.5 / 423; }
+.footer-marken .marke-adler { height: 4rem; aspect-ratio: 1285 / 828.6; }
+.footer-marken .marke-elite { height: 1.375rem; aspect-ratio: 1898.5 / 423; }
 
 /* Die Links brechen bei grosser Schrift um (Nachbesserung 07.12.2026): bei 375 px mit 32 px Grundschrift endete die Leiste
    auf Impressum und Datenschutz sonst bei 476 px, 101 px hinter dem Fensterrand. gap gilt auch zwischen den Zeilen. */
