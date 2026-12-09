@@ -1382,6 +1382,16 @@ abbr.brand-word { text-decoration: none; cursor: inherit; }
 
 .footer-copy { color: var(--muted); font-size: var(--fs-caption); }
 
+/* Zwei Marken als letzte Reihe unter dem Copyright (assets/marken.svg, je ein <symbol>, eingebunden ueber <use>):
+   Zeichen ohne Verweis und ohne sichtbaren Text, in der Farbe der Fusszeile -- die Farbe kommt ueber currentColor,
+   gilt also auch im dunklen Design und bei erzwungenen Farben. Die Hoehen stehen in rem und wachsen mit der Schrift;
+   der Schriftzug ist so hoch gesetzt, dass er neben dem Zeichen gleich schwer wirkt, und steht auf dessen Mitte.
+   Unter der Reihe bleiben die 96 px der Fusszeile: die Fragen-Blase deckt sie am Seitenende nicht. */
+.footer-marken { display: flex; align-items: center; flex-wrap: wrap; gap: var(--s-4) var(--s-6); padding-top: var(--s-6); color: var(--muted); }
+.footer-marken .marke { display: block; flex: none; width: auto; }
+.footer-marken .marke-adler { height: 2.25rem; aspect-ratio: 1285 / 828.6; }
+.footer-marken .marke-elite { height: 0.8125rem; aspect-ratio: 1898.5 / 423; }
+
 /* Die Links brechen bei grosser Schrift um (Nachbesserung 07.12.2026): bei 375 px mit 32 px Grundschrift endete die Leiste
    auf Impressum und Datenschutz sonst bei 476 px, 101 px hinter dem Fensterrand. gap gilt auch zwischen den Zeilen. */
 .footer-links { display: flex; flex-wrap: wrap; gap: 24px; }
@@ -4171,7 +4181,7 @@ html:not(.js) .sp { display: none; }
   /* Einblendungen stehen (vorher 32 von 33 auf „Was wir machen“ unsichtbar) */
   .reveal, .page-head.reveal > .container > *, .statement.reveal > *, .hero-inner > * { opacity: 1; transform: none; }
   /* Bedienung, Dekoration und Leinwaende */
-  .skip-link, .site-header, .helper, .footer-top, .footer-links, canvas, .universum-ohne-js, .universum-schluss, .fs-hintergrund, .nur-bewegt,
+  .skip-link, .site-header, .helper, .footer-top, .footer-links, .footer-marken, canvas, .universum-ohne-js, .universum-schluss, .fs-hintergrund, .nur-bewegt,
   .partner::before, .hero::before, button, form, .btn, .sp-koerper { display: none !important; }
   .btn[href^="mailto:"] { display: inline !important; min-height: 0; margin: 0 var(--s-5) 0 0; padding: 0; border: 0; background: none; color: var(--text); }
   /* Satz: volle Breite der Seite (die Raender setzt der Druck), Abstaende des Rasters kleiner */
