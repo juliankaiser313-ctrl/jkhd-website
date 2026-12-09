@@ -1180,7 +1180,7 @@ Gestaltung und Technik; die Texte der Seiten bleiben unverändert. Sichtbar neue
   gezeichnete Fassung.
 - **Drei Zeichen in der Fußzeile** (09.12.2026; Stempel 20261209b: Adler und ELITE, klein und links; 20261209c: mittig,
   größer, in der Textfarbe; 20261209d: dazwischen das Zeichen der Seite; 20261209e: Schriftzug nach der geänderten
-  Zeichnung, das Zeichen der Seite ein Zehntel höher als der Adler): der Adler, die drei Balken und der Schriftzug
+  Zeichnung; 20261209f: das Zeichen der Seite 1,65-mal so hoch wie der Adler, damit so breit wie die beiden anderen): der Adler, die drei Balken und der Schriftzug
   ELITE stehen auf allen Seiten mit Fußzeile als letzte Reihe unter der Copyright-Zeile, in der Mitte (`.footer-marken`
   in `css/style.css`; `assets/marken.svg` mit je einem `<symbol>`, eingebunden über `<use>`, die Farbe kommt über
   `currentColor`). Alle Maße hängen an der Höhe des Adlers (`--marke`: 4rem, auf schmalen Fenstern weniger), so bleiben
