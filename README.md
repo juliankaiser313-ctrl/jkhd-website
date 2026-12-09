@@ -67,7 +67,7 @@ robots.txt         Suchmaschinen-Regeln (Sitemap-Verweis auf jkhd.de)
 sitemap.xml        Sitemap inkl. hreflang-Paare DE/EN
 assets/og-image.png  Vorschaubild für Link-Teilen
 assets/fonts/      Self-hosted Schriften (DSGVO)
-assets/marken.svg  Zwei Marken für die Fußzeile (Adler-Zeichen, Schriftzug ELITE), je ein <symbol>
+assets/marken.svg  Drei Zeichen für die Fußzeile (Adler, die drei Balken, Schriftzug ELITE), je ein <symbol>
 css/style.css      Gesamtes Design (Farben oben als CSS-Variablen)
 js/main.js         Mobile-Nav, Hell/Dunkel, Fragen-Blase, Partnerzugang
 js/spiel-motor.js  Spielmotor der Simulation (Regeln, Markt, Konten, JKHD-Algo), ohne DOM
@@ -1178,10 +1178,11 @@ Gestaltung und Technik; die Texte der Seiten bleiben unverändert. Sichtbar neue
 - **Messpunkte der Reise:** `JKHDKino.fortschritt()` und `JKHDKino.letzter` geben den Stand des Ablaufs, an
   der Leinwand stehen `data-bildabstand` und `data-qualitaet`. Sonden in `js/universum.js` erfassen nur die
   gezeichnete Fassung.
-- **Zwei Marken in der Fußzeile** (09.12.2026, Stempel 20261209b; mittig, größer und in der Textfarbe seit Stempel
-  20261209c): das Adler-Zeichen und der Schriftzug ELITE stehen auf allen Seiten mit Fußzeile als letzte Reihe unter
-  der Copyright-Zeile, in der Mitte, beide je rund 99 px breit (`.footer-marken` in `css/style.css`;
-  `assets/marken.svg` mit je einem `<symbol>`, eingebunden über `<use>`, die Farbe kommt über `currentColor`).
-  Ohne Verweis und ohne sichtbaren Text; für Vorlesegeräte heißen sie „JKHD Adler-Logo“ und „ELITE Schriftzug“
-  (englisch „JKHD eagle logo“, „ELITE wordmark“), die Reihe „Marken“ („Brands“). Im Druck ausgeblendet;
-  `offline/index.html` bleibt ohne die Reihe.
+- **Drei Zeichen in der Fußzeile** (09.12.2026; Stempel 20261209b: Adler und ELITE, klein und links; 20261209c: mittig,
+  größer, in der Textfarbe; 20261209d: dazwischen das Zeichen der Seite): der Adler, die drei Balken und der Schriftzug
+  ELITE stehen auf allen Seiten mit Fußzeile als letzte Reihe unter der Copyright-Zeile, in der Mitte (`.footer-marken`
+  in `css/style.css`; `assets/marken.svg` mit je einem `<symbol>`, eingebunden über `<use>`, die Farbe kommt über
+  `currentColor`). Alle Maße hängen an der Höhe des Adlers (`--marke`: 4rem, auf schmalen Fenstern weniger), so bleiben
+  die drei immer in einer Zeile. Ohne Verweis und ohne sichtbaren Text; für Vorlesegeräte heißen sie „JKHD Adler-Logo“,
+  „JKHD-Logo“ und „ELITE Schriftzug“ (englisch „JKHD eagle logo“, „JKHD logo“, „ELITE wordmark“), die Reihe „Marken“
+  („Brands“). Im Druck ausgeblendet; `offline/index.html` bleibt ohne die Reihe.
