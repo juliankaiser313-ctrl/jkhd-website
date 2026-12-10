@@ -117,12 +117,25 @@ layout(location = 3) in vec4 a_farbe;   // Farbe der Kachel (sRGB), Temperatur d
 uniform vec4 u_bild;                    // Breite, Hoehe (CSS), Bildpunkte des Zwischenbilds je CSS-Bildpunkt (x, y)
 uniform vec4 u_gang;                    // Fortschritt des Vorspanns, Mitte der Drehung (x, y), Kantenlaenge der Kachel
 uniform vec4 u_licht;                   // Verstaerkung der Sterne der Galaxie, Sicht der Zusatzpunkte, frei, frei
+uniform vec4 u_auftakt;                 // der Auftakt der Seite: sein Anteil am Bild (0 = keiner), wie weit die Punkte aufgegangen sind (ab 1 alle), Drehung der Scheibe (Bogenmass), frei
 ${GLSL_PAPIER}
 float flugX() { return clamp((u_gang.x - a_flug.x) / ${DAUER.toFixed(2)}, 0.0, 1.0); }
-float flugE() { float x = flugX(); return x * x * (3.0 - 2.0 * x); }
+// Der Fortschritt des Flugs, weich an beiden Enden. Im Auftakt -- er laeuft rueckwaerts, aus der Scheibe
+// an den Platz -- liegt das weiche Ende lang am Platz: der Punkt kommt ruhig an, und die Schrift steht
+// als Bild aus Punkten schon eine Weile beinahe, bevor sie wirklich steht.
+float flugE() {
+  float x = flugX();
+  return mix(x * x * (3.0 - 2.0 * x), x * x * x * x * (5.0 - 4.0 * x), u_auftakt.x);
+}
 // Wo der Stern des Punktes gerade steht: je weiter der Flug, desto mehr nimmt ihn die Galaxie mit, die
-// sich noch aufwickelt -- so haben schon die anfliegenden Punkte die Ordnung der Arme
-vec3 sternJetzt(float e) { return galaxieBild(galaxieWickel(a_ziel.xyz, smoothstep(0.0, 0.6, e))); }
+// sich noch aufwickelt -- so haben schon die anfliegenden Punkte die Ordnung der Arme. Im Auftakt
+// dreht sich die Scheibe dazu als Ganzes (u_auftakt.z); ein Punkt auf dem Weg zwischen Scheibe und
+// Hero nimmt davon nur so viel mit, wie er noch zur Scheibe gehoert.
+vec3 sternJetzt(float e) {
+  vec3 g = galaxieWickel(a_ziel.xyz, smoothstep(0.0, 0.6, e));
+  float w = u_auftakt.z * e, c = cos(w), s = sin(w);
+  return galaxieBild(vec3(c * g.x - s * g.y, s * g.x + c * g.y, g.z));
+}
 // ziel: wo der Stern jetzt steht; fertig: wo er am Ende des Vorspanns steht
 vec2 flugOrt(float e, vec2 ziel, vec2 fertig) {
   vec2 von = a_start.xy - u_gang.yz + 1e-4, nach = ziel - u_gang.yz, zuletzt = fertig - u_gang.yz;
@@ -151,6 +164,21 @@ vec2 flugOrt(float e, vec2 ziel, vec2 fertig) {
   // und die Punkte stehen nicht mehr im Raster der Kacheln (Lichtpunkte in Reih und Glied laesen sich
   // im Dunkeln als Fehler im Bild). Im Flug verliert sich der Versatz wieder.
   ort += (vec2(fract(a_flug.z * 53.31), fract(a_flug.z * 71.93)) - 0.5) * 9.0 * smoothstep(0.0, 0.03, flugX()) * (1.0 - e);
+  // Im Auftakt geht der Punkt einen ruhigeren Weg zwischen Scheibe und Platz: eine Runde weniger, die
+  // Drehung gleichmaessig ueber den Flug verteilt, ohne das Auseinanderstieben. Die Schrift dreht sich
+  // so als Ganzes in ihre Lage, aussen weiter als innen, und bleibt dabei ein Bild. (Der kleine Versatz
+  // am Platz bleibt, verliert sich aber schon auf dem Weg: die Stuecke der Schrift sollen sich fuegen, bevor sie
+  // ganz decken -- sonst flimmerte eine gefuellte Flaeche wie das Schneebild eines Fernsehers. Er ist
+  // vergangen, solange ein Stueck noch zur Haelfte durchsichtig ist: eine gefuellte Flaeche schliesst
+  // sich dann an ihrem Platz, statt aus verrutschten Stuecken mit Luecken und Kanten zu bestehen, und
+  // eine feine Linie steht gerade.) Klingt der Auftakt aus, gleitet jeder Punkt geradewegs von diesem
+  // Weg auf den des Films.
+  if (u_auftakt.x > 0.0) {
+    float wa = atan(nach.y, nach.x) + (um + mod(a0 - atan(zuletzt.y, zuletzt.x) - um, 6.2831853) - 6.2831853) * (1.0 - e);
+    float ra = mix(length(von), length(nach), pow(e, 0.7 + 0.6 * z2));
+    vec2 oa = u_gang.yz + ra * vec2(cos(wa), sin(wa)) + (vec2(fract(a_flug.z * 53.31), fract(a_flug.z * 71.93)) - 0.5) * 9.0 * smoothstep(0.1, 0.24, flugX()) * (1.0 - e);
+    ort = mix(ort, oa, u_auftakt.x);
+  }
   return e >= 1.0 ? ziel : (e <= 0.0 ? a_start.xy : ort);
 }
 // 1 = der Punkt wird als Stueck des Heros gezeichnet (ueber()), 0 = er ist ein Lichtpunkt (zeichne()).
@@ -165,7 +193,9 @@ vec2 flugOrt(float e, vec2 ziel, vec2 fertig) {
 // Licht werden sie, wo unter ihnen Nacht ist, auf dunklem Papier schon beim Abheben.
 float tinte(vec2 ort, float e) {
   float staub = (1.0 - nachtBei(ort)) * (1.0 - smoothstep(0.1, 0.5, e)) * (1.0 - u_teichMass.w * smoothstep(0.02, 0.22, e));
-  return mix(1.0 - smoothstep(0.0, ${VERGEHEN.toFixed(3)}, flugX()), staub, step(0.5, a_start.w));
+  // (im Auftakt setzt sich ein Stueck Schrift ueber das letzte Drittel seines Wegs zusammen, statt in
+  // einem Augenblick zu zerfallen: es kommt geflogen und wird dabei sichtbar)
+  return mix(1.0 - smoothstep(0.0, mix(${VERGEHEN.toFixed(3)}, 0.3, u_auftakt.x), flugX()), staub, step(0.5, a_start.w));
 }
 // Wie hell ein Punkt unterwegs ist, gemessen an seinem Stern (1 = Stern mit Fluss 0,1) -- steil wie am
 // Himmel: die allermeisten sind ein Hauch unter der Schwelle des Auges, wenige Prozent deutlich, eine
@@ -186,6 +216,9 @@ void main() {
   // Punkte des Heros leuchten, sobald sie abgehoben haben (der Staub des Rasters: wo unter ihm Nacht
   // ist); die zusaetzlichen kommen mit der entstehenden Galaxie aus dem Nichts
   float licht = mix(mix(smoothstep(0.0, 0.03, flugX()), 1.0 - tinte(ort, e), raster), u_licht.y, zusatz);
+  // Im Auftakt gehen die Punkte nacheinander auf, jeder zu seiner Zeit und weich (sonst stehen alle: u_auftakt.y = 1)
+  float wann = 0.85 * fract(a_flug.z * 61.37);
+  licht *= smoothstep(wann, wann + 0.15, u_auftakt.y);
   float amZiel = galaxieFluss(a_ziel.w, zb.z) * u_licht.x;
   // Im Augenblick des Abhebens traegt der Punkt das Licht seines Stuecks Schrift (ein Funke); gleich
   // danach nur noch das seines Sterns -- die Schrift zerstiebt zu einem Hauch mit wenigen hellen
@@ -196,7 +229,10 @@ void main() {
   // sonst staende dort ein Schwarm heller Punkte um eine blasse Galaxie)
   float steil = ${FLUG_FLUSS.toFixed(2)} * rang() * clamp(u_galDreh.z, 0.3, 1.5);
   float funke = ${FUNKE.toFixed(2)} * a_start.z * (0.3 + 0.7 * min(rang(), 2.0));
-  float unterwegs = mix(mix(funke, steil, raster), steil, smoothstep(0.0, 0.1, flugX()));
+  // (im Auftakt kommt der Punkt an, statt abzuheben: sein Funke geht schon im Anflug auf und ist heller -- die
+  // Schrift steht erst als Bild aus Lichtpunkten, bevor sie fest wird, und springt nicht aus dem Dunkel)
+  funke *= mix(1.0, 1.8, u_auftakt.x);
+  float unterwegs = mix(mix(funke, steil, raster), steil, smoothstep(0.0, mix(0.1, 0.3, u_auftakt.x), flugX()));
   float fluss = mix(unterwegs, amZiel, smoothstep(0.05, 0.5, e)) * licht;
   vec3 f = sternFleck(fluss, u_bild.z, 6.0);
   bool sichtbar = f.y > 0.003;
@@ -221,7 +257,8 @@ out vec4 v_farbe; out vec4 v_kachel; out float v_klein;
 void main() {
   float e = flugE();
   float raster = step(0.5, a_start.w);                       // 0 = Kachel der Schrift, 1 = runder Punkt (Staub)
-  vec2 ort = raster > 0.5 ? flugOrt(e, sternJetzt(e).xy, galaxieBild(a_ziel.xyz).xy) : a_start.xy;
+  // (im Auftakt fliegen auch die Kacheln der Schrift: jede kommt mit ihrem Lichtpunkt an ihren Platz)
+  vec2 ort = raster > 0.5 || u_auftakt.x > 0.0 ? flugOrt(e, sternJetzt(e).xy, galaxieBild(a_ziel.xyz).xy) : a_start.xy;
   float flug = smoothstep(0.0, 0.16, e), rel = clamp(pow(a_ziel.w / 0.1, 0.6), 0.25, 6.0);
   float gr = mix(u_gang.w, max(4.0, ceil(u_gang.w * 1.25) + 2.0), raster);
   float da = tinte(ort, e);
@@ -234,7 +271,7 @@ void main() {
 }`, kopf + K.GLSL.rauschen + `
 in vec4 v_farbe; in vec4 v_kachel; in float v_klein; out vec4 o;
 uniform sampler2D u_raster; uniform float u_kante;
-uniform vec4 u_bild; uniform vec3 u_lichtTon;
+uniform vec4 u_bild; uniform vec3 u_lichtTon; uniform vec4 u_auftakt;
 ${GLSL_PAPIER}
 void main() {
   // die Kachel liegt in der Mitte des Punktquadrats (das beim Staub groesser ist als sie)
@@ -252,6 +289,9 @@ void main() {
   // (Das grobe Rauschen fuehrt: nur fein gekoernt flimmerte eine gefuellte Flaeche -- ein Knopf --
   // beim Zerfallen wie das Schneebild eines Fernsehers.)
   float broesel = 0.5 * rausch(ort * 0.16 + 3.0) + 0.33 * rausch(ort * 0.5 + 17.0) + 0.17 * rausch(ort * 1.3 + 5.0);
+  // (im Auftakt fuegen sich die Stuecke ueber viele Bilder zusammen, und zwar in groesseren, weichen
+  // Flecken: mit dem feinen Korn stuende ein gefuellter Knopf so lange als Schneebild da)
+  broesel = mix(broesel, 0.7 * rausch(ort * 0.05 + 3.0) + 0.3 * rausch(ort * 0.16 + 17.0), u_auftakt.x);
   // (und die Broesel verblassen dabei: blieben sie bis zuletzt in voller Farbe, flimmerte der Rest als hartes Muster)
   float steht = smoothstep(0.0, 0.3, v_farbe.a * 1.3 - broesel) * (0.3 + 0.7 * v_farbe.a);
   o = vec4(c, mix(t.a * inKachel * steht, rund * v_farbe.a, v_kachel.z));
@@ -330,7 +370,8 @@ void main() {
   function heroZeichnen(b, h) {
     const B = K.B, H = K.H;
     // laufende Einblend-Animationen des Heros zu Ende bringen: sonst stehen die Masse noch verschoben
-    for (const el of hero.querySelectorAll(".hero-inner > *")) {
+    // (nicht die der Zeile unter den Knoepfen: sie gehoert nicht zum Bild der Punkte und laeuft fuer sich)
+    for (const el of hero.querySelectorAll(".hero-inner > *:not(.hero-kuerzel)")) {
       if (el.getAnimations) for (const an of el.getAnimations()) an.finish();
     }
     const sr = leinwand.getBoundingClientRect();
@@ -698,8 +739,35 @@ void main() {
     const hell = 0.2126 * grundFarbe[0] + 0.7152 * grundFarbe[1] + 0.0722 * grundFarbe[2];
     gl.uniform4f(p.u.u_teichMass, t.staerke, t.unruhe, t.dreh, 1 - clamp((hell - 0.1) / 0.3, 0, 1));
   }
+  // Der Auftakt der Seite (js/kino/ablauf.js) spielt den Vorspann rueckwaerts, nach der Uhr: am Anfang
+  // steht die Scheibe der Punkte allein auf Schwarz, ohne das weiche Licht der Galaxie dahinter. Dafuer
+  // ist sie hier groesser und heller als im Film, ihre Punkte gehen nacheinander auf, und sie dreht
+  // sich als Ganzes in ihre Lage -- anfangs deutlich, dann auslaufend. s.auftakt (0..1) sagt, wie weit
+  // der Auftakt das Bild bestimmt, s.auftaktZeit die Sekunden seit seinem Beginn; ohne Auftakt ist
+  // s.auftakt 0, und nichts hiervon wirkt.
+  const AUF_GROSS = 2.2;          // so viel groesser steht die Scheibe im Auftakt
+  const AUF_HELL = 2.6;           // so viel heller leuchten ihre Punkte
+  const AUF_AUFGEHEN = 0.7;       // in dieser Zeit (Sekunden) gehen die Punkte auf
+  const AUF_DREHUNG = [1.3, 1.7]; // um so viel (Bogenmass) dreht sich die Scheibe in ihre Lage, in dieser Zeit (Sekunden)
+  const AUF_ZUSATZ = [0.32, 0.62]; // ueber diese Spanne des Vorspanns vergehen im Auftakt die Zusatzpunkte
   function gemeinsam(p, s) {
     const L = K.raum.galaxie.lage(s, lageJetzt);
+    const a = s.auftakt || 0, t = s.auftaktZeit || 0;
+    let aufgegangen = 1, drehung = 0, hell = 1, zusatz = stueck(s.v, ZUSATZ_EIN[0], ZUSATZ_EIN[1]);
+    if (a > 0) {
+      // (die Punkte, die nicht aus dem Hero stammen, vergehen, waehrend die anderen sich einfinden: stuenden
+      // sie laenger, laege der Kern der Scheibe als Fleck hinter der fertigen Schrift)
+      zusatz = misch(zusatz, stueck(s.v, AUF_ZUSATZ[0], AUF_ZUSATZ[1]), a);
+      // (groesser um die Mitte, um die sich alles dreht)
+      const gross = misch(1, AUF_GROSS, a);
+      L.gr *= gross; L.ax = s.B / 2 + gross * (L.ax - s.B / 2); L.ay = s.H * 0.46 + gross * (L.ay - s.H * 0.46);
+      hell = misch(1, AUF_HELL, a);
+      // erst wenige, dann rasch mehr
+      aufgegangen = misch(1, Math.pow(clamp(t / AUF_AUFGEHEN, 0, 1), 1.6), a);
+      // die Drehung laeuft aus: am Anfang am schnellsten, am Ende steht die Scheibe in ihrer Lage
+      const rest = 1 - clamp(t / AUF_DREHUNG[1], 0, 1);
+      drehung = -AUF_DREHUNG[0] * rest * rest * a;
+    }
     K.raum.galaxie.uniformen(p, L);
     gl.uniform4f(p.u.u_bild, s.B, s.H, stand.b / s.B, stand.h / s.H);
     gl.uniform4f(p.u.u_gang, s.v, s.B / 2, s.H * 0.46, stand.kachel);
@@ -707,7 +775,8 @@ void main() {
     // heller -- aber nur etwas: das Licht traegt die Scheibe, die Sterne sind ihr Korn. (Staerker
     // angehoben stuenden die vielen schwachen Sterne als Hof gleich heller Punkte um die Galaxie.)
     // Die Zusatzpunkte kommen ueber ZUSATZ_EIN aus dem Nichts.
-    if (p.u.u_licht) gl.uniform4f(p.u.u_licht, (1 + 0.3 * (1 - s.auftauchen)) * Math.sqrt(L.weite), stueck(s.v, ZUSATZ_EIN[0], ZUSATZ_EIN[1]), 0, 0);
+    if (p.u.u_licht) gl.uniform4f(p.u.u_licht, (1 + 0.3 * (1 - s.auftauchen)) * Math.sqrt(L.weite) * hell, zusatz, 0, 0);
+    gl.uniform4f(p.u.u_auftakt, a, aufgegangen, drehung, 0);
     if (p.u.u_lichtTon) gl.uniform3f(p.u.u_lichtTon, stand.lichtTon[0], stand.lichtTon[1], stand.lichtTon[2]);
     papierWerte(p, s);
   }
@@ -813,6 +882,16 @@ void main() {
   szene.einrichten = einrichten;
   szene.groesse = () => { groesseZuletzt = performance.now(); };
   szene.schriftenDa = () => { veraltet = true; };
+  // (fuer den Auftakt: kann gezeichnet werden, und zwar mit einer frischen Abtastung des Heros, die zur
+  // Groesse des Bildes passt? -- hat sich das Fenster seit dem Abtasten geaendert, wird erst neu abgetastet)
+  szene.steht = () => sicher() && !veraltet && !halb &&
+    stand.b === gl.drawingBufferWidth && stand.h === gl.drawingBufferHeight && stand.B === K.B && stand.H === K.H;
+  // (fuer den Auftakt: den ersten Schritt des Abtastens schon tun, waehrend die Galaxie noch entsteht --
+  // ihre Sterne braucht erst der zweite; so koennen die Punkte kommen, sobald die Sterne da sind)
+  szene.vorab = () => { if (gl && !halb && (veraltet || stand.b === 0)) abtasten(); };
+  // (fuer den Ablauf: ab welcher Stelle des Vorspanns an einem Ort des Bildes -- CSS, y nach unten --
+  // Nacht ist, also weniger als die Haelfte Papier liegt; gilt, sobald abgetastet ist)
+  szene.nachtAb = (x, y) => nachtAb(x - stand.B / 2, y, 0.5);
   szene.zeichne = zeichne;
   szene.ueber = ueber;
   szene.entwickelt = entwickelt;

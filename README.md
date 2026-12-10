@@ -1187,3 +1187,18 @@ Gestaltung und Technik; die Texte der Seiten bleiben unverändert. Sichtbar neue
   die drei immer in einer Zeile. Ohne Verweis und ohne sichtbaren Text; für Vorlesegeräte heißen sie „JKHD Adler-Logo“,
   „JKHD-Logo“ und „ELITE Schriftzug“ (englisch „JKHD eagle logo“, „JKHD logo“, „ELITE wordmark“), die Reihe „Marken“
   („Brands“). Im Druck ausgeblendet; `offline/index.html` bleibt ohne die Reihe.
+- **Auftakt der Startseite** (10.12.2026, Stempel 20261210a): beim Öffnen ist die Bühne schwarz, Punkte gehen auf,
+  drehen sich als Scheibe und finden sich zum Hero – der Vorspann rückwärts, nach der Uhr statt nach dem Scrollweg
+  (`js/kino/ablauf.js`, `js/kino/vorspann.js`; Beginn und Ende regelt `js/universum-start.js`, der Zustand beim ersten
+  Bild steht in `css/style.css`). Vom Sichtbarwerden der Seite bis zum fertigen Hero vergehen höchstens 3,9 s; kann das
+  Kino 1,75 s nach dem Sichtbarwerden noch nicht zeichnen, blendet der Hero ohne Punkte aus dem Schwarz ein. Gescrollt
+  werden kann jederzeit: es gilt die größere Stelle aus Uhr und Scrollweg. Der Auftakt endet auf jedem Weg genau einmal
+  (Klasse `auftakt-aus` am Abschnitt `#universum`, Ereignis `jkhd-auftakt-ende` am Dokument); läuft das Startskript gar
+  nicht, holt das Stylesheet den Hero nach 4 s zurück. Bei reduzierter Bewegung und ohne JavaScript steht der Hero
+  sofort. Wie es ausging, steht in `JKHDKino.auftaktMass` (`wie`, `bisT`, `bisEnde` in ms). Zum Prüfen gibt es
+  `K.entw.auftakt` (feste Zeit in Sekunden), `K.entw.auftaktSpaet` und `K.entw.auftaktFrist` (Millisekunden).
+- **Zeile unter den Knöpfen** (10.12.2026; `css/kuerzel.css`, `js/kuerzel.js`, nur auf den beiden Startseiten): nach dem
+  Auftakt erscheint „JKHD“, schreibt sich in 1,6 s zu „Just Know How to Dominate“ aus, steht 10 s, rutscht wieder
+  zusammen und verblasst in 2 s; einmal je Seitenaufruf. Sie liegt außerhalb des Flusses (der Hero rückt nicht), ist für
+  Vorlesegeräte ausgeblendet (die Kopfzeile nennt Marke und Bedeutung) und erscheint nicht bei reduzierter Bewegung,
+  ohne JavaScript, im Druck und dort, wo sie die Fragen-Blase berühren würde. Zum Prüfen: `JKHDKuerzel.zeige(sekunden)`.

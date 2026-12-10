@@ -1,0 +1,130 @@
+/* ---------- Kuerzel unter den Knoepfen der Startseite ----------
+   Nach dem Auftakt erscheint mittig unter den beiden Knoepfen JKHD; dann schiebt sich die Bedeutung Buchstabe fuer
+   Buchstabe zwischen die vier Anfangsbuchstaben (Just Know How to Dominate), steht, rutscht wieder zu JKHD zusammen
+   und verblasst. js/kuerzel.js setzt nur Klassen und Zeitgeber und schreibt alle Zeiten als Variablen auf das
+   Element; die Bewegung machen die Uebergaenge hier.
+
+   Die Zeile ist Schmuck (aria-hidden, die Kopfzeile traegt die Marke samt Bedeutung) und liegt absolut unter den
+   Knoepfen: Sie belegt keinen Platz, der Hero behaelt sein Mass auf das Pixel genau -- er wird fuer das Bild aus
+   Punkten abgetastet. Im Markup steht sie mit dem Attribut hidden: ohne Skript, bei reduzierter Bewegung und wo die
+   Buehne zu knapp ist, bleibt sie verborgen. */
+
+.hero-kuerzel[hidden] { display: none !important; }
+
+/* Doppelte Klasse, damit der Einlauf der Hero-Kinder (.hero-inner > * mit nth-child-Verzoegerung) hier nicht
+   greift: er setzt Deckkraft 0 und einen Versatz, die die Zeile hier ausdruecklich zuruecknimmt. */
+.hero-inner > .hero-kuerzel {
+  /* Mono wie der Spruch der Kopfzeile. Die Groesse kommt aus der Skala und wird so begrenzt, dass die ganze Zeile
+     (21 Zeichen Rest plus vier groessere Buchstaben, rund 15,6 Zeichenbreiten) auch bei grosser Grundschrift in
+     eine Zeile passt. */
+  --k-rest: min(var(--fs-lead), calc((100vw - 40px) / 15.6));
+  --k-verh: 1.3333;            /* JKHD zum Rest: 28 zu 21 px auf dem Desktop */
+  --k-sperr: 0.1em;            /* Sperrung zwischen J, K, H, D, solange sie als Wort stehen */
+  --k-j: -0.05em;             /* das J ist rechts offen: als Wort rueckt das K naeher, damit die Luecken gleich wirken */
+  --k-abstand: clamp(24px, 7vh - 24px, 48px);
+  --k-farbe-gross: var(--text);
+  --k-farbe-rest: #4b4a46;     /* eine Spur heller als die Tinte, dunkler als das Matte */
+  --k-kurve: cubic-bezier(0.45, 0, 0.2, 1);
+
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  margin: var(--k-abstand) 0 0;
+  padding: 0;
+  font-family: var(--mono);
+  font-size: var(--k-rest);
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: 0;
+  white-space: pre;
+  text-align: center;
+  color: var(--k-farbe-rest);
+  pointer-events: none;
+  user-select: none;
+  animation: none;
+  transform: none;
+  opacity: 1;
+  transition: none;
+}
+:root[data-theme="dark"] .hero-inner > .hero-kuerzel {
+  --k-farbe-gross: #ffffff;    /* ein helleres Weiss als die Schrift des Heros */
+  --k-farbe-rest: #bcbab5;
+}
+
+.hero-kuerzel span { display: inline-block; }
+
+/* Die vier Anfangsbuchstaben: groesser, heller, etwas kraeftiger. Als Wort stehen sie leicht gesperrt; die
+   Sperrung loest sich mit dem Zeichen auf, das sich vor sie schiebt.
+   Ein- und Ausblenden liegen auf diesen vier Buchstaben und nicht auf der Zeile selbst: der Rest ist in beiden
+   Momenten geschlossen, und ein Uebergang direkt am Kind von .hero-inner wuerde von der Ersatzfassung der Buehne
+   beim Abtasten des Heros sofort ans Ende gesetzt (JKHD wuerde aufspringen oder schlagartig verschwinden). */
+.hero-kuerzel .k-g {
+  font-size: calc(var(--k-verh) * 1em);
+  font-weight: 600;
+  color: var(--k-farbe-gross);
+  opacity: 0;
+  transition:
+    opacity var(--k-ein, 0.6s) ease-out,
+    margin-left var(--k-zu-d, 0.35s) var(--k-kurve) calc(var(--k-zu-s, 0s) * (20 - var(--i, 0))),
+    margin-right var(--k-zu-d, 0.35s) var(--k-kurve) calc(var(--k-zu-s, 0s) * (20 - var(--i, 0)));
+}
+.hero-kuerzel .k-g ~ .k-g { margin-left: var(--k-sperr); }
+.hero-kuerzel .k-g:first-child { margin-right: var(--k-j); }
+.hero-kuerzel.ist-da .k-g { opacity: 1; }
+
+/* Der Rest: jedes Zeichen ist in Mono genau 1ch breit. Zu ist es 0 breit und durchsichtig, offen 1ch -- die Zeile
+   waechst dadurch gleichmaessig und bleibt mittig, die vorhandenen Buchstaben gleiten auseinander. clip-path statt
+   overflow, damit die Grundlinie bleibt; senkrecht reicht der Ausschnitt weit ueber die Zeile hinaus.
+   Ohne Klasse gilt der Uebergang des Zusammenrutschens (vom Ende her), mit .ist-offen der des Aufgehens. */
+.hero-kuerzel span:not(.k-g) {
+  width: 0;
+  opacity: 0;
+  clip-path: inset(-0.5em 0 -0.5em 0);
+  transition:
+    width var(--k-zu-d, 0.35s) var(--k-kurve) calc(var(--k-zu-s, 0s) * (20 - var(--i, 0))),
+    opacity var(--k-zu-d, 0.35s) ease-out calc(var(--k-zu-s, 0s) * (20 - var(--i, 0)));
+}
+.hero-kuerzel.ist-offen span:not(.k-g) {
+  width: 1ch;
+  opacity: 1;
+  transition:
+    width var(--k-auf-d, 0.45s) var(--k-kurve) calc(var(--k-auf-s, 0s) * var(--i, 0)),
+    opacity var(--k-auf-d, 0.45s) ease-in calc(var(--k-auf-s, 0s) * var(--i, 0));
+}
+.hero-kuerzel.ist-offen .k-g {
+  transition:
+    opacity var(--k-ein, 0.6s) ease-out,
+    margin-left var(--k-auf-d, 0.45s) var(--k-kurve) calc(var(--k-auf-s, 0s) * var(--i, 0)),
+    margin-right var(--k-auf-d, 0.45s) var(--k-kurve) calc(var(--k-auf-s, 0s) * var(--i, 0));
+}
+.hero-kuerzel.ist-offen .k-g ~ .k-g { margin-left: 0; }
+.hero-kuerzel.ist-offen .k-g:first-child { margin-right: 0; }
+
+.hero-kuerzel.ist-da.ist-aus .k-g {
+  opacity: 0;
+  transition:
+    opacity var(--k-aus, 2s) ease-in-out,
+    margin-left var(--k-zu-d, 0.35s) var(--k-kurve) calc(var(--k-zu-s, 0s) * (20 - var(--i, 0))),
+    margin-right var(--k-zu-d, 0.35s) var(--k-kurve) calc(var(--k-zu-s, 0s) * (20 - var(--i, 0)));
+}
+/* Passt die Zeile nach einer Groessenaenderung nicht mehr auf die Buehne, tritt sie zurueck. */
+.hero-inner > .hero-kuerzel.ist-zu-eng { visibility: hidden; }
+/* Messkopie und Standbild: ohne Uebergang */
+.hero-kuerzel.ohne-uebergang, .hero-kuerzel.ohne-uebergang span { transition: none !important; }
+
+@media (max-width: 560px) {
+  .hero-inner > .hero-kuerzel {
+    --k-rest: min(var(--fs-body), calc((100vw - 40px) / 15.4));
+    --k-verh: 1.1875;          /* 19 zu 16 px */
+    --k-abstand: clamp(12px, 5vh - 20px, 32px);   /* knapp auf niedrigen Handys: so bleibt die Fragen-Blase frei */
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-kuerzel { display: none !important; }
+}
+
+@media print {
+  .hero-kuerzel { display: none !important; }
+}

@@ -3840,6 +3840,31 @@ html:not(.js) .sp { display: none; }
 @media (max-width: 560px) {
   .universum.ist-aktiv { height: 2750vh; }
 }
+/* Der Auftakt der Startseite: beim Oeffnen ist die Buehne schwarz, dann gehen Punkte auf und drehen
+   sich in den Hero (js/kino/ablauf.js). Dafuer muss der Hero vom ersten Bild an unsichtbar sein --
+   das kann nicht auf ein Skript am Ende der Seite warten, sonst blitzt er auf, bevor die Punkte
+   kommen. Unsichtbar heisst hier: ohne Deckkraft; er bleibt Inhalt der Seite, fuer Vorleseprogramme
+   und Tastatur. Unter ihm liegt die Buehne, und die ist schwarz -- im hellen Design genauso.
+   Das gilt nur mit JavaScript, nur am Bildschirm, nur ohne reduzierte Bewegung, und nur bis der
+   Abschnitt die Klasse auftakt-aus traegt: js/universum-start.js setzt sie auf jedem Weg, als
+   Letztes durch eine Wache nach viereinhalb Sekunden.
+   - Kommen keine Punkte (das Kino ist nicht rechtzeitig bereit, die gezeichnete Fassung uebernimmt,
+     der Besucher rollt schon), traegt der Abschnitt dazu auftakt-blende: die Buehne blendet in einer
+     halben Sekunde aus dem Schwarz ein. Die Buehne und nicht der Hero: dessen Deckkraft schreibt das
+     Kino beim Scrollen in den Stil, und eine Animation am Hero selbst schluege diesen Wert.
+   - Laeuft js/universum-start.js gar nicht (blockiert, nicht geladen), bekommt der Abschnitt nie die
+     Klasse ist-aktiv: fuer genau diesen Zustand holt eine Animation den Hero nach vier Sekunden
+     zurueck. Danach steht die Seite wie ohne JavaScript. */
+@media screen and (prefers-reduced-motion: no-preference) {
+  html.js .universum:not(.auftakt-aus) .universum-hero { opacity: 0; }
+  html.js .universum:not(.auftakt-aus):not(.ist-aktiv) .universum-hero { animation: auftakt-ein 0.5s 4s forwards; }
+  html.js .universum.auftakt-blende .universum-buehne { animation: auftakt-ein 0.5s; }
+  /* Solange die Buehne schwarz wartet, traegt die Kopfzeile ihre Nacht-Toene (html.ist-im-all). Ganz
+     oben auf der Seite liegt hinter ihr aber das Papier der Seite und nicht die Buehne: ihre
+     durchscheinende Nacht waere im hellen Design ein grauer Balken. Ungerollt deckt sie deshalb. */
+  html.ist-im-all .site-header:not(.scrolled) { background-color: var(--bg); }
+}
+@keyframes auftakt-ein { from { opacity: 0; } to { opacity: 1; } }
 
 /* Druckzustand der Spiel- und Textknoepfe (Loop 2, A4) */
 .sp-knopf:not(:disabled):active, .sp-order:not([aria-disabled="true"]):active, .sp-segmente button:active,

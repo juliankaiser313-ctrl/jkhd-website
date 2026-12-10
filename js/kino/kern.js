@@ -806,7 +806,10 @@ void main() {
     const ruhig = Math.abs(zielP - p) < 0.00001;
     zeit += dt;
     bildNr++;
-    if (!ruhig || bildNr % 2 === 0) bildZeichnen(p, zeit, ruhig ? dt * 2 : dt, false);
+    // Ruht das Scrollen, genuegt jedes zweite Bild -- ausser der Ablauf bewegt das Bild gerade selbst
+    // nach der Uhr und braucht jedes (K.jedesBild, js/kino/ablauf.js)
+    const jedes = !ruhig || (!!K.jedesBild && K.jedesBild());
+    if (jedes || bildNr % 2 === 0) bildZeichnen(p, zeit, jedes ? dt : dt * 2, false);
     // Leistung: der Abstand der Bilder gegen den Takt des Schirms. Die ersten ruhigen Bilder
     // eichen den Takt (60, 120 oder 30 Hz); liegt der Abstand beim Rollen zwei Sekunden lang
     // deutlich darueber, sinkt die Aufloesung um eine Stufe.
