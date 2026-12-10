@@ -995,7 +995,9 @@ const NETZ_VOLL = () => T(
 // Anmelde-Kasten und EIN Fragebogen (heute so: Partnerzugang ein Kasten je Modus, Kontakt ein Kasten ohne Modus).
 document.querySelectorAll(".partner").forEach(function (box) {
   const modus = box.dataset.modus || "";
-  const koerper = box.querySelector(".partner-koerper");
+  // koerper ist, wohin der Ablauf zeichnet: der Kasten selbst oder, solange das Fenster offen ist, dessen rechte Seite
+  const kastenKoerper = box.querySelector(".partner-koerper");
+  let koerper = kastenKoerper;
   const startKnopf = box.querySelector('[data-partner="start"]');
   const anfrageKnopf = box.querySelector('[data-partner="anfrage"]');
   if (!koerper || (!modus && !startKnopf)) return;
@@ -1024,12 +1026,16 @@ document.querySelectorAll(".partner").forEach(function (box) {
   // Kopf des Kastens je Zustand (Loop 29.10.2026, 2.1): im Ruhezustand der lange Absatz, in den
   // Schritten statt des Absatzes eine Zeile mit zwei Balken ("Schritt 1 von 2 . Ihre Adresse"),
   // beim Fragebogen der Titel "Anfrage" -- so steht am Handy das Formular direkt unter dem Titel
-  const kopf = box.querySelector(".partner-kopf");
-  const titel = kopf ? kopf.querySelector("h2, h3") : null;
-  const titelText = titel ? titel.textContent : "";
+  // Im Fenster gelten dieselben Zustaende fuer dessen linke Seite (kopf, titel und rahmen zeigen dann dorthin).
+  const kastenKopf = box.querySelector(".partner-kopf");
+  const kastenTitel = kastenKopf ? kastenKopf.querySelector("h2, h3") : null;
+  let kopf = kastenKopf;
+  let titel = kastenTitel;
+  let titelText = titel ? titel.textContent : "";
+  let rahmen = box;
   function kopfZustand(schritt, titelNeu) {
     if (!kopf || !titel) return;
-    box.classList.toggle("is-schritt", !!schritt);
+    rahmen.classList.toggle("is-schritt", !!schritt);
     titel.textContent = titelNeu || titelText;
     let z = kopf.querySelector(".partner-schritt");
     if (!schritt || (!schritt.nr && !schritt.text)) { if (z) z.remove(); return; }
@@ -1201,7 +1207,10 @@ document.querySelectorAll(".partner").forEach(function (box) {
   function zurueck() {
     neuerLauf();
     neuesPasswort = false;
-    if (modus) { anfang(); return; }   // Kaesten mit festem Modus fangen wieder mit ihrem Formular an
+    // Im Fenster: ein Kasten mit festem Modus faengt dort wieder mit seinem Formular an; auf der Kontaktseite fuehren
+    // "Zurueck" und "Abbrechen" zu den zwei Knoepfen -- die stehen im Kasten, also schliesst das Fenster.
+    if (koerper !== kastenKoerper) { if (modus) anfang(); else fensterZu(); return; }
+    if (modus) { if (FENSTER) kasten(); else anfang(); return; }   // Kaesten mit festem Modus: Knopf bzw. Formular
     box.classList.remove("is-anfrage");
     kopfZustand(null);
     koerper.innerHTML = startHtml;
@@ -1569,7 +1578,7 @@ document.querySelectorAll(".partner").forEach(function (box) {
   function anfrageSchritt() {
     const meins = neuerLauf();
     const fragen = FRAGEN();
-    box.classList.add("is-anfrage");
+    rahmen.classList.add("is-anfrage");
     kopfZustand({ nr: 0, text: "" }, T("Anfrage", "Enquiry"));
     koerper.innerHTML =
       `<form class="partner-form partner-anfrage" novalidate>
@@ -1843,10 +1852,107 @@ document.querySelectorAll(".partner").forEach(function (box) {
     fokus();
   }
 
+  // Das Fenster: Anmeldung und Anfrage oeffnen sich in einem modalen <dialog> ueber der Seite, einer Doppelseite --
+  // links der Kopf des Kastens (Marke, Titel, Text), rechts derselbe Ablauf wie sonst im Kasten. Der Ablauf zeichnet
+  // dafuer in die rechte Seite (koerper) und fuehrt seinen Kopf links (kopf, titel, rahmen); beim Schliessen zeigt
+  // alles wieder auf den Kasten. Ohne showModal (sehr alte Browser) bleibt es beim Ablauf im Kasten.
+  const FENSTER = typeof HTMLDialogElement === "function" && typeof HTMLDialogElement.prototype.showModal === "function";
+  let fenster = null, fensterLinks = null, fensterRechts = null, oeffner = null;
+  function fensterBauen() {
+    fenster = document.createElement("dialog");
+    fenster.className = "partner-fenster";
+    fenster.setAttribute("aria-labelledby", box.id + "-fenster-titel");
+    fenster.innerHTML =
+      `<button type="button" class="partner-fenster-zu" aria-label="${T("Schließen", "Close")}">&times;</button>
+       <div class="partner-fenster-blatt">
+         <div class="partner-fenster-links"></div>
+         <div class="partner-fenster-rechts"></div>
+       </div>`;
+    fensterLinks = fenster.querySelector(".partner-fenster-links");
+    fensterRechts = fenster.querySelector(".partner-fenster-rechts");
+    fenster.querySelector(".partner-fenster-zu").addEventListener("click", fensterZu);
+    // Klick auf die abgedunkelte Seite: Druck und Klick treffen den Dialog selbst (das Blatt fuellt ihn ganz aus).
+    // Beide muessen es sein -- wer im Formular Text markiert und draussen loslaesst, schliesst nichts.
+    let druckDraussen = false;
+    fenster.addEventListener("pointerdown", (e) => { druckDraussen = e.target === fenster; });
+    fenster.addEventListener("click", (e) => { if (druckDraussen && e.target === fenster) fensterZu(); druckDraussen = false; });
+    // Escape meldet sich mit cancel, bevor der Browser schliesst -- dann schliesst das Fenster gleich selbst und raeumt
+    // auf. Das close-Ereignis kommt erst mit dem naechsten Bild (in einem Tab im Hintergrund also spaet); es bleibt als
+    // Netz fuer jeden anderen Weg. Einem Fenster, das schon wieder offen ist, raeumt es nichts ab.
+    fenster.addEventListener("cancel", fensterZu);
+    fenster.addEventListener("close", () => { if (!fenster.open) fensterWeg(); });
+    document.body.appendChild(fenster);
+  }
+  // knopf bekommt beim Schliessen den Fokus zurueck; schritt baut den Ablauf (start, anfrageSchritt, anfang, ...)
+  function fensterAuf(knopf, schritt) {
+    if (!fenster) fensterBauen();
+    if (fenster.open) return;
+    oeffner = knopf;
+    // Linke Seite: der Kopf des Kastens, frisch kopiert -- ohne dessen IDs, der Titel als h2 mit eigener ID (benennt
+    // den Dialog)
+    const links = kastenKopf.cloneNode(true);
+    links.querySelectorAll("[id]").forEach((el) => el.removeAttribute("id"));
+    // Den Hinweis ohne Server zeigt rechts der Ablauf selbst -- links waere er doppelt (und eine zweite Ansage)
+    links.querySelectorAll(".partner-hinweis").forEach((el) => el.remove());
+    const h = document.createElement("h2");
+    h.id = box.id + "-fenster-titel";
+    h.textContent = kastenTitel ? kastenTitel.textContent : "";
+    if (kastenTitel) links.querySelector("h2, h3").replaceWith(h); else links.prepend(h);
+    fensterLinks.replaceChildren(links);
+    koerper = fensterRechts; kopf = links; titel = h; titelText = h.textContent; rahmen = fenster;
+    fenster.classList.remove("is-schritt", "is-anfrage");
+    // Die Seite dahinter steht still; der Rand ersetzt die Rollleiste, die mit overflow:hidden geht (wie beim Menue)
+    document.documentElement.style.setProperty("--fenster-rand", (window.innerWidth - document.documentElement.clientWidth) + "px");
+    document.documentElement.classList.add("partner-fenster-offen");
+    fenster.showModal();
+    still = true;   // den Fokus setzt das Fenster selbst: aufs erste Feld, auch wenn es ein Auswahlfeld ist
+    schritt();
+    still = false;
+    const ziel = koerper.querySelector("input, select, textarea") || koerper.querySelector(".partner-hinweis") || koerper.querySelector("button, a[href]");
+    if (ziel) ziel.focus();
+    fensterLinks.parentNode.scrollTop = 0;   // das Blatt rollt in sich; jedes Oeffnen beginnt oben
+  }
+  // Kreuz, Klick daneben, Escape, "Zurueck" und der Zurueck-Cache: schliessen und sofort aufraeumen -- Seite, Kasten
+  // und Fokus stehen gleich wieder, nicht erst beim close-Ereignis
+  function fensterZu() {
+    if (fenster && fenster.open) fenster.close();
+    fensterWeg();
+  }
+  // Darf zweimal laufen: fensterZu ruft es gleich nach close(), das close-Ereignis kommt erst danach
+  function fensterWeg() {
+    if (koerper === kastenKoerper) return;
+    neuerLauf();           // spaete Antworten bauen nichts mehr um
+    neuesPasswort = false;   // wie "Abbrechen": das naechste Oeffnen beginnt frisch
+    fensterRechts.replaceChildren();
+    fensterLinks.replaceChildren();
+    koerper = kastenKoerper; kopf = kastenKopf; titel = kastenTitel; titelText = titel ? titel.textContent : ""; rahmen = box;
+    document.documentElement.classList.remove("partner-fenster-offen");
+    if (oeffner && oeffner.isConnected) oeffner.focus();
+    oeffner = null;
+  }
+  // Kasten mit festem Modus: unten ein Knopf, der das Fenster oeffnet. Wer schon angemeldet ist, sieht im Kasten den
+  // Weg zur Partnerseite (anfang); ohne Server bleibt der Anmelde-Kasten beim Hinweis im Kopf.
+  function kasten() {
+    const mitKnopf = modus === "anfrage" || (!!api && !PartnerSitzung.lies());
+    box.classList.toggle("hat-fenster", mitKnopf);
+    if (!mitKnopf) { anfang(); return; }
+    kopfZustand(null);
+    koerper.innerHTML = `<div class="partner-aktionen"><button type="button" class="btn btn-primary" data-partner="fenster">${
+      modus === "anfrage" ? T("Anfrage", "Enquiry") : T("Anmelden", "Sign In")}</button></div>`;
+    const knopf = koerper.querySelector('[data-partner="fenster"]');
+    knopf.addEventListener("click", () => fensterAuf(knopf, anfang));
+  }
+
   if (modus) {
     still = true;   // erster Aufbau ohne Fokus (siehe fokus())
-    anfang();
+    if (FENSTER) kasten(); else anfang();
     still = false;
+  } else if (FENSTER) {
+    // Kontaktseite: dieselben zwei Knoepfe oeffnen das Fenster. Wer angemeldet ist, geht ohne Fenster weiter (start).
+    startKnopf.addEventListener("click", () => {
+      if (api && PartnerSitzung.lies()) start(); else fensterAuf(startKnopf, start);
+    });
+    if (anfrageKnopf) anfrageKnopf.addEventListener("click", () => fensterAuf(anfrageKnopf, anfrageSchritt));
   } else {
     startKnopf.addEventListener("click", start);
     if (anfrageKnopf) anfrageKnopf.addEventListener("click", anfrageSchritt);
@@ -1860,6 +1966,12 @@ document.querySelectorAll(".partner").forEach(function (box) {
   // (auf der Partnerseite abgemeldet, dann Zurueck) -- oder umgekehrt.
   window.addEventListener("pageshow", (e) => {
     if (!e.persisted) return;
+    // Ein offenes Fenster schliesst (das naechste Oeffnen beginnt frisch) -- ausser es haelt den offenen Fragebogen
+    // eines Kastens mit Modus, nach derselben Regel wie hier darunter. Danach gilt die Pruefung fuer den Kasten.
+    if (fenster && fenster.open) {
+      if (modus === "anfrage" && koerper.querySelector("form") && !koerper.querySelector("button:disabled")) return;
+      fensterZu();   // sofort aufgeraeumt: die Pruefung darunter gilt dem Kasten
+    }
     if (modus === "anfrage" && koerper.querySelector("form") && !koerper.querySelector("button:disabled")) return;
     const sitzungFalsch = modus === "anmelden" && !!api
       && !!koerper.querySelector('a[href="partner.html"]') !== !!PartnerSitzung.lies();
@@ -1886,14 +1998,19 @@ document.querySelectorAll(".partner").forEach(function (box) {
   if (modus !== "anfrage" && window.location.hash === "#partner-passwort" && !PartnerSitzung.lies()) {
     neuesPasswort = true;
     history.replaceState(null, "", location.pathname + location.search);
-    if (!api) {
-      if (!modus) ohneServer();   // Kasten mit Modus: der Hinweis steht schon im Kopf, nicht ein zweites Mal
-    } else {
-      mailSchritt(T(
-        `Neues Passwort festlegen: E-Mail-Adresse eingeben und „Passwort vergessen?“ wählen.`,
-        `Set a new password: enter your e-mail address and choose "Forgot password?".`
-      ));
-    }
+    const offen = () => {
+      if (!api) {
+        if (!modus) ohneServer();   // Kasten mit Modus: der Hinweis steht schon im Kopf, nicht ein zweites Mal
+      } else {
+        mailSchritt(T(
+          `Neues Passwort festlegen: E-Mail-Adresse eingeben und „Passwort vergessen?“ wählen.`,
+          `Set a new password: enter your e-mail address and choose "Forgot password?".`
+        ));
+      }
+    };
+    // Mit Fenster steht der Ablauf gleich im offenen Fenster; den Fokus bekommt danach der Knopf, der es sonst oeffnet
+    const knopf = modus ? kastenKoerper.querySelector('[data-partner="fenster"]') : startKnopf;
+    if (FENSTER && knopf) fensterAuf(knopf, offen); else offen();
   }
 });
 

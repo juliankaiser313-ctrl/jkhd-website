@@ -732,6 +732,11 @@ Eigene Seite `simulation.html` / `en/simulation.html`, im Menü nach
 
 ## Partnerzugang — Server läuft unter https://api.jkhd.de
 
+**Seit 10.12.2026 (Stempel 20261210b) laufen Anmeldung und Anfrage in einem Fenster über der Seite** (siehe „Partnerzugang
+im Fenster“ im Abschnitt zur High-End-Fassung): Die Kästen des Partnerzugangs zeigen unten je einen Knopf, und die
+Formulare und Schritte, die dieser Abschnitt beschreibt, stehen im Fenster. Abläufe, Texte und Server-Aufrufe sind
+dieselben geblieben.
+
 Seit 28.11.2026 stehen auf `partnerzugang.html` / `en/partner-access.html` ZWEI Kästen nebeneinander:
 `data-modus="anmelden"` (zeigt sofort das Anmeldeformular aus Julians Entwurf: Adresse, Passwort optional,
 „Anmelden“ = Passwort- bzw. Code-Weg wie unten, „Einmalcode anfordern“ = Code-Weg direkt) und
@@ -1202,3 +1207,15 @@ Gestaltung und Technik; die Texte der Seiten bleiben unverändert. Sichtbar neue
   zusammen und verblasst in 2 s; einmal je Seitenaufruf. Sie liegt außerhalb des Flusses (der Hero rückt nicht), ist für
   Vorlesegeräte ausgeblendet (die Kopfzeile nennt Marke und Bedeutung) und erscheint nicht bei reduzierter Bewegung,
   ohne JavaScript, im Druck und dort, wo sie die Fragen-Blase berühren würde. Zum Prüfen: `JKHDKuerzel.zeige(sekunden)`.
+- **Partnerzugang im Fenster** (10.12.2026, Stempel 20261210b; `js/main.js`, `css/style.css`): Anmeldung und Anfrage
+  öffnen sich in einem modalen `<dialog class="partner-fenster">` über der Seite, einer Doppelseite – links der Kopf des
+  Kastens (Marke, Titel, Text, Schritt), rechts derselbe Ablauf wie bisher im Kasten, mit denselben Feldern, Texten und
+  Server-Aufrufen. Auf der Kontaktseite öffnen die beiden Knöpfe „Anmelden“ und „Anfrage“ das Fenster; auf dem
+  Partnerzugang steht in jedem der zwei Kästen unten ein Knopf („Anmelden“, „Anfrage“), der es öffnet. Wer angemeldet
+  ist, sieht wie bisher den Weg zur Partnerseite; ohne Server bleibt der Hinweis im Kasten. Geschlossen wird mit dem
+  Kreuz, mit Escape, mit einem Klick neben das Fenster und auf der Kontaktseite mit „Abbrechen“; der Fokus geht zurück
+  auf den Knopf, der geöffnet hat, und das nächste Öffnen beginnt frisch. Die Seite dahinter steht still
+  (`html.partner-fenster-offen`; `--fenster-rand` hält den Platz der Rollleiste). Unter 720 px Breite oder 500 px Höhe
+  füllt das Fenster den Schirm in einer Spalte, links bleibt nur der Titel. `#partner-passwort` öffnet das Fenster
+  gleich. Ohne JavaScript sind die Seiten unverändert, Browser ohne `showModal` behalten den Ablauf im Kasten; im Druck
+  erscheint das Fenster nicht.

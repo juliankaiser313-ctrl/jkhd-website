@@ -2911,6 +2911,111 @@ a.fs-karte:focus-visible { outline: 1px solid var(--text); outline-offset: -4px;
   .partner { padding: calc(var(--pad-card-sm) + 8px) var(--pad-card-sm); }
 }
 
+/* ---------- Partnerzugang im Fenster: die Doppelseite ----------
+   js/main.js oeffnet Anmeldung und Anfrage in einem modalen <dialog class="partner-fenster"> ueber der Seite. Zwei
+   Seiten nebeneinander mit einem Falz dazwischen: links der Kopf des Kastens (Marke, Titel, Text, Schritt), rechts
+   das Formular. Papier der Seite statt des schwarzen Kastens -- alle Farben aus den Tokens, also hell und dunkel. Die
+   Seite dahinter ist abgedunkelt und steht still: html.partner-fenster-offen nimmt ihr das Rollen, --fenster-rand
+   haelt den Platz der Rollleiste (wie beim Menue), damit nichts zur Seite springt. Das Blatt rollt in sich. Unter
+   720 px Breite oder 500 px Hoehe eine Spalte ueber den ganzen Schirm, links bleibt nur der Titel. Auf dem
+   Partnerzugang steht in jedem Kasten unten ein Knopf, der das Fenster oeffnet (.hat-fenster). */
+html.partner-fenster-offen { overflow: hidden; padding-right: var(--fenster-rand, 0px); scroll-behavior: auto; }
+html.partner-fenster-offen .helper { margin-right: var(--fenster-rand, 0px); }   /* fest am Rand: rueckt um denselben Rand */
+.partner-fenster {
+  width: min(1000px, calc(100% - 48px));
+  max-width: none;
+  min-height: min(600px, calc(100% - 48px));   /* feste Groesse fuer die kurzen Schritte: das Fenster springt nicht mit (der Fragebogen: weiter unten) */
+  max-height: calc(100% - 48px);
+  margin: auto;
+  padding: 0;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-lg);
+  background: var(--panel);
+  color: var(--text);
+  box-shadow: var(--shadow-3);
+  overflow: hidden;
+}
+.partner-fenster[open] { display: flex; flex-direction: column; }
+.partner-fenster::backdrop { background: rgba(11, 11, 12, 0.6); }
+.partner-fenster-blatt {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+/* Der Falz: eine Haarlinie, zu beiden Seiten ein Hauch Schatten wie zwischen zwei aufgeschlagenen Seiten */
+.partner-fenster-links {
+  padding: var(--s-7) var(--s-6);
+  border-right: 1px solid var(--line);
+  background: linear-gradient(270deg, var(--wash-3), transparent 56px), var(--bg);
+}
+.partner-fenster-links .partner-kopf { position: sticky; top: 0; }   /* bei langem Formular bleibt der Kopf stehen */
+.partner-fenster h2 { margin: 8px 0 16px; font-size: var(--fs-h2); line-height: var(--lh-h2); letter-spacing: var(--ls-h2); }
+.partner-fenster .partner-schritt { margin-top: var(--s-5); align-items: flex-start; }
+.partner-fenster .partner-schritt-balken { margin-top: 0.6em; }   /* bricht die Zeile um, stehen die Balken an der ersten */
+/* Beim Fragebogen der Kontaktseite bleibt links nur Marke und Titel -- wie im Kasten; der Text gilt der Anmeldung */
+.partner-fenster.is-anfrage .partner-kopf > p:not(.partner-schritt) { display: none; }
+.partner-fenster-rechts {
+  display: grid;
+  align-content: start;
+  justify-items: start;
+  gap: 16px;
+  padding: var(--s-7) var(--s-6);
+  background: linear-gradient(90deg, var(--wash-2), transparent 56px);
+}
+.partner-fenster-rechts .partner-form, .partner-fenster-rechts .partner-form.partner-anfrage { max-width: none; }
+.partner-fenster-zu {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: none;
+  border-radius: var(--r-sm);
+  background: var(--panel);
+  color: var(--muted);
+  font-size: var(--fs-h3);
+  line-height: 1;
+  cursor: pointer;
+  transition: color var(--t-kurz) var(--ease), background var(--t-kurz) var(--ease);
+}
+.partner-fenster-zu:hover { color: var(--text); background: var(--panel-2); }
+/* Aufgehen in 0,2 s, das Schliessen ohne Uebergang; bei reduzierter Bewegung steht es sofort da */
+@keyframes partner-fenster-auf { from { opacity: 0; transform: translateY(8px); } }
+@keyframes partner-fenster-dunkel { from { opacity: 0; } }
+@media (prefers-reduced-motion: no-preference) {
+  .partner-fenster[open] { animation: partner-fenster-auf 0.2s var(--ease-out); }
+  .partner-fenster[open]::backdrop { animation: partner-fenster-dunkel 0.2s var(--ease-out); }
+}
+/* Der Fragebogen waechst mit seinen Fehlern -- er bekommt eine feste Hoehe und rollt im Blatt, statt dass das Fenster
+   beim Absenden springt */
+@media (min-width: 720px) and (min-height: 501px) {
+  .partner-fenster:has(.partner-anfrage) { height: min(820px, calc(100% - 48px)); }
+}
+/* Schmal oder niedrig (Telefon quer): eine Spalte ueber den ganzen Schirm */
+@media (max-width: 719px), (max-height: 500px) {
+  .partner-fenster { width: 100%; height: 100%; min-height: 0; max-height: none; border: 0; border-radius: 0; box-shadow: none; }
+  .partner-fenster-blatt { grid-template-columns: minmax(0, 1fr); align-content: start; }
+  .partner-fenster-links { padding: var(--s-5) 64px var(--s-4) var(--pad-card-sm); border-right: 0; border-bottom: 1px solid var(--line); background: var(--bg); }
+  .partner-fenster-links .partner-kopf > :not(h2) { display: none; }
+  .partner-fenster h2 { margin: 0; font-size: var(--fs-h3); line-height: var(--lh-h3); letter-spacing: var(--ls-h3); }
+  .partner-fenster-rechts { padding: var(--s-5) var(--pad-card-sm) var(--s-7); background: none; }
+}
+/* Partnerzugang: der Knopf steht ganz unten im Kasten, unter der Notiz -- in beiden Kaesten auf derselben Hoehe */
+.partner.portal-feld.hat-fenster { grid-template-rows: auto 1fr auto; }
+.portal-feld.hat-fenster .partner-koerper { order: 1; }
+.portal-feld.hat-fenster .partner-aktionen { flex: 1 1 100%; }   /* der Knopf ueber die ganze Breite wie die Formularknoepfe */
+@media print {
+  .partner-fenster { display: none !important; }
+}
+
 /* ---------- Simulation (Spiel gegen den JKHD-Algo) ----------
    simulation.html / en/simulation.html, gesteuert von js/spiel.js. Papier wie
    ueberall: Tinte gegen Grau, keine Farbe. Kauf und Verkauf, Sie und der Algo
