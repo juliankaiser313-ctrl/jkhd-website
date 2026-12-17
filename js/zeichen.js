@@ -392,5 +392,44 @@
     return z;
   }
 
+  // ---------- Die Zeichen in der Fusszeile ----------
+  // Der Adler wird zum Knopf: ein Druck zeigt fuenf Sekunden lang "Folgt in Kuerze" auf dem Zeichen (css:
+  // .marke-platz.zeigt); ein weiterer Druck beginnt die fuenf Sekunden neu. Der Hinweis steht in einer Statuszeile,
+  // die schon beim Laden da ist -- so sagen Vorleser ihn an. Ohne Skript bleibt der Adler ein Bild; die beiden
+  // anderen Zeichen sind gewoehnliche Verweise im Markup.
+  var adler = doc.querySelector(".footer-marken > .marke-adler");   // nur ein noch nicht eingepackter Adler
+  if (adler && adler.parentNode) {
+    var platz = doc.createElement("span");
+    var knopf = doc.createElement("button");
+    var hinweis = doc.createElement("span");
+    var hinweisText = /^en\b/i.test(wurzel.lang) ? "Coming soon" : "Folgt in K\u00fcrze";
+    var hinweisUhr = 0, hinweisLeeren = 0;
+    platz.className = "marke-platz";
+    knopf.type = "button";
+    knopf.className = "marke-feld";
+    knopf.setAttribute("aria-label", adler.getAttribute("aria-label") || "");
+    hinweis.className = "marke-hinweis";
+    hinweis.setAttribute("role", "status");
+    adler.parentNode.insertBefore(platz, adler);
+    platz.appendChild(knopf);
+    platz.appendChild(hinweis);
+    knopf.appendChild(adler);
+    adler.removeAttribute("role");
+    adler.removeAttribute("aria-label");
+    adler.setAttribute("aria-hidden", "true");
+    adler.setAttribute("focusable", "false");
+    knopf.addEventListener("click", function () {
+      clearTimeout(hinweisUhr);
+      clearTimeout(hinweisLeeren);
+      hinweis.textContent = hinweisText;
+      platz.classList.add("zeigt");
+      hinweisUhr = setTimeout(function () {
+        platz.classList.remove("zeigt");
+        // erst nach dem Ausblenden leeren, sonst verschwindet das Wort vor der Blende
+        hinweisLeeren = setTimeout(function () { hinweis.textContent = ""; }, 300);
+      }, 5000);
+    });
+  }
+
   window.JKHDZeichen = { ruhig: ruhig, fein: fein, schnitt: schnitt, balken: balken };
 })();

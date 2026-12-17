@@ -1189,9 +1189,15 @@ Gestaltung und Technik; die Texte der Seiten bleiben unverändert. Sichtbar neue
   ELITE stehen auf allen Seiten mit Fußzeile als letzte Reihe unter der Copyright-Zeile, in der Mitte (`.footer-marken`
   in `css/style.css`; `assets/marken.svg` mit je einem `<symbol>`, eingebunden über `<use>`, die Farbe kommt über
   `currentColor`). Alle Maße hängen an der Höhe des Adlers (`--marke`: 4rem, auf schmalen Fenstern weniger), so bleiben
-  die drei immer in einer Zeile. Ohne Verweis und ohne sichtbaren Text; für Vorlesegeräte heißen sie „JKHD Adler-Logo“,
-  „JKHD-Logo“ und „ELITE Schriftzug“ (englisch „JKHD eagle logo“, „JKHD logo“, „ELITE wordmark“), die Reihe „Marken“
-  („Brands“). Im Druck ausgeblendet; `offline/index.html` bleibt ohne die Reihe.
+  die drei immer in einer Zeile. Seit 17.12.2026 (Stempel 20261217a) sind sie Ziele: das Zeichen der Seite führt zur
+  Startseite der jeweiligen Sprache (`index.html`, wie die Marke im Seitenkopf), der Schriftzug zu
+  https://the-only-elite.com/ (im selben Fenster, wie die übrigen Verweise nach außen); den Adler macht `js/zeichen.js`
+  zum Knopf, ein Druck zeigt fünf Sekunden lang „Folgt in Kürze“ („Coming soon“) klein auf dem Zeichen, das so lange
+  zurücktritt (in einer Statuszeile, damit Vorlesegeräte es ansagen; ohne JavaScript bleibt er ein Bild). Alle drei
+  wachsen unter dem Zeiger und mit dem Tastaturfokus auf das 1,1-Fache, die Farbe bleibt; jedes Ziel ist mindestens
+  44 px hoch. Für Vorlesegeräte heißen sie „JKHD Adler-Logo“, „JKHD-Logo — Startseite“ und „ELITE — the-only-elite.com“
+  (englisch „JKHD eagle logo“, „JKHD logo — Home“), die Reihe „Marken“ („Brands“). Im Druck ausgeblendet;
+  `offline/index.html` bleibt ohne die Reihe.
 - **Auftakt der Startseite** (10.12.2026, Stempel 20261210a): beim Öffnen ist die Bühne schwarz, Punkte gehen auf,
   drehen sich als Scheibe und finden sich zum Hero – der Vorspann rückwärts, nach der Uhr statt nach dem Scrollweg
   (`js/kino/ablauf.js`, `js/kino/vorspann.js`; Beginn und Ende regelt `js/universum-start.js`, der Zustand beim ersten
